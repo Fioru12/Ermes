@@ -2,6 +2,10 @@
 
 Registro leggibile del lavoro su questo progetto. Per i finding tecnici completi, [docs/AUDIT_2026-08-19.md](docs/AUDIT_2026-08-19.md) e [docs/CODE_REVIEW.md](docs/CODE_REVIEW.md). La roadmap per fasi e il registro delle sessioni (`ROADMAP_V2.md`, `WORK_PROGRESS.md`) sono stati tolti dall'albero pubblico il 18 settembre 2026: la cronologia Git li conserva.
 
+## 2026-12-02 — Licenza: PolyForm Noncommercial 1.0.0 dalle versioni successive alla 2.5.0
+
+Il titolare del copyright e' Nicolò Fiorucci, e non l'azienda ospitante del tirocinio. Il codice resta visibile ma non e' piu' open source: lo studio, la ricerca, l'uso personale e quello di enti senza scopo di lucro, scuole ed enti pubblici sono liberi; l'uso aziendale richiede un accordo scritto con l'autore. `LICENSE` e' il testo ufficiale 1.0.0, identico a quello di polyformproject.org (la riga `Required Notice:` con il titolare sta in `NOTICE`). `pyproject.toml` e `frontend/package.json` dichiarano `PolyForm-Noncommercial-1.0.0`. Le versioni fino alla 2.5.0 restano pubblicate sotto GPL-3.0-or-later e chi le ha gia' ottenute le conserva con quella licenza: la nuova si applica dalle successive. I due test sulla licenza controllano ora il testo PolyForm (tutte le 15 sezioni) e la riga `Required Notice:`.
+
 ## 2026-11-29 — Misura del verificatore da solo (voce C-01)
 
 Nuovo insieme di 229 coppie domanda/passaggio etichettate (`evaluation/verifier_cases.json`, generato dal gold set PMI da `evaluation/build_verifier_cases.py`) e uno script che misura richiamo, precisione e specificita' del verificatore dell'evidenza senza il recupero (`evaluation/run_verifier_eval.py`). Risultato: `qwen3.5:4b` tiene solo 0.606 dei passaggi giusti (boccia 47 parafrasi su 68); `qwen3.5:9b` ne tiene 0.879 ma promuove 3 dei 10 passaggi che dicono esplicitamente che l'informazione manca. Nessun default cambiato. Dettagli in `docs/RETRIEVAL_EVALUATION.md`.

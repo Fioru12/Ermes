@@ -1,7 +1,7 @@
 {
   "name": "ermes-frontend",
   "private": true,
-  "license": "GPL-3.0-or-later",
+  "license": "PolyForm-Noncommercial-1.0.0",
   "version": "1.0.0",
   "type": "module",
   "scripts": {

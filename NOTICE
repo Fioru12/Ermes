@@ -1,7 +1,13 @@
 Ermes Knowledge
-Copyright (c) 2026 Niko Fioru
+Required Notice: Copyright (c) 2026 Nicolò Fiorucci (https://github.com/Fioru12)
 
-This product is distributed under the GNU General Public License v3.0 or later; see LICENSE.
+This product is distributed under the PolyForm Noncommercial License 1.0.0; see LICENSE.
+Noncommercial use (study, research, personal use, charities, schools, public bodies) is free.
+Any use by a company for its business needs a separate written agreement with the author.
+
+Versions up to and including 2.5.0 were published under the GNU General Public License v3.0
+or later. Copies of those versions already obtained remain under that license; the terms
+above apply to later versions.
 
 It bundles no third-party source code, but it depends on open-source
 packages at runtime and at build time. Those packages remain under their

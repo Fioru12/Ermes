@@ -132,26 +132,37 @@ def test_the_sbom_covers_the_declared_dependencies():
 
 
 def test_the_project_license_and_the_notice_agree():
-    """LICENSE (testo GPL-3.0) e NOTICE devono dichiarare la stessa licenza e
-    NOTICE deve nominare il titolare del copyright: una licenza diversa fra i
-    due file e' un'ambiguita' su cosa si puo' fare con il codice."""
+    """LICENSE (PolyForm Noncommercial 1.0.0) e NOTICE devono dichiarare la stessa licenza e
+    NOTICE deve nominare il titolare con la riga "Required Notice:", che la licenza chiede di
+    conservare in ogni copia."""
     licenza = (RADICE / "LICENSE").read_text(encoding="utf-8")
     notice = (RADICE / "NOTICE").read_text(encoding="utf-8")
 
-    assert "GNU GENERAL PUBLIC LICENSE" in licenza
-    assert "Version 3" in licenza
-    assert "GNU General Public License v3.0" in notice
-    assert re.search(r"Copyright \(c\) \d{4} \S+", notice), "manca la riga di copyright in NOTICE"
+    assert licenza.startswith("# PolyForm Noncommercial License 1.0.0")
+    assert "PolyForm Noncommercial License 1.0.0" in notice
+    assert re.search(r"^Required Notice: Copyright \(c\) \d{4} \S+", notice, re.M), (
+        "manca la riga Required Notice in NOTICE"
+    )
 
 
-def test_the_license_file_is_the_complete_unaltered_gpl3_text():
-    """LICENSE era una GPL-3.0 tagliata e modificata: 264 righe invece di 674, le sezioni 7-17 con il
-    solo titolo, parole cambiate e il copyright della FSF sostituito. Un testo alterato non e' la
-    GPL (e GitHub non la riconosceva). Il titolare del copyright va in NOTICE, non qui."""
+def test_the_license_file_is_the_complete_unaltered_polyform_text():
+    """LICENSE deve essere il testo ufficiale PolyForm Noncommercial 1.0.0, intero: un testo
+    tagliato o modificato non e' piu' quella licenza. Il titolare del copyright va in NOTICE."""
     licenza = (RADICE / "LICENSE").read_text(encoding="utf-8").replace("\r\n", "\n")
-    assert "Copyright (C) 2007 Free Software Foundation, Inc. <https://fsf.org/>" in licenza
-    for sezione in range(18):
-        assert re.search(rf"^  {sezione}\. \S", licenza, re.M), f"manca la sezione {sezione}"
-    assert "15. Disclaimer of Warranty.\n\n  THERE IS NO WARRANTY FOR THE PROGRAM" in licenza
-    assert len(licenza.splitlines()) >= 670, "testo della licenza incompleto"
-    assert "How to Apply These Terms to Your New Programs" in licenza
+    assert "https://polyformproject.org/licenses/noncommercial/1.0.0" in licenza
+    for titolo in (
+        "Acceptance", "Copyright License", "Distribution License", "Notices",
+        "Changes and New Works License", "Patent License", "Noncommercial Purposes",
+        "Personal Uses", "Noncommercial Organizations", "Fair Use", "No Other Rights",
+        "Patent Defense", "Violations", "No Liability", "Definitions",
+    ):
+        assert f"## {titolo}\n" in licenza, f"manca la sezione {titolo}"
+    assert "As far as the law allows, the software comes as is" in licenza
+    assert len(licenza.splitlines()) >= 70, "testo della licenza incompleto"
+
+
+def test_the_package_metadata_declare_the_same_license():
+    """pyproject.toml e frontend/package.json devono dire quello che dice LICENSE."""
+    assert 'license = "PolyForm-Noncommercial-1.0.0"' in (RADICE / "pyproject.toml").read_text(encoding="utf-8")
+    pacchetto = (RADICE / "frontend" / "package.json").read_text(encoding="utf-8")
+    assert '"license": "PolyForm-Noncommercial-1.0.0"' in pacchetto

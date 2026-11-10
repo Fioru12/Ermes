@@ -171,7 +171,7 @@ Criterio dell'ordine: prima cio' che impedisce a una PMI di usare Ermes o di fid
 - **2-3 utenti pilota** (commercialista, piccola azienda, associazione) dopo la 1.1: due settimane d'uso osservato, le loro domande vere entrano nel gold set.
 - **Guida per l'utente non tecnico**: installazione, prima biblioteca, cosa significa "non ho trovato evidenza".
 - **Chi ne risponde**: contratto di assistenza con tempi di intervento e un ripristino da backup provato su un'installazione reale, non solo nei test.
-- **Documenti per l'acquisto**: contratto di trattamento dati (art. 28 GDPR) se l'assistenza da' accesso ai dati, termini di licenza chiari (con GPL-3 il valore venduto e' installazione e supporto, non il codice), almeno un test di intrusione fatto da terzi. Obblighi dell'AI Act e del GDPR da verificare con un consulente.
+- **Documenti per l'acquisto**: contratto di trattamento dati (art. 28 GDPR) se l'assistenza da' accesso ai dati, termini di licenza chiari (dal 2026-11-10 PolyForm Noncommercial: l'uso aziendale richiede un accordo scritto con l'autore, quindi licenza commerciale, installazione e supporto sono cio' che si vende), almeno un test di intrusione fatto da terzi. Obblighi dell'AI Act e del GDPR da verificare con un consulente.
 - **Piu' di una persona**: un socio o un partner tecnico. Un'azienda non si lega a un fornitore che dipende da una persona sola.
 
 ## 5. Ordine di esecuzione

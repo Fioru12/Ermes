@@ -6,7 +6,7 @@
 
 ### Ask your company's documents. Get answers that cite the source — or an honest "I don't know".
 
-[![License: GPL-3.0](https://img.shields.io/badge/License-GPL--3.0-blue.svg)](LICENSE)
+[![License: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/License-PolyForm%20Noncommercial%201.0.0-orange.svg)](LICENSE)
 [![CI](https://github.com/Fioru12/Ermes-Librarian/actions/workflows/ci.yml/badge.svg)](https://github.com/Fioru12/Ermes-Librarian/actions/workflows/ci.yml)
 [![Python](https://img.shields.io/badge/Python-3.11%20%7C%203.12-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
@@ -255,7 +255,12 @@ The historical WinSarp formula engine, kept frozen under `legacy_winsarp/` behin
 
 ## License
 
-GPL-3.0 — see [LICENSE](LICENSE) and [NOTICE](NOTICE). Almost every dependency is
+PolyForm Noncommercial 1.0.0 — see [LICENSE](LICENSE) and [NOTICE](NOTICE). The source is
+public, but this is not an open-source license: study, research, personal use and use by
+charities, schools and public bodies are free; use by a company for its business needs a
+separate written agreement with the author (Nicolò Fiorucci, [GitHub](https://github.com/Fioru12)). Versions up to
+and including 2.5.0 were published under GPL-3.0-or-later, and copies already obtained stay
+under that license. Almost every dependency is
 permissive (MIT, BSD, Apache-2.0, ISC). The exceptions are named rather than
 averaged away: `psycopg` is LGPL-3.0, and it is the optional PostgreSQL driver —
 the product runs on SQLite without it, so an organisation whose policy forbids
