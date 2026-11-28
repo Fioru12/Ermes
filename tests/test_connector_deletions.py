@@ -260,3 +260,19 @@ def test_the_api_full_sync_removes_files_deleted_from_the_folder(ambiente, monke
         assert _nomi(store, library_id) == {"resta.txt"}
     finally:
         app.dependency_overrides.pop(get_library_store, None)
+
+
+def test_a_file_renamed_with_the_same_content_keeps_only_the_new_name(ambiente):
+    """Stesso contenuto, nome nuovo: senza togliere prima il file sparito, il
+    file rinominato risultava un duplicato e restava il nome vecchio."""
+    store, library_id, cartella, sched_store, _storage = ambiente
+    (cartella / "bozza.txt").write_text("Procedura acquisti", encoding="utf-8")
+    schedule = sched_store.create_schedule(
+        name="NAS", connector_type="local_folder", config={"folder_path": str(cartella)}, target_library_id=library_id
+    )
+    run_schedule_sync(schedule.id, store=store)
+
+    (cartella / "bozza.txt").rename(cartella / "definitiva.txt")
+    run_schedule_sync(schedule.id, store=store)
+
+    assert _nomi(store, library_id) == {"definitiva.txt"}

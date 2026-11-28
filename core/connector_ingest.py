@@ -135,7 +135,7 @@ def import_remote_document(
         if allow_list is not None:
             store.set_document_acl(library_id, existing, allow_list)
         if source_key and store.remote_link_count(existing) > 0:
-            _link(store, library_id, source_key, document.id, existing, storage_provider)
+            link_to_source(store, library_id, source_key, document.id, existing, storage_provider)
         return "duplicate"
 
     units = extract_source_units(document.name, document.content)
@@ -158,7 +158,7 @@ def import_remote_document(
     hash_index[digest] = created["id"]
     if source_key:
         if int(created.get("version", 1)) == 1 or linked_before == created["id"]:
-            _link(store, library_id, source_key, document.id, created["id"], storage_provider)
+            link_to_source(store, library_id, source_key, document.id, created["id"], storage_provider)
         else:
             # add_document unisce per nome: il file remoto e' diventato una
             # nuova versione di un documento che non era suo (un caricamento
@@ -172,9 +172,10 @@ def import_remote_document(
     return "imported"
 
 
-def _link(
+def link_to_source(
     store: LibraryStore, library_id: str, source_key: str, remote_id: str, document_id: str, storage_provider: Any
 ) -> None:
+    """Collega il documento al file d'origine; toglie la versione vecchia se resta senza file."""
     previous = store.link_remote_document(library_id, source_key, remote_id, document_id)
     if previous:
         _delete_if_orphan(store, library_id, previous, storage_provider)
@@ -197,14 +198,24 @@ def _delete_if_orphan(store: LibraryStore, library_id: str, document_id: str, st
 
 
 def remove_remote_documents(
-    store: LibraryStore, library_id: str, source_key: str, remote_ids: list[str], storage_provider: Any
+    store: LibraryStore,
+    library_id: str,
+    source_key: str,
+    remote_ids: list[str],
+    storage_provider: Any,
+    removed_ids: list[str] | None = None,
 ) -> int:
-    """Toglie i documenti dei file cancellati all'origine. Restituisce quanti ne ha tolti."""
+    """Toglie i documenti dei file cancellati all'origine. Restituisce quanti ne ha tolti.
+
+    Se `removed_ids` e' una lista, ci aggiunge gli id remoti dei documenti tolti.
+    """
     removed = 0
     for remote_id in remote_ids:
         document_id = store.unlink_remote_document(library_id, source_key, remote_id)
         if document_id and _delete_if_orphan(store, library_id, document_id, storage_provider):
             removed += 1
+            if removed_ids is not None:
+                removed_ids.append(remote_id)
     return removed
 
 
