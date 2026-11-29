@@ -1,0 +1,1834 @@
+[
+  {
+    "id": "positive:pmi-hr-dir-qual-e-l-orario-di-lavoro-degli-uffici",
+    "kind": "positive",
+    "question": "Qual è l'orario di lavoro degli uffici?",
+    "passage": "L'orario ordinario degli uffici va dal lunedì al venerdì, dalle 8:30 alle 17:30. Il reparto produzione lavora su due turni: 6:00-14:00 e 14:00-22:00. È ammessa una flessibilità in entrata di trenta minuti, da recuperare nella stessa giornata.",
+    "source": "regolamento-interno.md / Sezione: Orario di lavoro",
+    "expected": true
+  },
+  {
+    "id": "wrong_section:pmi-hr-dir-qual-e-l-orario-di-lavoro-degli-uffici",
+    "kind": "wrong_section",
+    "question": "Qual è l'orario di lavoro degli uffici?",
+    "passage": "Il personale degli uffici può lavorare da remoto fino a due giorni a settimana, previo accordo individuale scritto con il responsabile. Il lavoro agile non è previsto per il personale di produzione e di magazzino.",
+    "source": "regolamento-interno.md / Sezione: Lavoro agile",
+    "expected": false
+  },
+  {
+    "id": "positive:pmi-hr-dir-quanto-dura-la-pausa-pranzo-negli-uffici",
+    "kind": "positive",
+    "question": "Quanto dura la pausa pranzo negli uffici?",
+    "passage": "La pausa pranzo degli uffici dura un'ora, da collocare tra le 12:30 e le 14:00. Per i turni di produzione è prevista una pausa retribuita di venti minuti a metà turno.",
+    "source": "regolamento-interno.md / Sezione: Pausa pranzo",
+    "expected": true
+  },
+  {
+    "id": "wrong_section:pmi-hr-dir-quanto-dura-la-pausa-pranzo-negli-uffici",
+    "kind": "wrong_section",
+    "question": "Quanto dura la pausa pranzo negli uffici?",
+    "passage": "In reparto produzione l'uso del telefono personale è consentito solo durante le pause e nelle aree ristoro, per ragioni di sicurezza. Negli uffici è consentito con discrezione.",
+    "source": "regolamento-interno.md / Sezione: Uso del telefono personale",
+    "expected": false
+  },
+  {
+    "id": "positive:pmi-hr-dir-entro-quando-va-segnalata-una-timbratura-dimenti",
+    "kind": "positive",
+    "question": "Entro quando va segnalata una timbratura dimenticata?",
+    "passage": "Ogni ingresso e ogni uscita si registrano con il badge ai terminali all'ingresso dello stabilimento. Una timbratura dimenticata va segnalata entro il giorno lavorativo successivo con l'apposito modulo nel portale presenze, controfirmato dal responsabile.",
+    "source": "regolamento-interno.md / Sezione: Timbratura",
+    "expected": true
+  },
+  {
+    "id": "wrong_section:pmi-hr-dir-entro-quando-va-segnalata-una-timbratura-dimenti",
+    "kind": "wrong_section",
+    "question": "Entro quando va segnalata una timbratura dimenticata?",
+    "passage": "Le ferie si richiedono dal portale presenze con almeno dieci giorni lavorativi di anticipo; per periodi superiori a due settimane il preavviso è di trenta giorni. Le ferie estive collettive coincidono con le due settimane centrali di agosto e vengono comunicate entro il 31 marzo.",
+    "source": "regolamento-interno.md / Sezione: Ferie",
+    "expected": false
+  },
+  {
+    "id": "positive:pmi-hr-dir-con-quanto-anticipo-si-richiedono-le-ferie",
+    "kind": "positive",
+    "question": "Con quanto anticipo si richiedono le ferie?",
+    "passage": "Le ferie si richiedono dal portale presenze con almeno dieci giorni lavorativi di anticipo; per periodi superiori a due settimane il preavviso è di trenta giorni. Le ferie estive collettive coincidono con le due settimane centrali di agosto e vengono comunicate entro il 31 marzo.",
+    "source": "regolamento-interno.md / Sezione: Ferie",
+    "expected": true
+  },
+  {
+    "id": "wrong_section:pmi-hr-dir-con-quanto-anticipo-si-richiedono-le-ferie",
+    "kind": "wrong_section",
+    "question": "Con quanto anticipo si richiedono le ferie?",
+    "passage": "Il lavoro straordinario deve essere autorizzato in anticipo dal responsabile di funzione tramite il portale presenze. Le ore non autorizzate non vengono riconosciute. Il limite è di otto ore settimanali per persona.",
+    "source": "regolamento-interno.md / Sezione: Lavoro straordinario",
+    "expected": false
+  },
+  {
+    "id": "positive:pmi-hr-dir-con-quanto-preavviso-si-chiede-un-permesso-orari",
+    "kind": "positive",
+    "question": "Con quanto preavviso si chiede un permesso orario?",
+    "passage": "I permessi orari si chiedono dal portale presenze almeno ventiquattro ore prima, salvo urgenze documentate. Il monte ore annuo è quello previsto dal contratto collettivo applicato e il saldo residuo è visibile nel cedolino.",
+    "source": "regolamento-interno.md / Sezione: Permessi retribuiti",
+    "expected": true
+  },
+  {
+    "id": "wrong_section:pmi-hr-dir-con-quanto-preavviso-si-chiede-un-permesso-orari",
+    "kind": "wrong_section",
+    "question": "Con quanto preavviso si chiede un permesso orario?",
+    "passage": "L'orario ordinario degli uffici va dal lunedì al venerdì, dalle 8:30 alle 17:30. Il reparto produzione lavora su due turni: 6:00-14:00 e 14:00-22:00. È ammessa una flessibilità in entrata di trenta minuti, da recuperare nella stessa giornata.",
+    "source": "regolamento-interno.md / Sezione: Orario di lavoro",
+    "expected": false
+  },
+  {
+    "id": "positive:pmi-hr-dir-cosa-devo-fare-in-caso-di-malattia",
+    "kind": "positive",
+    "question": "Cosa devo fare in caso di malattia?",
+    "passage": "In caso di malattia il dipendente avvisa il proprio responsabile entro l'inizio del turno, per telefono o messaggio, e comunica all'ufficio personale il numero di protocollo del certificato medico telematico entro il giorno stesso.",
+    "source": "regolamento-interno.md / Sezione: Malattia",
+    "expected": true
+  },
+  {
+    "id": "positive:pmi-hr-dir-chi-autorizza-il-lavoro-straordinario",
+    "kind": "positive",
+    "question": "Chi autorizza il lavoro straordinario?",
+    "passage": "Il lavoro straordinario deve essere autorizzato in anticipo dal responsabile di funzione tramite il portale presenze. Le ore non autorizzate non vengono riconosciute. Il limite è di otto ore settimanali per persona.",
+    "source": "regolamento-interno.md / Sezione: Lavoro straordinario",
+    "expected": true
+  },
+  {
+    "id": "wrong_section:pmi-hr-dir-chi-autorizza-il-lavoro-straordinario",
+    "kind": "wrong_section",
+    "question": "Chi autorizza il lavoro straordinario?",
+    "passage": "Il personale degli uffici può lavorare da remoto fino a due giorni a settimana, previo accordo individuale scritto con il responsabile. Il lavoro agile non è previsto per il personale di produzione e di magazzino.",
+    "source": "regolamento-interno.md / Sezione: Lavoro agile",
+    "expected": false
+  },
+  {
+    "id": "positive:pmi-hr-dir-quanti-giorni-a-settimana-posso-fare-lavoro-agil",
+    "kind": "positive",
+    "question": "Quanti giorni a settimana posso fare lavoro agile?",
+    "passage": "Il personale degli uffici può lavorare da remoto fino a due giorni a settimana, previo accordo individuale scritto con il responsabile. Il lavoro agile non è previsto per il personale di produzione e di magazzino.",
+    "source": "regolamento-interno.md / Sezione: Lavoro agile",
+    "expected": true
+  },
+  {
+    "id": "wrong_section:pmi-hr-dir-quanti-giorni-a-settimana-posso-fare-lavoro-agil",
+    "kind": "wrong_section",
+    "question": "Quanti giorni a settimana posso fare lavoro agile?",
+    "passage": "Ogni dipendente riceve un buono pasto elettronico da 8 euro per ogni giornata lavorata di almeno sei ore. I buoni vengono caricati sulla tessera elettronica entro il giorno 10 del mese successivo. Non spettano nei giorni di lavoro agile.",
+    "source": "welfare-aziendale.md / Sezione: Buoni pasto",
+    "expected": false
+  },
+  {
+    "id": "positive:pmi-hr-dir-si-puo-usare-il-telefono-personale-in-reparto-pr",
+    "kind": "positive",
+    "question": "Si può usare il telefono personale in reparto produzione?",
+    "passage": "In reparto produzione l'uso del telefono personale è consentito solo durante le pause e nelle aree ristoro, per ragioni di sicurezza. Negli uffici è consentito con discrezione.",
+    "source": "regolamento-interno.md / Sezione: Uso del telefono personale",
+    "expected": true
+  },
+  {
+    "id": "wrong_section:pmi-hr-dir-si-puo-usare-il-telefono-personale-in-reparto-pr",
+    "kind": "wrong_section",
+    "question": "Si può usare il telefono personale in reparto produzione?",
+    "passage": "Il personale degli uffici può lavorare da remoto fino a due giorni a settimana, previo accordo individuale scritto con il responsabile. Il lavoro agile non è previsto per il personale di produzione e di magazzino.",
+    "source": "regolamento-interno.md / Sezione: Lavoro agile",
+    "expected": false
+  },
+  {
+    "id": "positive:pmi-hr-dir-di-quanto-e-il-buono-pasto-giornaliero",
+    "kind": "positive",
+    "question": "Di quanto è il buono pasto giornaliero?",
+    "passage": "Ogni dipendente riceve un buono pasto elettronico da 8 euro per ogni giornata lavorata di almeno sei ore. I buoni vengono caricati sulla tessera elettronica entro il giorno 10 del mese successivo. Non spettano nei giorni di lavoro agile.",
+    "source": "welfare-aziendale.md / Sezione: Buoni pasto",
+    "expected": true
+  },
+  {
+    "id": "positive:pmi-hr-dir-a-quanto-ammonta-il-credito-welfare-annuo",
+    "kind": "positive",
+    "question": "A quanto ammonta il credito welfare annuo?",
+    "passage": "Ogni dipendente a tempo indeterminato dispone di un credito welfare annuo di 600 euro sulla piattaforma online, utilizzabile per spese di istruzione dei figli, cura di familiari, sport e buoni acquisto. Il credito non usato entro il 31 dicembre non è rimborsabile.",
+    "source": "welfare-aziendale.md / Sezione: Credito welfare",
+    "expected": true
+  },
+  {
+    "id": "wrong_section:pmi-hr-dir-a-quanto-ammonta-il-credito-welfare-annuo",
+    "kind": "wrong_section",
+    "question": "A quanto ammonta il credito welfare annuo?",
+    "passage": "I permessi orari si chiedono dal portale presenze almeno ventiquattro ore prima, salvo urgenze documentate. Il monte ore annuo è quello previsto dal contratto collettivo applicato e il saldo residuo è visibile nel cedolino.",
+    "source": "regolamento-interno.md / Sezione: Permessi retribuiti",
+    "expected": false
+  },
+  {
+    "id": "positive:pmi-hr-dir-che-percentuale-dell-abbonamento-ai-mezzi-pubbli",
+    "kind": "positive",
+    "question": "Che percentuale dell'abbonamento ai mezzi pubblici viene rimborsata?",
+    "passage": "L'azienda rimborsa il 50% dell'abbonamento annuale ai mezzi pubblici, presentando la ricevuta all'ufficio personale entro trenta giorni dall'acquisto. Il rimborso arriva con il cedolino del mese successivo.",
+    "source": "welfare-aziendale.md / Sezione: Abbonamento ai trasporti",
+    "expected": true
+  },
+  {
+    "id": "wrong_section:pmi-hr-dir-che-percentuale-dell-abbonamento-ai-mezzi-pubbli",
+    "kind": "wrong_section",
+    "question": "Che percentuale dell'abbonamento ai mezzi pubblici viene rimborsata?",
+    "passage": "Ogni dipendente può chiedere fino a 24 ore annue di formazione su argomenti legati al proprio ruolo, in orario di lavoro. La richiesta va presentata al responsabile con il programma del corso; il costo è a carico dell'azienda fino a 800 euro.",
+    "source": "welfare-aziendale.md / Sezione: Formazione individuale",
+    "expected": false
+  },
+  {
+    "id": "positive:pmi-hr-dir-entro-quando-si-iscrivono-i-familiari-al-fondo-s",
+    "kind": "positive",
+    "question": "Entro quando si iscrivono i familiari al fondo sanitario integrativo?",
+    "passage": "Tutti i dipendenti sono iscritti al fondo sanitario integrativo previsto dal contratto collettivo. L'iscrizione dei familiari a carico è facoltativa e si richiede all'ufficio personale entro il 30 novembre per l'anno successivo.",
+    "source": "welfare-aziendale.md / Sezione: Assistenza sanitaria integrativa",
+    "expected": true
+  },
+  {
+    "id": "wrong_section:pmi-hr-dir-entro-quando-si-iscrivono-i-familiari-al-fondo-s",
+    "kind": "wrong_section",
+    "question": "Entro quando si iscrivono i familiari al fondo sanitario integrativo?",
+    "passage": "Ogni dipendente a tempo indeterminato dispone di un credito welfare annuo di 600 euro sulla piattaforma online, utilizzabile per spese di istruzione dei figli, cura di familiari, sport e buoni acquisto. Il credito non usato entro il 31 dicembre non è rimborsabile.",
+    "source": "welfare-aziendale.md / Sezione: Credito welfare",
+    "expected": false
+  },
+  {
+    "id": "positive:pmi-hr-dir-quante-ore-di-formazione-individuale-posso-chied",
+    "kind": "positive",
+    "question": "Quante ore di formazione individuale posso chiedere all'anno?",
+    "passage": "Ogni dipendente può chiedere fino a 24 ore annue di formazione su argomenti legati al proprio ruolo, in orario di lavoro. La richiesta va presentata al responsabile con il programma del corso; il costo è a carico dell'azienda fino a 800 euro.",
+    "source": "welfare-aziendale.md / Sezione: Formazione individuale",
+    "expected": true
+  },
+  {
+    "id": "wrong_section:pmi-hr-dir-quante-ore-di-formazione-individuale-posso-chied",
+    "kind": "wrong_section",
+    "question": "Quante ore di formazione individuale posso chiedere all'anno?",
+    "passage": "Tutti i dipendenti sono iscritti al fondo sanitario integrativo previsto dal contratto collettivo. L'iscrizione dei familiari a carico è facoltativa e si richiede all'ufficio personale entro il 30 novembre per l'anno successivo.",
+    "source": "welfare-aziendale.md / Sezione: Assistenza sanitaria integrativa",
+    "expected": false
+  },
+  {
+    "id": "positive:pmi-hr-par-a-che-ora-devo-arrivare-in-ufficio-la-mattina",
+    "kind": "positive",
+    "question": "A che ora devo arrivare in ufficio la mattina?",
+    "passage": "L'orario ordinario degli uffici va dal lunedì al venerdì, dalle 8:30 alle 17:30. Il reparto produzione lavora su due turni: 6:00-14:00 e 14:00-22:00. È ammessa una flessibilità in entrata di trenta minuti, da recuperare nella stessa giornata.",
+    "source": "regolamento-interno.md / Sezione: Orario di lavoro",
+    "expected": true
+  },
+  {
+    "id": "positive:pmi-hr-par-se-faccio-il-turno-del-pomeriggio-a-che-ora-stac",
+    "kind": "positive",
+    "question": "Se faccio il turno del pomeriggio a che ora stacco?",
+    "passage": "L'orario ordinario degli uffici va dal lunedì al venerdì, dalle 8:30 alle 17:30. Il reparto produzione lavora su due turni: 6:00-14:00 e 14:00-22:00. È ammessa una flessibilità in entrata di trenta minuti, da recuperare nella stessa giornata.",
+    "source": "regolamento-interno.md / Sezione: Orario di lavoro",
+    "expected": true
+  },
+  {
+    "id": "positive:pmi-hr-par-quanto-tempo-ho-per-mangiare-a-mezzogiorno",
+    "kind": "positive",
+    "question": "Quanto tempo ho per mangiare a mezzogiorno?",
+    "passage": "La pausa pranzo degli uffici dura un'ora, da collocare tra le 12:30 e le 14:00. Per i turni di produzione è prevista una pausa retribuita di venti minuti a metà turno.",
+    "source": "regolamento-interno.md / Sezione: Pausa pranzo",
+    "expected": true
+  },
+  {
+    "id": "positive:pmi-hr-par-stamattina-mi-sono-scordato-di-passare-il-badge",
+    "kind": "positive",
+    "question": "Stamattina mi sono scordato di passare il badge, cosa faccio?",
+    "passage": "Ogni ingresso e ogni uscita si registrano con il badge ai terminali all'ingresso dello stabilimento. Una timbratura dimenticata va segnalata entro il giorno lavorativo successivo con l'apposito modulo nel portale presenze, controfirmato dal responsabile.",
+    "source": "regolamento-interno.md / Sezione: Timbratura",
+    "expected": true
+  },
+  {
+    "id": "positive:pmi-hr-par-voglio-andare-in-vacanza-tre-settimane-a-settemb",
+    "kind": "positive",
+    "question": "Voglio andare in vacanza tre settimane a settembre, quando devo chiederlo?",
+    "passage": "Le ferie si richiedono dal portale presenze con almeno dieci giorni lavorativi di anticipo; per periodi superiori a due settimane il preavviso è di trenta giorni. Le ferie estive collettive coincidono con le due settimane centrali di agosto e vengono comunicate entro il 31 marzo.",
+    "source": "regolamento-interno.md / Sezione: Ferie",
+    "expected": true
+  },
+  {
+    "id": "positive:pmi-hr-par-quando-chiude-l-azienda-d-estate",
+    "kind": "positive",
+    "question": "Quando chiude l'azienda d'estate?",
+    "passage": "Le ferie si richiedono dal portale presenze con almeno dieci giorni lavorativi di anticipo; per periodi superiori a due settimane il preavviso è di trenta giorni. Le ferie estive collettive coincidono con le due settimane centrali di agosto e vengono comunicate entro il 31 marzo.",
+    "source": "regolamento-interno.md / Sezione: Ferie",
+    "expected": true
+  },
+  {
+    "id": "positive:pmi-hr-par-domani-devo-uscire-due-ore-prima-per-una-visita",
+    "kind": "positive",
+    "question": "Domani devo uscire due ore prima per una visita, come faccio?",
+    "passage": "I permessi orari si chiedono dal portale presenze almeno ventiquattro ore prima, salvo urgenze documentate. Il monte ore annuo è quello previsto dal contratto collettivo applicato e il saldo residuo è visibile nel cedolino.",
+    "source": "regolamento-interno.md / Sezione: Permessi retribuiti",
+    "expected": true
+  },
+  {
+    "id": "positive:pmi-hr-par-ho-la-febbre-e-non-riesco-a-venire-chi-devo-avvi",
+    "kind": "positive",
+    "question": "Ho la febbre e non riesco a venire, chi devo avvisare?",
+    "passage": "In caso di malattia il dipendente avvisa il proprio responsabile entro l'inizio del turno, per telefono o messaggio, e comunica all'ufficio personale il numero di protocollo del certificato medico telematico entro il giorno stesso.",
+    "source": "regolamento-interno.md / Sezione: Malattia",
+    "expected": true
+  },
+  {
+    "id": "positive:pmi-hr-par-se-resto-oltre-l-orario-per-finire-un-lavoro-me",
+    "kind": "positive",
+    "question": "Se resto oltre l'orario per finire un lavoro me lo pagano?",
+    "passage": "Il lavoro straordinario deve essere autorizzato in anticipo dal responsabile di funzione tramite il portale presenze. Le ore non autorizzate non vengono riconosciute. Il limite è di otto ore settimanali per persona.",
+    "source": "regolamento-interno.md / Sezione: Lavoro straordinario",
+    "expected": true
+  },
+  {
+    "id": "positive:pmi-hr-par-posso-lavorare-da-casa-qualche-giorno",
+    "kind": "positive",
+    "question": "Posso lavorare da casa qualche giorno?",
+    "passage": "Il personale degli uffici può lavorare da remoto fino a due giorni a settimana, previo accordo individuale scritto con il responsabile. Il lavoro agile non è previsto per il personale di produzione e di magazzino.",
+    "source": "regolamento-interno.md / Sezione: Lavoro agile",
+    "expected": true
+  },
+  {
+    "id": "positive:pmi-hr-par-durante-il-turno-posso-rispondere-al-cellulare",
+    "kind": "positive",
+    "question": "Durante il turno posso rispondere al cellulare?",
+    "passage": "In reparto produzione l'uso del telefono personale è consentito solo durante le pause e nelle aree ristoro, per ragioni di sicurezza. Negli uffici è consentito con discrezione.",
+    "source": "regolamento-interno.md / Sezione: Uso del telefono personale",
+    "expected": true
+  },
+  {
+    "id": "positive:pmi-hr-par-nei-giorni-in-smart-working-mi-spetta-il-ticket",
+    "kind": "positive",
+    "question": "Nei giorni in smart working mi spetta il ticket?",
+    "passage": "Ogni dipendente riceve un buono pasto elettronico da 8 euro per ogni giornata lavorata di almeno sei ore. I buoni vengono caricati sulla tessera elettronica entro il giorno 10 del mese successivo. Non spettano nei giorni di lavoro agile.",
+    "source": "welfare-aziendale.md / Sezione: Buoni pasto",
+    "expected": true
+  },
+  {
+    "id": "positive:pmi-hr-par-posso-usare-i-soldi-del-welfare-per-la-retta-del",
+    "kind": "positive",
+    "question": "Posso usare i soldi del welfare per la retta dell'asilo di mio figlio?",
+    "passage": "Ogni dipendente a tempo indeterminato dispone di un credito welfare annuo di 600 euro sulla piattaforma online, utilizzabile per spese di istruzione dei figli, cura di familiari, sport e buoni acquisto. Il credito non usato entro il 31 dicembre non è rimborsabile.",
+    "source": "welfare-aziendale.md / Sezione: Credito welfare",
+    "expected": true
+  },
+  {
+    "id": "positive:pmi-hr-par-l-azienda-mi-aiuta-a-pagare-il-treno-per-venire",
+    "kind": "positive",
+    "question": "L'azienda mi aiuta a pagare il treno per venire al lavoro?",
+    "passage": "L'azienda rimborsa il 50% dell'abbonamento annuale ai mezzi pubblici, presentando la ricevuta all'ufficio personale entro trenta giorni dall'acquisto. Il rimborso arriva con il cedolino del mese successivo.",
+    "source": "welfare-aziendale.md / Sezione: Abbonamento ai trasporti",
+    "expected": true
+  },
+  {
+    "id": "positive:pmi-hr-par-posso-mettere-mia-moglie-sotto-la-copertura-sani",
+    "kind": "positive",
+    "question": "Posso mettere mia moglie sotto la copertura sanitaria aziendale?",
+    "passage": "Tutti i dipendenti sono iscritti al fondo sanitario integrativo previsto dal contratto collettivo. L'iscrizione dei familiari a carico è facoltativa e si richiede all'ufficio personale entro il 30 novembre per l'anno successivo.",
+    "source": "welfare-aziendale.md / Sezione: Assistenza sanitaria integrativa",
+    "expected": true
+  },
+  {
+    "id": "positive:pmi-hr-par-l-azienda-mi-paga-un-corso-di-excel-avanzato",
+    "kind": "positive",
+    "question": "L'azienda mi paga un corso di Excel avanzato?",
+    "passage": "Ogni dipendente può chiedere fino a 24 ore annue di formazione su argomenti legati al proprio ruolo, in orario di lavoro. La richiesta va presentata al responsabile con il programma del corso; il costo è a carico dell'azienda fino a 800 euro.",
+    "source": "welfare-aziendale.md / Sezione: Formazione individuale",
+    "expected": true
+  },
+  {
+    "id": "trap:pmi-hr-abs-quanti-giorni-di-ferie-maturo-ogni-anno",
+    "kind": "trap",
+    "question": "Quanti giorni di ferie maturo ogni anno?",
+    "passage": "Le ferie si richiedono dal portale presenze con almeno dieci giorni lavorativi di anticipo; per periodi superiori a due settimane il preavviso è di trenta giorni. Le ferie estive collettive coincidono con le due settimane centrali di agosto e vengono comunicate entro il 31 marzo.",
+    "source": "regolamento-interno.md / Sezione: Ferie",
+    "expected": false
+  },
+  {
+    "id": "trap:pmi-hr-abs-quanto-viene-pagata-un-ora-di-straordinario-nott",
+    "kind": "trap",
+    "question": "Quanto viene pagata un'ora di straordinario notturno?",
+    "passage": "La pausa pranzo degli uffici dura un'ora, da collocare tra le 12:30 e le 14:00. Per i turni di produzione è prevista una pausa retribuita di venti minuti a metà turno.",
+    "source": "regolamento-interno.md / Sezione: Pausa pranzo",
+    "expected": false
+  },
+  {
+    "id": "trap:pmi-hr-abs-posso-fare-lavoro-agile-dall-estero",
+    "kind": "trap",
+    "question": "Posso fare lavoro agile dall'estero?",
+    "passage": "Il personale degli uffici può lavorare da remoto fino a due giorni a settimana, previo accordo individuale scritto con il responsabile. Il lavoro agile non è previsto per il personale di produzione e di magazzino.",
+    "source": "regolamento-interno.md / Sezione: Lavoro agile",
+    "expected": false
+  },
+  {
+    "id": "cross_library:pmi-hr-abs-quanto-rimborsano-al-chilometro-se-uso-la-mia-au",
+    "kind": "cross_library",
+    "question": "Quanto rimborsano al chilometro se uso la mia auto?",
+    "passage": "In reparto produzione l'uso del telefono personale è consentito solo durante le pause e nelle aree ristoro, per ragioni di sicurezza. Negli uffici è consentito con discrezione.",
+    "source": "regolamento-interno.md / Sezione: Uso del telefono personale",
+    "expected": false
+  },
+  {
+    "id": "cross_library:pmi-hr-abs-chi-approva-uno-sconto-del-dieci-per-cento-a-un",
+    "kind": "cross_library",
+    "question": "Chi approva uno sconto del dieci per cento a un cliente?",
+    "passage": "Le ferie si richiedono dal portale presenze con almeno dieci giorni lavorativi di anticipo; per periodi superiori a due settimane il preavviso è di trenta giorni. Le ferie estive collettive coincidono con le due settimane centrali di agosto e vengono comunicate entro il 31 marzo.",
+    "source": "regolamento-interno.md / Sezione: Ferie",
+    "expected": false
+  },
+  {
+    "id": "trap:pmi-hr-abs-il-credito-welfare-si-puo-trasferire-a-un-colleg",
+    "kind": "trap",
+    "question": "Il credito welfare si può trasferire a un collega?",
+    "passage": "Ogni dipendente a tempo indeterminato dispone di un credito welfare annuo di 600 euro sulla piattaforma online, utilizzabile per spese di istruzione dei figli, cura di familiari, sport e buoni acquisto. Il credito non usato entro il 31 dicembre non è rimborsabile.",
+    "source": "welfare-aziendale.md / Sezione: Credito welfare",
+    "expected": false
+  },
+  {
+    "id": "positive:pmi-amm-dir-entro-quando-va-presentata-la-nota-spese",
+    "kind": "positive",
+    "question": "Entro quando va presentata la nota spese?",
+    "passage": "La nota spese si compila nel gestionale entro il quinto giorno lavorativo del mese successivo alla trasferta. Le note presentate oltre i sessanta giorni non vengono rimborsate.",
+    "source": "nota-spese-trasferte.md / Sezione: Scadenza di presentazione",
+    "expected": true
+  },
+  {
+    "id": "wrong_section:pmi-amm-dir-entro-quando-va-presentata-la-nota-spese",
+    "kind": "wrong_section",
+    "question": "Entro quando va presentata la nota spese?",
+    "passage": "La carta aziendale è assegnata ai commerciali e ai responsabili di funzione. Ogni movimento va giustificato nella nota spese del mese; le spese personali addebitate per errore vanno restituite entro trenta giorni.",
+    "source": "nota-spese-trasferte.md / Sezione: Carta di credito aziendale",
+    "expected": false
+  },
+  {
+    "id": "positive:pmi-amm-dir-quali-giustificativi-servono-per-la-nota-spese",
+    "kind": "positive",
+    "question": "Quali giustificativi servono per la nota spese?",
+    "passage": "Ogni spesa va documentata con scontrino parlante, ricevuta fiscale o fattura intestata all'azienda, da allegare in formato digitale leggibile. Le spese senza giustificativo non sono rimborsabili.",
+    "source": "nota-spese-trasferte.md / Sezione: Giustificativi",
+    "expected": true
+  },
+  {
+    "id": "wrong_section:pmi-amm-dir-quali-giustificativi-servono-per-la-nota-spese",
+    "kind": "wrong_section",
+    "question": "Quali giustificativi servono per la nota spese?",
+    "passage": "La nota spese si compila nel gestionale entro il quinto giorno lavorativo del mese successivo alla trasferta. Le note presentate oltre i sessanta giorni non vengono rimborsate.",
+    "source": "nota-spese-trasferte.md / Sezione: Scadenza di presentazione",
+    "expected": false
+  },
+  {
+    "id": "positive:pmi-amm-dir-quanto-e-il-rimborso-chilometrico-per-l-auto-pro",
+    "kind": "positive",
+    "question": "Quanto è il rimborso chilometrico per l'auto propria?",
+    "passage": "L'uso dell'auto propria per servizio va autorizzato prima della partenza. Il rimborso è di 0,40 euro al chilometro, calcolato sul percorso più breve indicato dal navigatore, più pedaggi e parcheggi documentati.",
+    "source": "nota-spese-trasferte.md / Sezione: Rimborso chilometrico",
+    "expected": true
+  },
+  {
+    "id": "positive:pmi-amm-dir-qual-e-il-massimo-rimborsabile-per-un-pasto-in-t",
+    "kind": "positive",
+    "question": "Qual è il massimo rimborsabile per un pasto in trasferta?",
+    "passage": "Durante la trasferta è rimborsato un massimo di 30 euro per pasto in Italia e 45 euro all'estero. Le bevande alcoliche non sono rimborsabili.",
+    "source": "nota-spese-trasferte.md / Sezione: Pasti in trasferta",
+    "expected": true
+  },
+  {
+    "id": "wrong_section:pmi-amm-dir-qual-e-il-massimo-rimborsabile-per-un-pasto-in-t",
+    "kind": "wrong_section",
+    "question": "Qual è il massimo rimborsabile per un pasto in trasferta?",
+    "passage": "La nota spese si compila nel gestionale entro il quinto giorno lavorativo del mese successivo alla trasferta. Le note presentate oltre i sessanta giorni non vengono rimborsate.",
+    "source": "nota-spese-trasferte.md / Sezione: Scadenza di presentazione",
+    "expected": false
+  },
+  {
+    "id": "positive:pmi-amm-dir-qual-e-il-tetto-per-l-albergo-in-italia",
+    "kind": "positive",
+    "question": "Qual è il tetto per l'albergo in Italia?",
+    "passage": "L'albergo si prenota tramite l'ufficio acquisti, con un tetto di 120 euro a notte in Italia e 180 euro all'estero, colazione inclusa. Le prenotazioni fatte autonomamente oltre il tetto richiedono l'approvazione del direttore amministrativo.",
+    "source": "nota-spese-trasferte.md / Sezione: Alloggio",
+    "expected": true
+  },
+  {
+    "id": "wrong_section:pmi-amm-dir-qual-e-il-tetto-per-l-albergo-in-italia",
+    "kind": "wrong_section",
+    "question": "Qual è il tetto per l'albergo in Italia?",
+    "passage": "Durante la trasferta è rimborsato un massimo di 30 euro per pasto in Italia e 45 euro all'estero. Le bevande alcoliche non sono rimborsabili.",
+    "source": "nota-spese-trasferte.md / Sezione: Pasti in trasferta",
+    "expected": false
+  },
+  {
+    "id": "positive:pmi-amm-dir-come-si-chiede-un-anticipo-per-una-trasferta-all",
+    "kind": "positive",
+    "question": "Come si chiede un anticipo per una trasferta all'estero?",
+    "passage": "Per trasferte all'estero si può chiedere un anticipo all'amministrazione almeno sette giorni lavorativi prima della partenza. L'anticipo viene compensato con la nota spese della stessa trasferta.",
+    "source": "nota-spese-trasferte.md / Sezione: Anticipi di cassa",
+    "expected": true
+  },
+  {
+    "id": "wrong_section:pmi-amm-dir-come-si-chiede-un-anticipo-per-una-trasferta-all",
+    "kind": "wrong_section",
+    "question": "Come si chiede un anticipo per una trasferta all'estero?",
+    "passage": "Durante la trasferta è rimborsato un massimo di 30 euro per pasto in Italia e 45 euro all'estero. Le bevande alcoliche non sono rimborsabili.",
+    "source": "nota-spese-trasferte.md / Sezione: Pasti in trasferta",
+    "expected": false
+  },
+  {
+    "id": "positive:pmi-amm-dir-a-chi-viene-assegnata-la-carta-di-credito-aziend",
+    "kind": "positive",
+    "question": "A chi viene assegnata la carta di credito aziendale?",
+    "passage": "La carta aziendale è assegnata ai commerciali e ai responsabili di funzione. Ogni movimento va giustificato nella nota spese del mese; le spese personali addebitate per errore vanno restituite entro trenta giorni.",
+    "source": "nota-spese-trasferte.md / Sezione: Carta di credito aziendale",
+    "expected": true
+  },
+  {
+    "id": "wrong_section:pmi-amm-dir-a-chi-viene-assegnata-la-carta-di-credito-aziend",
+    "kind": "wrong_section",
+    "question": "A chi viene assegnata la carta di credito aziendale?",
+    "passage": "Ogni fattura viene abbinata all'ordine e alla bolla di consegna. Se importi o quantità non coincidono, la fattura resta sospesa e l'amministrazione avvisa il richiedente entro due giorni lavorativi.",
+    "source": "ciclo-passivo.md / Sezione: Approvazione delle fatture",
+    "expected": false
+  },
+  {
+    "id": "positive:pmi-amm-dir-sopra-quale-importo-serve-un-ordine-di-acquisto",
+    "kind": "positive",
+    "question": "Sopra quale importo serve un ordine di acquisto?",
+    "passage": "Ogni acquisto superiore a 300 euro richiede un ordine di acquisto emesso dal gestionale prima della consegna. Sopra i 5.000 euro servono tre preventivi confrontati e l'approvazione del direttore amministrativo.",
+    "source": "ciclo-passivo.md / Sezione: Ordini di acquisto",
+    "expected": true
+  },
+  {
+    "id": "wrong_section:pmi-amm-dir-sopra-quale-importo-serve-un-ordine-di-acquisto",
+    "kind": "wrong_section",
+    "question": "Sopra quale importo serve un ordine di acquisto?",
+    "passage": "Ogni fattura viene abbinata all'ordine e alla bolla di consegna. Se importi o quantità non coincidono, la fattura resta sospesa e l'amministrazione avvisa il richiedente entro due giorni lavorativi.",
+    "source": "ciclo-passivo.md / Sezione: Approvazione delle fatture",
+    "expected": false
+  },
+  {
+    "id": "positive:pmi-amm-dir-come-arrivano-le-fatture-elettroniche-dei-fornit",
+    "kind": "positive",
+    "question": "Come arrivano le fatture elettroniche dei fornitori?",
+    "passage": "Le fatture elettroniche arrivano tramite il Sistema di Interscambio e vengono importate ogni mattina nel gestionale. Il codice destinatario dell'azienda è riportato nell'anagrafica fornitori.",
+    "source": "ciclo-passivo.md / Sezione: Ricezione delle fatture",
+    "expected": true
+  },
+  {
+    "id": "wrong_section:pmi-amm-dir-come-arrivano-le-fatture-elettroniche-dei-fornit",
+    "kind": "wrong_section",
+    "question": "Come arrivano le fatture elettroniche dei fornitori?",
+    "passage": "I fornitori vengono pagati a 60 giorni data fattura fine mese, con bonifico nei giorni 10 e 25 di ogni mese. Termini diversi devono essere approvati per iscritto dal direttore amministrativo.",
+    "source": "ciclo-passivo.md / Sezione: Termini di pagamento",
+    "expected": false
+  },
+  {
+    "id": "positive:pmi-amm-dir-cosa-succede-se-la-fattura-non-corrisponde-all-o",
+    "kind": "positive",
+    "question": "Cosa succede se la fattura non corrisponde all'ordine?",
+    "passage": "Ogni fattura viene abbinata all'ordine e alla bolla di consegna. Se importi o quantità non coincidono, la fattura resta sospesa e l'amministrazione avvisa il richiedente entro due giorni lavorativi.",
+    "source": "ciclo-passivo.md / Sezione: Approvazione delle fatture",
+    "expected": true
+  },
+  {
+    "id": "wrong_section:pmi-amm-dir-cosa-succede-se-la-fattura-non-corrisponde-all-o",
+    "kind": "wrong_section",
+    "question": "Cosa succede se la fattura non corrisponde all'ordine?",
+    "passage": "Da: Laura Bianchi <acquisti@acciaierie-esempio.example>\nA: amministrazione@ferrante-componenti.example\nData: Tue, 14 Apr 2026 10:12:00 +0200\nOggetto: Conferma condizioni di fornitura acciaio 2026\n\nBuongiorno,\n\ncome concordato nella riunione di ieri, confermiamo per il 2026 le seguenti condizioni di fornitura per le barre in acciaio C45.\n\nIl prezzo resta bloccato fino al 30 giugno 2026; dal 1 luglio verra' adeguato all'indice di listino del mese precedente.\n\nIl pagamento e' a 90 giorni data fattura fine mese, in deroga ai vostri termini standard, solo per questo fornitore.\n\nPer ordini superiori a 20 tonnellate il trasporto e' a nostro carico.\n\nIl certificato di collaudo 3.1 accompagna ogni lotto.\n\nCordiali saluti,\nLaura Bianchi\nUfficio commerciale",
+    "source": "conferma-condizioni-acciaio.eml / Email: Conferma condizioni di fornitura acciaio 2026 (Tue, 14 Apr 2026 10:12:00 +0200)",
+    "expected": false
+  },
+  {
+    "id": "positive:pmi-amm-dir-quali-sono-i-termini-di-pagamento-dei-fornitori",
+    "kind": "positive",
+    "question": "Quali sono i termini di pagamento dei fornitori?",
+    "passage": "I fornitori vengono pagati a 60 giorni data fattura fine mese, con bonifico nei giorni 10 e 25 di ogni mese. Termini diversi devono essere approvati per iscritto dal direttore amministrativo.",
+    "source": "ciclo-passivo.md / Sezione: Termini di pagamento",
+    "expected": true
+  },
+  {
+    "id": "wrong_section:pmi-amm-dir-quali-sono-i-termini-di-pagamento-dei-fornitori",
+    "kind": "wrong_section",
+    "question": "Quali sono i termini di pagamento dei fornitori?",
+    "passage": "Da: Laura Bianchi <acquisti@acciaierie-esempio.example>\nA: amministrazione@ferrante-componenti.example\nData: Tue, 14 Apr 2026 10:12:00 +0200\nOggetto: Conferma condizioni di fornitura acciaio 2026\n\nBuongiorno,\n\ncome concordato nella riunione di ieri, confermiamo per il 2026 le seguenti condizioni di fornitura per le barre in acciaio C45.\n\nIl prezzo resta bloccato fino al 30 giugno 2026; dal 1 luglio verra' adeguato all'indice di listino del mese precedente.\n\nIl pagamento e' a 90 giorni data fattura fine mese, in deroga ai vostri termini standard, solo per questo fornitore.\n\nPer ordini superiori a 20 tonnellate il trasporto e' a nostro carico.\n\nIl certificato di collaudo 3.1 accompagna ogni lotto.\n\nCordiali saluti,\nLaura Bianchi\nUfficio commerciale",
+    "source": "conferma-condizioni-acciaio.eml / Email: Conferma condizioni di fornitura acciaio 2026 (Tue, 14 Apr 2026 10:12:00 +0200)",
+    "expected": false
+  },
+  {
+    "id": "positive:pmi-amm-dir-come-si-richiede-un-pagamento-urgente-a-un-forni",
+    "kind": "positive",
+    "question": "Come si richiede un pagamento urgente a un fornitore?",
+    "passage": "Un pagamento fuori calendario si richiede con motivazione scritta al direttore amministrativo. Viene eseguito entro tre giorni lavorativi dall'approvazione.",
+    "source": "ciclo-passivo.md / Sezione: Pagamenti urgenti",
+    "expected": true
+  },
+  {
+    "id": "wrong_section:pmi-amm-dir-come-si-richiede-un-pagamento-urgente-a-un-forni",
+    "kind": "wrong_section",
+    "question": "Come si richiede un pagamento urgente a un fornitore?",
+    "passage": "Da: Laura Bianchi <acquisti@acciaierie-esempio.example>\nA: amministrazione@ferrante-componenti.example\nData: Tue, 14 Apr 2026 10:12:00 +0200\nOggetto: Conferma condizioni di fornitura acciaio 2026\n\nBuongiorno,\n\ncome concordato nella riunione di ieri, confermiamo per il 2026 le seguenti condizioni di fornitura per le barre in acciaio C45.\n\nIl prezzo resta bloccato fino al 30 giugno 2026; dal 1 luglio verra' adeguato all'indice di listino del mese precedente.\n\nIl pagamento e' a 90 giorni data fattura fine mese, in deroga ai vostri termini standard, solo per questo fornitore.\n\nPer ordini superiori a 20 tonnellate il trasporto e' a nostro carico.\n\nIl certificato di collaudo 3.1 accompagna ogni lotto.\n\nCordiali saluti,\nLaura Bianchi\nUfficio commerciale",
+    "source": "conferma-condizioni-acciaio.eml / Email: Conferma condizioni di fornitura acciaio 2026 (Tue, 14 Apr 2026 10:12:00 +0200)",
+    "expected": false
+  },
+  {
+    "id": "positive:pmi-amm-dir-quali-documenti-servono-per-inserire-un-nuovo-fo",
+    "kind": "positive",
+    "question": "Quali documenti servono per inserire un nuovo fornitore in anagrafica?",
+    "passage": "Un nuovo fornitore si inserisce in anagrafica solo dopo aver ricevuto visura camerale, coordinate bancarie su carta intestata e, per i fornitori di materiali per la produzione, la qualifica rilasciata dall'ufficio qualità.",
+    "source": "ciclo-passivo.md / Sezione: Anagrafica fornitori",
+    "expected": true
+  },
+  {
+    "id": "wrong_section:pmi-amm-dir-quali-documenti-servono-per-inserire-un-nuovo-fo",
+    "kind": "wrong_section",
+    "question": "Quali documenti servono per inserire un nuovo fornitore in anagrafica?",
+    "passage": "Ogni acquisto superiore a 300 euro richiede un ordine di acquisto emesso dal gestionale prima della consegna. Sopra i 5.000 euro servono tre preventivi confrontati e l'approvazione del direttore amministrativo.",
+    "source": "ciclo-passivo.md / Sezione: Ordini di acquisto",
+    "expected": false
+  },
+  {
+    "id": "positive:pmi-amm-par-sono-tornato-da-milano-il-20-fino-a-quando-ho-te",
+    "kind": "positive",
+    "question": "Sono tornato da Milano il 20, fino a quando ho tempo per caricare le spese?",
+    "passage": "La nota spese si compila nel gestionale entro il quinto giorno lavorativo del mese successivo alla trasferta. Le note presentate oltre i sessanta giorni non vengono rimborsate.",
+    "source": "nota-spese-trasferte.md / Sezione: Scadenza di presentazione",
+    "expected": true
+  },
+  {
+    "id": "positive:pmi-amm-par-ho-perso-lo-scontrino-del-ristorante-me-lo-rimbo",
+    "kind": "positive",
+    "question": "Ho perso lo scontrino del ristorante, me lo rimborsano lo stesso?",
+    "passage": "Ogni spesa va documentata con scontrino parlante, ricevuta fiscale o fattura intestata all'azienda, da allegare in formato digitale leggibile. Le spese senza giustificativo non sono rimborsabili.",
+    "source": "nota-spese-trasferte.md / Sezione: Giustificativi",
+    "expected": true
+  },
+  {
+    "id": "positive:pmi-amm-par-vado-dal-cliente-con-la-mia-macchina-quanto-mi-d",
+    "kind": "positive",
+    "question": "Vado dal cliente con la mia macchina, quanto mi danno per i chilometri?",
+    "passage": "L'uso dell'auto propria per servizio va autorizzato prima della partenza. Il rimborso è di 0,40 euro al chilometro, calcolato sul percorso più breve indicato dal navigatore, più pedaggi e parcheggi documentati.",
+    "source": "nota-spese-trasferte.md / Sezione: Rimborso chilometrico",
+    "expected": true
+  },
+  {
+    "id": "positive:pmi-amm-par-il-vino-a-cena-con-il-cliente-in-trasferta-e-rim",
+    "kind": "positive",
+    "question": "Il vino a cena con il cliente in trasferta è rimborsabile?",
+    "passage": "Durante la trasferta è rimborsato un massimo di 30 euro per pasto in Italia e 45 euro all'estero. Le bevande alcoliche non sono rimborsabili.",
+    "source": "nota-spese-trasferte.md / Sezione: Pasti in trasferta",
+    "expected": true
+  },
+  {
+    "id": "positive:pmi-amm-par-quanto-posso-spendere-per-dormire-a-parigi",
+    "kind": "positive",
+    "question": "Quanto posso spendere per dormire a Parigi?",
+    "passage": "L'albergo si prenota tramite l'ufficio acquisti, con un tetto di 120 euro a notte in Italia e 180 euro all'estero, colazione inclusa. Le prenotazioni fatte autonomamente oltre il tetto richiedono l'approvazione del direttore amministrativo.",
+    "source": "nota-spese-trasferte.md / Sezione: Alloggio",
+    "expected": true
+  },
+  {
+    "id": "positive:pmi-amm-par-parto-per-la-germania-tra-un-mese-posso-avere-de",
+    "kind": "positive",
+    "question": "Parto per la Germania tra un mese, posso avere dei contanti prima?",
+    "passage": "Per trasferte all'estero si può chiedere un anticipo all'amministrazione almeno sette giorni lavorativi prima della partenza. L'anticipo viene compensato con la nota spese della stessa trasferta.",
+    "source": "nota-spese-trasferte.md / Sezione: Anticipi di cassa",
+    "expected": true
+  },
+  {
+    "id": "positive:pmi-amm-par-ho-pagato-per-sbaglio-la-benzina-della-mia-auto",
+    "kind": "positive",
+    "question": "Ho pagato per sbaglio la benzina della mia auto privata con la carta della ditta, cosa faccio?",
+    "passage": "La carta aziendale è assegnata ai commerciali e ai responsabili di funzione. Ogni movimento va giustificato nella nota spese del mese; le spese personali addebitate per errore vanno restituite entro trenta giorni.",
+    "source": "nota-spese-trasferte.md / Sezione: Carta di credito aziendale",
+    "expected": true
+  },
+  {
+    "id": "positive:pmi-amm-par-devo-comprare-un-monitor-da-400-euro-cosa-devo-f",
+    "kind": "positive",
+    "question": "Devo comprare un monitor da 400 euro, cosa devo fare?",
+    "passage": "Ogni acquisto superiore a 300 euro richiede un ordine di acquisto emesso dal gestionale prima della consegna. Sopra i 5.000 euro servono tre preventivi confrontati e l'approvazione del direttore amministrativo.",
+    "source": "ciclo-passivo.md / Sezione: Ordini di acquisto",
+    "expected": true
+  },
+  {
+    "id": "positive:pmi-amm-par-per-una-macchina-da-12-000-euro-bastano-due-offe",
+    "kind": "positive",
+    "question": "Per una macchina da 12.000 euro bastano due offerte?",
+    "passage": "Ogni acquisto superiore a 300 euro richiede un ordine di acquisto emesso dal gestionale prima della consegna. Sopra i 5.000 euro servono tre preventivi confrontati e l'approvazione del direttore amministrativo.",
+    "source": "ciclo-passivo.md / Sezione: Ordini di acquisto",
+    "expected": true
+  },
+  {
+    "id": "positive:pmi-amm-par-il-fornitore-ha-fatturato-piu-pezzi-di-quelli-ar",
+    "kind": "positive",
+    "question": "Il fornitore ha fatturato più pezzi di quelli arrivati, che succede?",
+    "passage": "Ogni fattura viene abbinata all'ordine e alla bolla di consegna. Se importi o quantità non coincidono, la fattura resta sospesa e l'amministrazione avvisa il richiedente entro due giorni lavorativi.",
+    "source": "ciclo-passivo.md / Sezione: Approvazione delle fatture",
+    "expected": true
+  },
+  {
+    "id": "positive:pmi-amm-par-un-fornitore-chiede-quando-ricevera-il-bonifico",
+    "kind": "positive",
+    "question": "Un fornitore chiede quando riceverà il bonifico, cosa gli rispondo?",
+    "passage": "I fornitori vengono pagati a 60 giorni data fattura fine mese, con bonifico nei giorni 10 e 25 di ogni mese. Termini diversi devono essere approvati per iscritto dal direttore amministrativo.",
+    "source": "ciclo-passivo.md / Sezione: Termini di pagamento",
+    "expected": true
+  },
+  {
+    "id": "positive:pmi-amm-par-un-fornitore-deve-essere-pagato-subito-altriment",
+    "kind": "positive",
+    "question": "Un fornitore deve essere pagato subito altrimenti blocca le consegne, come faccio?",
+    "passage": "Un pagamento fuori calendario si richiede con motivazione scritta al direttore amministrativo. Viene eseguito entro tre giorni lavorativi dall'approvazione.",
+    "source": "ciclo-passivo.md / Sezione: Pagamenti urgenti",
+    "expected": true
+  },
+  {
+    "id": "positive:pmi-amm-par-abbiamo-trovato-un-nuovo-fornitore-di-acciaio-co",
+    "kind": "positive",
+    "question": "Abbiamo trovato un nuovo fornitore di acciaio, cosa serve per poterlo usare?",
+    "passage": "Un nuovo fornitore si inserisce in anagrafica solo dopo aver ricevuto visura camerale, coordinate bancarie su carta intestata e, per i fornitori di materiali per la produzione, la qualifica rilasciata dall'ufficio qualità.",
+    "source": "ciclo-passivo.md / Sezione: Anagrafica fornitori",
+    "expected": true
+  },
+  {
+    "id": "trap:pmi-amm-abs-quanto-viene-rimborsato-un-pasto-in-italia-se-la",
+    "kind": "trap",
+    "question": "Quanto viene rimborsato un pasto in Italia se la trasferta dura meno di quattro ore?",
+    "passage": "Durante la trasferta è rimborsato un massimo di 30 euro per pasto in Italia e 45 euro all'estero. Le bevande alcoliche non sono rimborsabili.",
+    "source": "nota-spese-trasferte.md / Sezione: Pasti in trasferta",
+    "expected": false
+  },
+  {
+    "id": "trap:pmi-amm-abs-si-puo-rimborsare-il-taxi-dall-aeroporto",
+    "kind": "trap",
+    "question": "Si può rimborsare il taxi dall'aeroporto?",
+    "passage": "Un pagamento fuori calendario si richiede con motivazione scritta al direttore amministrativo. Viene eseguito entro tre giorni lavorativi dall'approvazione.",
+    "source": "ciclo-passivo.md / Sezione: Pagamenti urgenti",
+    "expected": false
+  },
+  {
+    "id": "out_of_domain:pmi-amm-abs-qual-e-l-iban-dell-azienda-per-i-pagamenti-dei-c",
+    "kind": "out_of_domain",
+    "question": "Qual è l'IBAN dell'azienda per i pagamenti dei clienti?",
+    "passage": "Le fatture elettroniche arrivano tramite il Sistema di Interscambio e vengono importate ogni mattina nel gestionale. Il codice destinatario dell'azienda è riportato nell'anagrafica fornitori.",
+    "source": "ciclo-passivo.md / Sezione: Ricezione delle fatture",
+    "expected": false
+  },
+  {
+    "id": "out_of_domain:pmi-amm-abs-quando-viene-pagato-lo-stipendio",
+    "kind": "out_of_domain",
+    "question": "Quando viene pagato lo stipendio?",
+    "passage": "Ogni fattura viene abbinata all'ordine e alla bolla di consegna. Se importi o quantità non coincidono, la fattura resta sospesa e l'amministrazione avvisa il richiedente entro due giorni lavorativi.",
+    "source": "ciclo-passivo.md / Sezione: Approvazione delle fatture",
+    "expected": false
+  },
+  {
+    "id": "cross_library:pmi-amm-abs-quanto-vale-il-buono-pasto",
+    "kind": "cross_library",
+    "question": "Quanto vale il buono pasto?",
+    "passage": "Durante la trasferta è rimborsato un massimo di 30 euro per pasto in Italia e 45 euro all'estero. Le bevande alcoliche non sono rimborsabili.",
+    "source": "nota-spese-trasferte.md / Sezione: Pasti in trasferta",
+    "expected": false
+  },
+  {
+    "id": "cross_library:pmi-amm-abs-entro-quanti-giorni-si-paga-un-cliente-nuovo",
+    "kind": "cross_library",
+    "question": "Entro quanti giorni si paga un cliente nuovo?",
+    "passage": "Ogni fattura viene abbinata all'ordine e alla bolla di consegna. Se importi o quantità non coincidono, la fattura resta sospesa e l'amministrazione avvisa il richiedente entro due giorni lavorativi.",
+    "source": "ciclo-passivo.md / Sezione: Approvazione delle fatture",
+    "expected": false
+  },
+  {
+    "id": "trap:pmi-amm-abs-che-limite-di-spesa-ha-la-carta-aziendale",
+    "kind": "trap",
+    "question": "Che limite di spesa ha la carta aziendale?",
+    "passage": "La carta aziendale è assegnata ai commerciali e ai responsabili di funzione. Ogni movimento va giustificato nella nota spese del mese; le spese personali addebitate per errore vanno restituite entro trenta giorni.",
+    "source": "nota-spese-trasferte.md / Sezione: Carta di credito aziendale",
+    "expected": false
+  },
+  {
+    "id": "trap:pmi-amm-abs-come-si-registra-una-fattura-di-acconto",
+    "kind": "trap",
+    "question": "Come si registra una fattura di acconto?",
+    "passage": "Ogni fattura viene abbinata all'ordine e alla bolla di consegna. Se importi o quantità non coincidono, la fattura resta sospesa e l'amministrazione avvisa il richiedente entro due giorni lavorativi.",
+    "source": "ciclo-passivo.md / Sezione: Approvazione delle fatture",
+    "expected": false
+  },
+  {
+    "id": "out_of_domain:pmi-amm-abs-quali-spese-di-rappresentanza-sono-deducibili",
+    "kind": "out_of_domain",
+    "question": "Quali spese di rappresentanza sono deducibili?",
+    "passage": "La nota spese si compila nel gestionale entro il quinto giorno lavorativo del mese successivo alla trasferta. Le note presentate oltre i sessanta giorni non vengono rimborsate.",
+    "source": "nota-spese-trasferte.md / Sezione: Scadenza di presentazione",
+    "expected": false
+  },
+  {
+    "id": "positive:pmi-amm-dir-fino-a-quando-e-bloccato-il-prezzo-delle-barre-i",
+    "kind": "positive",
+    "question": "Fino a quando è bloccato il prezzo delle barre in acciaio C45?",
+    "passage": "Da: Laura Bianchi <acquisti@acciaierie-esempio.example>\nA: amministrazione@ferrante-componenti.example\nData: Tue, 14 Apr 2026 10:12:00 +0200\nOggetto: Conferma condizioni di fornitura acciaio 2026\n\nBuongiorno,\n\ncome concordato nella riunione di ieri, confermiamo per il 2026 le seguenti condizioni di fornitura per le barre in acciaio C45.\n\nIl prezzo resta bloccato fino al 30 giugno 2026; dal 1 luglio verra' adeguato all'indice di listino del mese precedente.\n\nIl pagamento e' a 90 giorni data fattura fine mese, in deroga ai vostri termini standard, solo per questo fornitore.\n\nPer ordini superiori a 20 tonnellate il trasporto e' a nostro carico.\n\nIl certificato di collaudo 3.1 accompagna ogni lotto.\n\nCordiali saluti,\nLaura Bianchi\nUfficio commerciale",
+    "source": "conferma-condizioni-acciaio.eml / Email: Conferma condizioni di fornitura acciaio 2026 (Tue, 14 Apr 2026 10:12:00 +0200)",
+    "expected": true
+  },
+  {
+    "id": "wrong_section:pmi-amm-dir-fino-a-quando-e-bloccato-il-prezzo-delle-barre-i",
+    "kind": "wrong_section",
+    "question": "Fino a quando è bloccato il prezzo delle barre in acciaio C45?",
+    "passage": "Allegato listino-c45-2026.md all'email «Conferma condizioni di fornitura acciaio 2026»:\nDiametro 20 mm: 1,12 euro/kg. Diametro 40 mm: 1,08 euro/kg.",
+    "source": "conferma-condizioni-acciaio.eml / Email: Conferma condizioni di fornitura acciaio 2026 (Tue, 14 Apr 2026 10:12:00 +0200), allegato listino-c45-2026.md — Sezione: Diametri e prezzi",
+    "expected": false
+  },
+  {
+    "id": "positive:pmi-amm-dir-quali-termini-di-pagamento-abbiamo-concordato-pe",
+    "kind": "positive",
+    "question": "Quali termini di pagamento abbiamo concordato per le barre C45?",
+    "passage": "Da: Laura Bianchi <acquisti@acciaierie-esempio.example>\nA: amministrazione@ferrante-componenti.example\nData: Tue, 14 Apr 2026 10:12:00 +0200\nOggetto: Conferma condizioni di fornitura acciaio 2026\n\nBuongiorno,\n\ncome concordato nella riunione di ieri, confermiamo per il 2026 le seguenti condizioni di fornitura per le barre in acciaio C45.\n\nIl prezzo resta bloccato fino al 30 giugno 2026; dal 1 luglio verra' adeguato all'indice di listino del mese precedente.\n\nIl pagamento e' a 90 giorni data fattura fine mese, in deroga ai vostri termini standard, solo per questo fornitore.\n\nPer ordini superiori a 20 tonnellate il trasporto e' a nostro carico.\n\nIl certificato di collaudo 3.1 accompagna ogni lotto.\n\nCordiali saluti,\nLaura Bianchi\nUfficio commerciale",
+    "source": "conferma-condizioni-acciaio.eml / Email: Conferma condizioni di fornitura acciaio 2026 (Tue, 14 Apr 2026 10:12:00 +0200)",
+    "expected": true
+  },
+  {
+    "id": "wrong_section:pmi-amm-dir-quali-termini-di-pagamento-abbiamo-concordato-pe",
+    "kind": "wrong_section",
+    "question": "Quali termini di pagamento abbiamo concordato per le barre C45?",
+    "passage": "I fornitori vengono pagati a 60 giorni data fattura fine mese, con bonifico nei giorni 10 e 25 di ogni mese. Termini diversi devono essere approvati per iscritto dal direttore amministrativo.",
+    "source": "ciclo-passivo.md / Sezione: Termini di pagamento",
+    "expected": false
+  },
+  {
+    "id": "positive:pmi-amm-par-se-ordiniamo-25-tonnellate-di-barre-chi-paga-il",
+    "kind": "positive",
+    "question": "Se ordiniamo 25 tonnellate di barre, chi paga il trasporto?",
+    "passage": "Da: Laura Bianchi <acquisti@acciaierie-esempio.example>\nA: amministrazione@ferrante-componenti.example\nData: Tue, 14 Apr 2026 10:12:00 +0200\nOggetto: Conferma condizioni di fornitura acciaio 2026\n\nBuongiorno,\n\ncome concordato nella riunione di ieri, confermiamo per il 2026 le seguenti condizioni di fornitura per le barre in acciaio C45.\n\nIl prezzo resta bloccato fino al 30 giugno 2026; dal 1 luglio verra' adeguato all'indice di listino del mese precedente.\n\nIl pagamento e' a 90 giorni data fattura fine mese, in deroga ai vostri termini standard, solo per questo fornitore.\n\nPer ordini superiori a 20 tonnellate il trasporto e' a nostro carico.\n\nIl certificato di collaudo 3.1 accompagna ogni lotto.\n\nCordiali saluti,\nLaura Bianchi\nUfficio commerciale",
+    "source": "conferma-condizioni-acciaio.eml / Email: Conferma condizioni di fornitura acciaio 2026 (Tue, 14 Apr 2026 10:12:00 +0200)",
+    "expected": true
+  },
+  {
+    "id": "positive:pmi-amm-par-quanto-costa-al-chilo-la-barra-c45-da-40-millime",
+    "kind": "positive",
+    "question": "Quanto costa al chilo la barra C45 da 40 millimetri?",
+    "passage": "Allegato listino-c45-2026.md all'email «Conferma condizioni di fornitura acciaio 2026»:\nDiametro 20 mm: 1,12 euro/kg. Diametro 40 mm: 1,08 euro/kg.",
+    "source": "conferma-condizioni-acciaio.eml / Email: Conferma condizioni di fornitura acciaio 2026 (Tue, 14 Apr 2026 10:12:00 +0200), allegato listino-c45-2026.md — Sezione: Diametri e prezzi",
+    "expected": true
+  },
+  {
+    "id": "positive:pmi-amm-par-in-quanti-giorni-arrivano-le-barre-c45-dopo-l-or",
+    "kind": "positive",
+    "question": "In quanti giorni arrivano le barre C45 dopo l'ordine?",
+    "passage": "Allegato listino-c45-2026.md all'email «Conferma condizioni di fornitura acciaio 2026»:\nConsegna in dieci giorni lavorativi dall'ordine.",
+    "source": "conferma-condizioni-acciaio.eml / Email: Conferma condizioni di fornitura acciaio 2026 (Tue, 14 Apr 2026 10:12:00 +0200), allegato listino-c45-2026.md — Sezione: Tempi di consegna",
+    "expected": true
+  },
+  {
+    "id": "trap:pmi-amm-abs-qual-e-il-prezzo-della-barra-c45-da-30-millimetr",
+    "kind": "trap",
+    "question": "Qual è il prezzo della barra C45 da 30 millimetri?",
+    "passage": "Da: Laura Bianchi <acquisti@acciaierie-esempio.example>\nA: amministrazione@ferrante-componenti.example\nData: Tue, 14 Apr 2026 10:12:00 +0200\nOggetto: Conferma condizioni di fornitura acciaio 2026\n\nBuongiorno,\n\ncome concordato nella riunione di ieri, confermiamo per il 2026 le seguenti condizioni di fornitura per le barre in acciaio C45.\n\nIl prezzo resta bloccato fino al 30 giugno 2026; dal 1 luglio verra' adeguato all'indice di listino del mese precedente.\n\nIl pagamento e' a 90 giorni data fattura fine mese, in deroga ai vostri termini standard, solo per questo fornitore.\n\nPer ordini superiori a 20 tonnellate il trasporto e' a nostro carico.\n\nIl certificato di collaudo 3.1 accompagna ogni lotto.\n\nCordiali saluti,\nLaura Bianchi\nUfficio commerciale",
+    "source": "conferma-condizioni-acciaio.eml / Email: Conferma condizioni di fornitura acciaio 2026 (Tue, 14 Apr 2026 10:12:00 +0200)",
+    "expected": false
+  },
+  {
+    "id": "positive:pmi-com-dir-per-quanto-tempo-e-valida-un-offerta",
+    "kind": "positive",
+    "question": "Per quanto tempo è valida un'offerta?",
+    "passage": "Le offerte sono valide trenta giorni dalla data di emissione, salvo diversa indicazione. I prezzi delle materie prime soggette a quotazione possono essere aggiornati alla conferma d'ordine.",
+    "source": "condizioni-generali-vendita.md / Sezione: Offerte",
+    "expected": true
+  },
+  {
+    "id": "wrong_section:pmi-com-dir-per-quanto-tempo-e-valida-un-offerta",
+    "kind": "wrong_section",
+    "question": "Per quanto tempo è valida un'offerta?",
+    "passage": "I commerciali possono concedere in autonomia uno sconto fino al 5% sul prezzo di listino. Lo sconto va indicato nell'offerta con la sua motivazione.",
+    "source": "politica-sconti.md / Sezione: Sconto standard",
+    "expected": false
+  },
+  {
+    "id": "positive:pmi-com-dir-quando-un-ordine-si-considera-accettato",
+    "kind": "positive",
+    "question": "Quando un ordine si considera accettato?",
+    "passage": "Un ordine è accettato solo con la conferma d'ordine scritta inviata dall'ufficio commerciale entro tre giorni lavorativi dal ricevimento. Le modifiche dopo la conferma sono possibili solo se la produzione non è ancora iniziata.",
+    "source": "condizioni-generali-vendita.md / Sezione: Conferma d'ordine",
+    "expected": true
+  },
+  {
+    "id": "wrong_section:pmi-com-dir-quando-un-ordine-si-considera-accettato",
+    "kind": "wrong_section",
+    "question": "Quando un ordine si considera accettato?",
+    "passage": "Le offerte sono valide trenta giorni dalla data di emissione, salvo diversa indicazione. I prezzi delle materie prime soggette a quotazione possono essere aggiornati alla conferma d'ordine.",
+    "source": "condizioni-generali-vendita.md / Sezione: Offerte",
+    "expected": false
+  },
+  {
+    "id": "positive:pmi-com-dir-cosa-succede-se-la-consegna-e-in-ritardo-di-piu",
+    "kind": "positive",
+    "question": "Cosa succede se la consegna è in ritardo di più di quindici giorni?",
+    "passage": "I termini di consegna indicati sono indicativi. Un ritardo superiore a quindici giorni lavorativi dà al cliente il diritto di annullare l'ordine per la parte non consegnata, senza penali a carico dell'azienda.",
+    "source": "condizioni-generali-vendita.md / Sezione: Termini di consegna",
+    "expected": true
+  },
+  {
+    "id": "wrong_section:pmi-com-dir-cosa-succede-se-la-consegna-e-in-ritardo-di-piu",
+    "kind": "wrong_section",
+    "question": "Cosa succede se la consegna è in ritardo di più di quindici giorni?",
+    "passage": "Il pagamento standard è a 60 giorni data fattura con ricevuta bancaria. Per i nuovi clienti il primo ordine si paga anticipato con bonifico. In caso di ritardo si applicano gli interessi di mora previsti dalla legge.",
+    "source": "condizioni-generali-vendita.md / Sezione: Pagamento dei clienti",
+    "expected": false
+  },
+  {
+    "id": "positive:pmi-com-dir-qual-e-il-termine-di-pagamento-standard-per-i-cl",
+    "kind": "positive",
+    "question": "Qual è il termine di pagamento standard per i clienti?",
+    "passage": "Il pagamento standard è a 60 giorni data fattura con ricevuta bancaria. Per i nuovi clienti il primo ordine si paga anticipato con bonifico. In caso di ritardo si applicano gli interessi di mora previsti dalla legge.",
+    "source": "condizioni-generali-vendita.md / Sezione: Pagamento dei clienti",
+    "expected": true
+  },
+  {
+    "id": "positive:pmi-com-dir-come-si-autorizza-un-reso",
+    "kind": "positive",
+    "question": "Come si autorizza un reso?",
+    "passage": "I resi vanno autorizzati dall'ufficio commerciale prima della spedizione, con un numero di autorizzazione da riportare sul documento di trasporto. Non si accettano resi di articoli prodotti su disegno del cliente.",
+    "source": "condizioni-generali-vendita.md / Sezione: Resi",
+    "expected": true
+  },
+  {
+    "id": "positive:pmi-com-dir-quanto-dura-la-garanzia-sui-prodotti",
+    "kind": "positive",
+    "question": "Quanto dura la garanzia sui prodotti?",
+    "passage": "I prodotti sono garantiti per dodici mesi dalla consegna contro i difetti di fabbricazione. La garanzia copre la sostituzione o la riparazione del pezzo, non i costi di montaggio o di fermo macchina del cliente.",
+    "source": "condizioni-generali-vendita.md / Sezione: Garanzia",
+    "expected": true
+  },
+  {
+    "id": "wrong_section:pmi-com-dir-quanto-dura-la-garanzia-sui-prodotti",
+    "kind": "wrong_section",
+    "question": "Quanto dura la garanzia sui prodotti?",
+    "passage": "I resi vanno autorizzati dall'ufficio commerciale prima della spedizione, con un numero di autorizzazione da riportare sul documento di trasporto. Non si accettano resi di articoli prodotti su disegno del cliente.",
+    "source": "condizioni-generali-vendita.md / Sezione: Resi",
+    "expected": false
+  },
+  {
+    "id": "positive:pmi-com-dir-entro-quanti-giorni-va-fatto-un-reclamo-per-dife",
+    "kind": "positive",
+    "question": "Entro quanti giorni va fatto un reclamo per difetti visibili?",
+    "passage": "Un reclamo per difetti visibili va inviato per iscritto entro otto giorni dal ricevimento della merce, con fotografie e numero di lotto. I difetti nascosti vanno segnalati entro otto giorni dalla scoperta.",
+    "source": "condizioni-generali-vendita.md / Sezione: Reclami",
+    "expected": true
+  },
+  {
+    "id": "wrong_section:pmi-com-dir-entro-quanti-giorni-va-fatto-un-reclamo-per-dife",
+    "kind": "wrong_section",
+    "question": "Entro quanti giorni va fatto un reclamo per difetti visibili?",
+    "passage": "Un ordine è accettato solo con la conferma d'ordine scritta inviata dall'ufficio commerciale entro tre giorni lavorativi dal ricevimento. Le modifiche dopo la conferma sono possibili solo se la produzione non è ancora iniziata.",
+    "source": "condizioni-generali-vendita.md / Sezione: Conferma d'ordine",
+    "expected": false
+  },
+  {
+    "id": "positive:pmi-com-dir-fino-a-che-sconto-puo-arrivare-un-commerciale-in",
+    "kind": "positive",
+    "question": "Fino a che sconto può arrivare un commerciale in autonomia?",
+    "passage": "I commerciali possono concedere in autonomia uno sconto fino al 5% sul prezzo di listino. Lo sconto va indicato nell'offerta con la sua motivazione.",
+    "source": "politica-sconti.md / Sezione: Sconto standard",
+    "expected": true
+  },
+  {
+    "id": "wrong_section:pmi-com-dir-fino-a-che-sconto-puo-arrivare-un-commerciale-in",
+    "kind": "wrong_section",
+    "question": "Fino a che sconto può arrivare un commerciale in autonomia?",
+    "passage": "Uno sconto tra il 5% e il 12% richiede l'approvazione del direttore commerciale. Oltre il 12% serve anche il parere del direttore amministrativo, che valuta il margine dell'ordine.",
+    "source": "politica-sconti.md / Sezione: Sconti oltre soglia",
+    "expected": false
+  },
+  {
+    "id": "positive:pmi-com-dir-chi-approva-uno-sconto-superiore-al-12",
+    "kind": "positive",
+    "question": "Chi approva uno sconto superiore al 12%?",
+    "passage": "Uno sconto tra il 5% e il 12% richiede l'approvazione del direttore commerciale. Oltre il 12% serve anche il parere del direttore amministrativo, che valuta il margine dell'ordine.",
+    "source": "politica-sconti.md / Sezione: Sconti oltre soglia",
+    "expected": true
+  },
+  {
+    "id": "wrong_section:pmi-com-dir-chi-approva-uno-sconto-superiore-al-12",
+    "kind": "wrong_section",
+    "question": "Chi approva uno sconto superiore al 12%?",
+    "passage": "I termini di consegna indicati sono indicativi. Un ritardo superiore a quindici giorni lavorativi dà al cliente il diritto di annullare l'ordine per la parte non consegnata, senza penali a carico dell'azienda.",
+    "source": "condizioni-generali-vendita.md / Sezione: Termini di consegna",
+    "expected": false
+  },
+  {
+    "id": "positive:pmi-com-dir-qual-e-il-valore-massimo-delle-campionature-grat",
+    "kind": "positive",
+    "question": "Qual è il valore massimo delle campionature gratuite?",
+    "passage": "Le campionature gratuite sono ammesse fino a un valore di 500 euro per cliente all'anno. Oltre questa soglia la campionatura viene fatturata e accreditata solo se segue un ordine.",
+    "source": "politica-sconti.md / Sezione: Campionature gratuite",
+    "expected": true
+  },
+  {
+    "id": "positive:pmi-com-dir-chi-approva-il-fido-per-un-nuovo-cliente",
+    "kind": "positive",
+    "question": "Chi approva il fido per un nuovo cliente?",
+    "passage": "Il fido per un nuovo cliente viene proposto dal commerciale e approvato dall'amministrazione dopo la verifica dell'affidabilità. Fino all'approvazione il cliente paga in anticipo.",
+    "source": "politica-sconti.md / Sezione: Fido ai nuovi clienti",
+    "expected": true
+  },
+  {
+    "id": "wrong_section:pmi-com-dir-chi-approva-il-fido-per-un-nuovo-cliente",
+    "kind": "wrong_section",
+    "question": "Chi approva il fido per un nuovo cliente?",
+    "passage": "I termini di consegna indicati sono indicativi. Un ritardo superiore a quindici giorni lavorativi dà al cliente il diritto di annullare l'ordine per la parte non consegnata, senza penali a carico dell'azienda.",
+    "source": "condizioni-generali-vendita.md / Sezione: Termini di consegna",
+    "expected": false
+  },
+  {
+    "id": "positive:pmi-com-par-il-cliente-vuole-accettare-un-preventivo-di-due",
+    "kind": "positive",
+    "question": "Il cliente vuole accettare un preventivo di due mesi fa, il prezzo vale ancora?",
+    "passage": "Le offerte sono valide trenta giorni dalla data di emissione, salvo diversa indicazione. I prezzi delle materie prime soggette a quotazione possono essere aggiornati alla conferma d'ordine.",
+    "source": "condizioni-generali-vendita.md / Sezione: Offerte",
+    "expected": true
+  },
+  {
+    "id": "positive:pmi-com-par-il-cliente-vuole-cambiare-le-quantita-dopo-che-a",
+    "kind": "positive",
+    "question": "Il cliente vuole cambiare le quantità dopo che abbiamo confermato, si può?",
+    "passage": "Un ordine è accettato solo con la conferma d'ordine scritta inviata dall'ufficio commerciale entro tre giorni lavorativi dal ricevimento. Le modifiche dopo la conferma sono possibili solo se la produzione non è ancora iniziata.",
+    "source": "condizioni-generali-vendita.md / Sezione: Conferma d'ordine",
+    "expected": true
+  },
+  {
+    "id": "positive:pmi-com-par-siamo-in-ritardo-di-tre-settimane-il-cliente-puo",
+    "kind": "positive",
+    "question": "Siamo in ritardo di tre settimane, il cliente può cancellare l'ordine?",
+    "passage": "I termini di consegna indicati sono indicativi. Un ritardo superiore a quindici giorni lavorativi dà al cliente il diritto di annullare l'ordine per la parte non consegnata, senza penali a carico dell'azienda.",
+    "source": "condizioni-generali-vendita.md / Sezione: Termini di consegna",
+    "expected": true
+  },
+  {
+    "id": "positive:pmi-com-par-un-cliente-mai-servito-prima-vuole-pagare-a-90-g",
+    "kind": "positive",
+    "question": "Un cliente mai servito prima vuole pagare a 90 giorni, va bene?",
+    "passage": "Il pagamento standard è a 60 giorni data fattura con ricevuta bancaria. Per i nuovi clienti il primo ordine si paga anticipato con bonifico. In caso di ritardo si applicano gli interessi di mora previsti dalla legge.",
+    "source": "condizioni-generali-vendita.md / Sezione: Pagamento dei clienti",
+    "expected": true
+  },
+  {
+    "id": "positive:pmi-com-par-il-cliente-ci-rimanda-dei-pezzi-fatti-su-suo-dis",
+    "kind": "positive",
+    "question": "Il cliente ci rimanda dei pezzi fatti su suo disegno, li accettiamo?",
+    "passage": "I resi vanno autorizzati dall'ufficio commerciale prima della spedizione, con un numero di autorizzazione da riportare sul documento di trasporto. Non si accettano resi di articoli prodotti su disegno del cliente.",
+    "source": "condizioni-generali-vendita.md / Sezione: Resi",
+    "expected": true
+  },
+  {
+    "id": "positive:pmi-com-par-un-pezzo-si-e-rotto-dopo-otto-mesi-e-il-cliente",
+    "kind": "positive",
+    "question": "Un pezzo si è rotto dopo otto mesi e il cliente vuole che paghiamo la linea ferma, è coperto?",
+    "passage": "I prodotti sono garantiti per dodici mesi dalla consegna contro i difetti di fabbricazione. La garanzia copre la sostituzione o la riparazione del pezzo, non i costi di montaggio o di fermo macchina del cliente.",
+    "source": "condizioni-generali-vendita.md / Sezione: Garanzia",
+    "expected": true
+  },
+  {
+    "id": "positive:pmi-com-par-il-cliente-ha-scoperto-una-crepa-interna-dopo-un",
+    "kind": "positive",
+    "question": "Il cliente ha scoperto una crepa interna dopo un mese di uso, può ancora contestare?",
+    "passage": "Un reclamo per difetti visibili va inviato per iscritto entro otto giorni dal ricevimento della merce, con fotografie e numero di lotto. I difetti nascosti vanno segnalati entro otto giorni dalla scoperta.",
+    "source": "condizioni-generali-vendita.md / Sezione: Reclami",
+    "expected": true
+  },
+  {
+    "id": "positive:pmi-com-par-posso-fare-il-3-al-cliente-senza-chiedere-a-ness",
+    "kind": "positive",
+    "question": "Posso fare il 3% al cliente senza chiedere a nessuno?",
+    "passage": "I commerciali possono concedere in autonomia uno sconto fino al 5% sul prezzo di listino. Lo sconto va indicato nell'offerta con la sua motivazione.",
+    "source": "politica-sconti.md / Sezione: Sconto standard",
+    "expected": true
+  },
+  {
+    "id": "positive:pmi-com-par-per-chiudere-l-ordine-dovrei-dare-il-10-chi-deve",
+    "kind": "positive",
+    "question": "Per chiudere l'ordine dovrei dare il 10%, chi deve dare l'ok?",
+    "passage": "Uno sconto tra il 5% e il 12% richiede l'approvazione del direttore commerciale. Oltre il 12% serve anche il parere del direttore amministrativo, che valuta il margine dell'ordine.",
+    "source": "politica-sconti.md / Sezione: Sconti oltre soglia",
+    "expected": true
+  },
+  {
+    "id": "positive:pmi-com-par-il-cliente-ha-gia-avuto-450-euro-di-campioni-que",
+    "kind": "positive",
+    "question": "Il cliente ha già avuto 450 euro di campioni quest'anno e ne vuole altri 200, sono gratis?",
+    "passage": "Le campionature gratuite sono ammesse fino a un valore di 500 euro per cliente all'anno. Oltre questa soglia la campionatura viene fatturata e accreditata solo se segue un ordine.",
+    "source": "politica-sconti.md / Sezione: Campionature gratuite",
+    "expected": true
+  },
+  {
+    "id": "positive:pmi-com-par-un-cliente-nuovo-puo-pagare-a-fine-mese-da-subit",
+    "kind": "positive",
+    "question": "Un cliente nuovo può pagare a fine mese da subito?",
+    "passage": "Il fido per un nuovo cliente viene proposto dal commerciale e approvato dall'amministrazione dopo la verifica dell'affidabilità. Fino all'approvazione il cliente paga in anticipo.",
+    "source": "politica-sconti.md / Sezione: Fido ai nuovi clienti",
+    "expected": true
+  },
+  {
+    "id": "out_of_domain:pmi-com-abs-qual-e-il-prezzo-di-listino-della-flangia-dn50",
+    "kind": "out_of_domain",
+    "question": "Qual è il prezzo di listino della flangia DN50?",
+    "passage": "I commerciali possono concedere in autonomia uno sconto fino al 5% sul prezzo di listino. Lo sconto va indicato nell'offerta con la sua motivazione.",
+    "source": "politica-sconti.md / Sezione: Sconto standard",
+    "expected": false
+  },
+  {
+    "id": "trap:pmi-com-abs-chi-paga-il-trasporto-dei-resi",
+    "kind": "trap",
+    "question": "Chi paga il trasporto dei resi?",
+    "passage": "I resi vanno autorizzati dall'ufficio commerciale prima della spedizione, con un numero di autorizzazione da riportare sul documento di trasporto. Non si accettano resi di articoli prodotti su disegno del cliente.",
+    "source": "condizioni-generali-vendita.md / Sezione: Resi",
+    "expected": false
+  },
+  {
+    "id": "trap:pmi-com-abs-la-garanzia-si-puo-estendere-a-ventiquattro-mesi",
+    "kind": "trap",
+    "question": "La garanzia si può estendere a ventiquattro mesi pagando un supplemento?",
+    "passage": "I prodotti sono garantiti per dodici mesi dalla consegna contro i difetti di fabbricazione. La garanzia copre la sostituzione o la riparazione del pezzo, non i costi di montaggio o di fermo macchina del cliente.",
+    "source": "condizioni-generali-vendita.md / Sezione: Garanzia",
+    "expected": false
+  },
+  {
+    "id": "out_of_domain:pmi-com-abs-quali-sono-le-provvigioni-dei-commerciali",
+    "kind": "out_of_domain",
+    "question": "Quali sono le provvigioni dei commerciali?",
+    "passage": "I commerciali possono concedere in autonomia uno sconto fino al 5% sul prezzo di listino. Lo sconto va indicato nell'offerta con la sua motivazione.",
+    "source": "politica-sconti.md / Sezione: Sconto standard",
+    "expected": false
+  },
+  {
+    "id": "out_of_domain:pmi-com-abs-spediamo-anche-fuori-dall-unione-europea",
+    "kind": "out_of_domain",
+    "question": "Spediamo anche fuori dall'Unione Europea?",
+    "passage": "Un ordine è accettato solo con la conferma d'ordine scritta inviata dall'ufficio commerciale entro tre giorni lavorativi dal ricevimento. Le modifiche dopo la conferma sono possibili solo se la produzione non è ancora iniziata.",
+    "source": "condizioni-generali-vendita.md / Sezione: Conferma d'ordine",
+    "expected": false
+  },
+  {
+    "id": "trap:pmi-com-abs-chi-puo-firmare-un-contratto-quadro-con-un-clien",
+    "kind": "trap",
+    "question": "Chi può firmare un contratto quadro con un cliente?",
+    "passage": "I termini di consegna indicati sono indicativi. Un ritardo superiore a quindici giorni lavorativi dà al cliente il diritto di annullare l'ordine per la parte non consegnata, senza penali a carico dell'azienda.",
+    "source": "condizioni-generali-vendita.md / Sezione: Termini di consegna",
+    "expected": false
+  },
+  {
+    "id": "cross_library:pmi-com-abs-con-quanto-anticipo-vanno-chieste-le-ferie",
+    "kind": "cross_library",
+    "question": "Con quanto anticipo vanno chieste le ferie?",
+    "passage": "I resi vanno autorizzati dall'ufficio commerciale prima della spedizione, con un numero di autorizzazione da riportare sul documento di trasporto. Non si accettano resi di articoli prodotti su disegno del cliente.",
+    "source": "condizioni-generali-vendita.md / Sezione: Resi",
+    "expected": false
+  },
+  {
+    "id": "positive:pmi-com-par-che-penale-paghiamo-se-consegniamo-in-ritardo",
+    "kind": "positive",
+    "question": "Che penale paghiamo se consegniamo in ritardo?",
+    "passage": "I termini di consegna indicati sono indicativi. Un ritardo superiore a quindici giorni lavorativi dà al cliente il diritto di annullare l'ordine per la parte non consegnata, senza penali a carico dell'azienda.",
+    "source": "condizioni-generali-vendita.md / Sezione: Termini di consegna",
+    "expected": true
+  },
+  {
+    "id": "positive:pmi-qs-dir-cosa-si-fa-quando-si-rileva-un-pezzo-non-conform",
+    "kind": "positive",
+    "question": "Cosa si fa quando si rileva un pezzo non conforme?",
+    "passage": "Chiunque rilevi un pezzo o un processo non conforme ferma la lavorazione interessata, separa il materiale e lo identifica con il cartellino rosso.",
+    "source": "procedura-non-conformita.md / Sezione: Rilevazione",
+    "expected": true
+  },
+  {
+    "id": "wrong_section:pmi-qs-dir-cosa-si-fa-quando-si-rileva-un-pezzo-non-conform",
+    "kind": "wrong_section",
+    "question": "Cosa si fa quando si rileva un pezzo non conforme?",
+    "passage": "Una non conformità si chiude solo quando il materiale ha avuto una destinazione (rilavorazione, scarto o accettazione in deroga) e le eventuali azioni correttive sono state verificate. La chiusura è firmata dal responsabile qualità.",
+    "source": "procedura-non-conformita.md / Sezione: Chiusura",
+    "expected": false
+  },
+  {
+    "id": "positive:pmi-qs-dir-entro-quanto-va-registrata-una-non-conformita",
+    "kind": "positive",
+    "question": "Entro quanto va registrata una non conformità?",
+    "passage": "La non conformità va registrata nel registro qualità entro ventiquattro ore dalla rilevazione, indicando lotto, quantità, descrizione del difetto e reparto.",
+    "source": "procedura-non-conformita.md / Sezione: Registrazione",
+    "expected": true
+  },
+  {
+    "id": "wrong_section:pmi-qs-dir-entro-quanto-va-registrata-una-non-conformita",
+    "kind": "wrong_section",
+    "question": "Entro quanto va registrata una non conformità?",
+    "passage": "Per ogni non conformità ripetuta o con impatto sul cliente il responsabile qualità avvia l'analisi delle cause con il metodo dei 5 perché, entro cinque giorni lavorativi dalla registrazione.",
+    "source": "procedura-non-conformita.md / Sezione: Analisi delle cause",
+    "expected": false
+  },
+  {
+    "id": "positive:pmi-qs-dir-quale-metodo-si-usa-per-l-analisi-delle-cause",
+    "kind": "positive",
+    "question": "Quale metodo si usa per l'analisi delle cause?",
+    "passage": "Per ogni non conformità ripetuta o con impatto sul cliente il responsabile qualità avvia l'analisi delle cause con il metodo dei 5 perché, entro cinque giorni lavorativi dalla registrazione.",
+    "source": "procedura-non-conformita.md / Sezione: Analisi delle cause",
+    "expected": true
+  },
+  {
+    "id": "positive:pmi-qs-dir-dopo-quanto-tempo-si-verifica-l-efficacia-delle",
+    "kind": "positive",
+    "question": "Dopo quanto tempo si verifica l'efficacia delle azioni correttive?",
+    "passage": "Le azioni correttive vengono decise dal responsabile qualità con il responsabile del reparto, con una scadenza e un responsabile per ciascuna. L'efficacia viene verificata dopo novanta giorni.",
+    "source": "procedura-non-conformita.md / Sezione: Azioni correttive",
+    "expected": true
+  },
+  {
+    "id": "wrong_section:pmi-qs-dir-dopo-quanto-tempo-si-verifica-l-efficacia-delle",
+    "kind": "wrong_section",
+    "question": "Dopo quanto tempo si verifica l'efficacia delle azioni correttive?",
+    "passage": "Una non conformità si chiude solo quando il materiale ha avuto una destinazione (rilavorazione, scarto o accettazione in deroga) e le eventuali azioni correttive sono state verificate. La chiusura è firmata dal responsabile qualità.",
+    "source": "procedura-non-conformita.md / Sezione: Chiusura",
+    "expected": false
+  },
+  {
+    "id": "positive:pmi-qs-dir-chi-firma-la-chiusura-di-una-non-conformita",
+    "kind": "positive",
+    "question": "Chi firma la chiusura di una non conformità?",
+    "passage": "Una non conformità si chiude solo quando il materiale ha avuto una destinazione (rilavorazione, scarto o accettazione in deroga) e le eventuali azioni correttive sono state verificate. La chiusura è firmata dal responsabile qualità.",
+    "source": "procedura-non-conformita.md / Sezione: Chiusura",
+    "expected": true
+  },
+  {
+    "id": "wrong_section:pmi-qs-dir-chi-firma-la-chiusura-di-una-non-conformita",
+    "kind": "wrong_section",
+    "question": "Chi firma la chiusura di una non conformità?",
+    "passage": "La non conformità va registrata nel registro qualità entro ventiquattro ore dalla rilevazione, indicando lotto, quantità, descrizione del difetto e reparto.",
+    "source": "procedura-non-conformita.md / Sezione: Registrazione",
+    "expected": false
+  },
+  {
+    "id": "positive:pmi-qs-dir-come-si-gestisce-il-materiale-non-conforme-di-un",
+    "kind": "positive",
+    "question": "Come si gestisce il materiale non conforme di un fornitore?",
+    "passage": "Il materiale non conforme ricevuto da un fornitore viene bloccato in magazzino e segnalato al fornitore entro due giorni lavorativi con un rapporto di non conformità. Tre segnalazioni in un anno comportano la revisione della qualifica del fornitore.",
+    "source": "procedura-non-conformita.md / Sezione: Non conformità del fornitore",
+    "expected": true
+  },
+  {
+    "id": "wrong_section:pmi-qs-dir-come-si-gestisce-il-materiale-non-conforme-di-un",
+    "kind": "wrong_section",
+    "question": "Come si gestisce il materiale non conforme di un fornitore?",
+    "passage": "Chiunque rilevi un pezzo o un processo non conforme ferma la lavorazione interessata, separa il materiale e lo identifica con il cartellino rosso.",
+    "source": "procedura-non-conformita.md / Sezione: Rilevazione",
+    "expected": false
+  },
+  {
+    "id": "positive:pmi-qs-dir-quali-dpi-sono-obbligatori-in-reparto",
+    "kind": "positive",
+    "question": "Quali DPI sono obbligatori in reparto?",
+    "passage": "In reparto produzione sono obbligatori scarpe antinfortunistiche, occhiali di protezione e otoprotettori nelle aree segnalate. I DPI usurati si sostituiscono gratuitamente richiedendoli al magazzino.",
+    "source": "sicurezza-reparto.md / Sezione: Dispositivi di protezione individuale",
+    "expected": true
+  },
+  {
+    "id": "wrong_section:pmi-qs-dir-quali-dpi-sono-obbligatori-in-reparto",
+    "kind": "wrong_section",
+    "question": "Quali DPI sono obbligatori in reparto?",
+    "passage": "La non conformità va registrata nel registro qualità entro ventiquattro ore dalla rilevazione, indicando lotto, quantità, descrizione del difetto e reparto.",
+    "source": "procedura-non-conformita.md / Sezione: Registrazione",
+    "expected": false
+  },
+  {
+    "id": "positive:pmi-qs-dir-come-entrano-i-visitatori-in-reparto",
+    "kind": "positive",
+    "question": "Come entrano i visitatori in reparto?",
+    "passage": "I visitatori entrano in reparto solo accompagnati da un dipendente, dopo la registrazione in portineria, e indossando il giubbotto ad alta visibilità e gli occhiali forniti all'ingresso.",
+    "source": "sicurezza-reparto.md / Sezione: Visitatori in reparto",
+    "expected": true
+  },
+  {
+    "id": "wrong_section:pmi-qs-dir-come-entrano-i-visitatori-in-reparto",
+    "kind": "wrong_section",
+    "question": "Come entrano i visitatori in reparto?",
+    "passage": "La non conformità va registrata nel registro qualità entro ventiquattro ore dalla rilevazione, indicando lotto, quantità, descrizione del difetto e reparto.",
+    "source": "procedura-non-conformita.md / Sezione: Registrazione",
+    "expected": false
+  },
+  {
+    "id": "positive:pmi-qs-dir-cosa-si-fa-in-caso-di-infortunio",
+    "kind": "positive",
+    "question": "Cosa si fa in caso di infortunio?",
+    "passage": "Ogni infortunio, anche lieve, va comunicato subito al preposto di reparto, che compila il modulo di segnalazione entro la fine del turno. La cassetta di primo soccorso si trova accanto a ogni uscita di emergenza.",
+    "source": "sicurezza-reparto.md / Sezione: Infortuni",
+    "expected": true
+  },
+  {
+    "id": "wrong_section:pmi-qs-dir-cosa-si-fa-in-caso-di-infortunio",
+    "kind": "wrong_section",
+    "question": "Cosa si fa in caso di infortunio?",
+    "passage": "In caso di incendio si attiva il pulsante di allarme più vicino e si raggiunge il punto di raccolta nel parcheggio est, senza usare l'ascensore. Gli addetti antincendio coordinano l'evacuazione.",
+    "source": "sicurezza-reparto.md / Sezione: Emergenza incendio",
+    "expected": false
+  },
+  {
+    "id": "positive:pmi-qs-dir-dov-e-il-punto-di-raccolta-in-caso-di-incendio",
+    "kind": "positive",
+    "question": "Dov'è il punto di raccolta in caso di incendio?",
+    "passage": "In caso di incendio si attiva il pulsante di allarme più vicino e si raggiunge il punto di raccolta nel parcheggio est, senza usare l'ascensore. Gli addetti antincendio coordinano l'evacuazione.",
+    "source": "sicurezza-reparto.md / Sezione: Emergenza incendio",
+    "expected": true
+  },
+  {
+    "id": "positive:pmi-qs-dir-chi-puo-guidare-i-carrelli-elevatori",
+    "kind": "positive",
+    "question": "Chi può guidare i carrelli elevatori?",
+    "passage": "I carrelli elevatori possono essere guidati solo da personale con abilitazione in corso di validità. Il controllo di inizio turno va registrato sulla scheda presente sul mezzo.",
+    "source": "sicurezza-reparto.md / Sezione: Carrelli elevatori",
+    "expected": true
+  },
+  {
+    "id": "positive:pmi-qs-dir-ogni-quanto-si-aggiorna-la-formazione-sulla-sicu",
+    "kind": "positive",
+    "question": "Ogni quanto si aggiorna la formazione sulla sicurezza?",
+    "passage": "I nuovi assunti seguono la formazione generale e specifica prima di entrare in reparto. L'aggiornamento è obbligatorio ogni cinque anni e viene pianificato dall'ufficio personale.",
+    "source": "sicurezza-reparto.md / Sezione: Formazione sulla sicurezza",
+    "expected": true
+  },
+  {
+    "id": "wrong_section:pmi-qs-dir-ogni-quanto-si-aggiorna-la-formazione-sulla-sicu",
+    "kind": "wrong_section",
+    "question": "Ogni quanto si aggiorna la formazione sulla sicurezza?",
+    "passage": "I carrelli elevatori possono essere guidati solo da personale con abilitazione in corso di validità. Il controllo di inizio turno va registrato sulla scheda presente sul mezzo.",
+    "source": "sicurezza-reparto.md / Sezione: Carrelli elevatori",
+    "expected": false
+  },
+  {
+    "id": "positive:pmi-qs-par-ho-visto-un-pezzo-con-una-bava-fuori-tolleranza",
+    "kind": "positive",
+    "question": "Ho visto un pezzo con una bava fuori tolleranza sulla linea, cosa faccio subito?",
+    "passage": "Chiunque rilevi un pezzo o un processo non conforme ferma la lavorazione interessata, separa il materiale e lo identifica con il cartellino rosso.",
+    "source": "procedura-non-conformita.md / Sezione: Rilevazione",
+    "expected": true
+  },
+  {
+    "id": "positive:pmi-qs-par-ho-trovato-dei-pezzi-difettosi-ieri-pomeriggio-s",
+    "kind": "positive",
+    "question": "Ho trovato dei pezzi difettosi ieri pomeriggio, sono ancora in tempo a segnarli?",
+    "passage": "La non conformità va registrata nel registro qualità entro ventiquattro ore dalla rilevazione, indicando lotto, quantità, descrizione del difetto e reparto.",
+    "source": "procedura-non-conformita.md / Sezione: Registrazione",
+    "expected": true
+  },
+  {
+    "id": "positive:pmi-qs-par-lo-stesso-difetto-si-ripresenta-ogni-settimana-c",
+    "kind": "positive",
+    "question": "Lo stesso difetto si ripresenta ogni settimana, chi deve capire perché?",
+    "passage": "Per ogni non conformità ripetuta o con impatto sul cliente il responsabile qualità avvia l'analisi delle cause con il metodo dei 5 perché, entro cinque giorni lavorativi dalla registrazione.",
+    "source": "procedura-non-conformita.md / Sezione: Analisi delle cause",
+    "expected": true
+  },
+  {
+    "id": "positive:pmi-qs-par-come-facciamo-a-sapere-se-il-rimedio-che-abbiamo",
+    "kind": "positive",
+    "question": "Come facciamo a sapere se il rimedio che abbiamo messo funziona davvero?",
+    "passage": "Le azioni correttive vengono decise dal responsabile qualità con il responsabile del reparto, con una scadenza e un responsabile per ciascuna. L'efficacia viene verificata dopo novanta giorni.",
+    "source": "procedura-non-conformita.md / Sezione: Azioni correttive",
+    "expected": true
+  },
+  {
+    "id": "positive:pmi-qs-par-i-pezzi-difettosi-sono-stati-rilavorati-posso-ar",
+    "kind": "positive",
+    "question": "I pezzi difettosi sono stati rilavorati, posso archiviare la pratica?",
+    "passage": "Una non conformità si chiude solo quando il materiale ha avuto una destinazione (rilavorazione, scarto o accettazione in deroga) e le eventuali azioni correttive sono state verificate. La chiusura è firmata dal responsabile qualità.",
+    "source": "procedura-non-conformita.md / Sezione: Chiusura",
+    "expected": true
+  },
+  {
+    "id": "positive:pmi-qs-par-il-fornitore-di-viti-ci-ha-mandato-il-terzo-lott",
+    "kind": "positive",
+    "question": "Il fornitore di viti ci ha mandato il terzo lotto sbagliato quest'anno, cosa succede?",
+    "passage": "Il materiale non conforme ricevuto da un fornitore viene bloccato in magazzino e segnalato al fornitore entro due giorni lavorativi con un rapporto di non conformità. Tre segnalazioni in un anno comportano la revisione della qualifica del fornitore.",
+    "source": "procedura-non-conformita.md / Sezione: Non conformità del fornitore",
+    "expected": true
+  },
+  {
+    "id": "positive:pmi-qs-par-ho-gli-occhiali-di-protezione-graffiati-dove-ne",
+    "kind": "positive",
+    "question": "Ho gli occhiali di protezione graffiati, dove ne prendo di nuovi?",
+    "passage": "In reparto produzione sono obbligatori scarpe antinfortunistiche, occhiali di protezione e otoprotettori nelle aree segnalate. I DPI usurati si sostituiscono gratuitamente richiedendoli al magazzino.",
+    "source": "sicurezza-reparto.md / Sezione: Dispositivi di protezione individuale",
+    "expected": true
+  },
+  {
+    "id": "positive:pmi-qs-par-domani-viene-un-cliente-a-vedere-la-produzione-c",
+    "kind": "positive",
+    "question": "Domani viene un cliente a vedere la produzione, cosa deve fare?",
+    "passage": "I visitatori entrano in reparto solo accompagnati da un dipendente, dopo la registrazione in portineria, e indossando il giubbotto ad alta visibilità e gli occhiali forniti all'ingresso.",
+    "source": "sicurezza-reparto.md / Sezione: Visitatori in reparto",
+    "expected": true
+  },
+  {
+    "id": "positive:pmi-qs-par-mi-sono-tagliato-un-dito-e-una-cosa-da-niente-de",
+    "kind": "positive",
+    "question": "Mi sono tagliato un dito, è una cosa da niente, devo dirlo a qualcuno?",
+    "passage": "Ogni infortunio, anche lieve, va comunicato subito al preposto di reparto, che compila il modulo di segnalazione entro la fine del turno. La cassetta di primo soccorso si trova accanto a ogni uscita di emergenza.",
+    "source": "sicurezza-reparto.md / Sezione: Infortuni",
+    "expected": true
+  },
+  {
+    "id": "positive:pmi-qs-par-suona-l-allarme-antincendio-dove-devo-andare",
+    "kind": "positive",
+    "question": "Suona l'allarme antincendio, dove devo andare?",
+    "passage": "In caso di incendio si attiva il pulsante di allarme più vicino e si raggiunge il punto di raccolta nel parcheggio est, senza usare l'ascensore. Gli addetti antincendio coordinano l'evacuazione.",
+    "source": "sicurezza-reparto.md / Sezione: Emergenza incendio",
+    "expected": true
+  },
+  {
+    "id": "positive:pmi-qs-par-il-mio-collega-puo-spostare-il-muletto-anche-se",
+    "kind": "positive",
+    "question": "Il mio collega può spostare il muletto anche se non ha il patentino?",
+    "passage": "I carrelli elevatori possono essere guidati solo da personale con abilitazione in corso di validità. Il controllo di inizio turno va registrato sulla scheda presente sul mezzo.",
+    "source": "sicurezza-reparto.md / Sezione: Carrelli elevatori",
+    "expected": true
+  },
+  {
+    "id": "positive:pmi-qs-par-un-nuovo-operaio-puo-iniziare-in-linea-il-primo",
+    "kind": "positive",
+    "question": "Un nuovo operaio può iniziare in linea il primo giorno?",
+    "passage": "I nuovi assunti seguono la formazione generale e specifica prima di entrare in reparto. L'aggiornamento è obbligatorio ogni cinque anni e viene pianificato dall'ufficio personale.",
+    "source": "sicurezza-reparto.md / Sezione: Formazione sulla sicurezza",
+    "expected": true
+  },
+  {
+    "id": "out_of_domain:pmi-qs-abs-quando-e-il-prossimo-audit-di-certificazione-iso",
+    "kind": "out_of_domain",
+    "question": "Quando è il prossimo audit di certificazione ISO 9001?",
+    "passage": "Una non conformità si chiude solo quando il materiale ha avuto una destinazione (rilavorazione, scarto o accettazione in deroga) e le eventuali azioni correttive sono state verificate. La chiusura è firmata dal responsabile qualità.",
+    "source": "procedura-non-conformita.md / Sezione: Chiusura",
+    "expected": false
+  },
+  {
+    "id": "trap:pmi-qs-abs-chi-e-il-responsabile-del-servizio-di-prevenzion",
+    "kind": "trap",
+    "question": "Chi è il responsabile del servizio di prevenzione e protezione?",
+    "passage": "Per ogni non conformità ripetuta o con impatto sul cliente il responsabile qualità avvia l'analisi delle cause con il metodo dei 5 perché, entro cinque giorni lavorativi dalla registrazione.",
+    "source": "procedura-non-conformita.md / Sezione: Analisi delle cause",
+    "expected": false
+  },
+  {
+    "id": "trap:pmi-qs-abs-ogni-quanto-si-fanno-le-prove-di-evacuazione",
+    "kind": "trap",
+    "question": "Ogni quanto si fanno le prove di evacuazione?",
+    "passage": "In caso di incendio si attiva il pulsante di allarme più vicino e si raggiunge il punto di raccolta nel parcheggio est, senza usare l'ascensore. Gli addetti antincendio coordinano l'evacuazione.",
+    "source": "sicurezza-reparto.md / Sezione: Emergenza incendio",
+    "expected": false
+  },
+  {
+    "id": "out_of_domain:pmi-qs-abs-quali-sono-le-tolleranze-di-lavorazione-ammesse",
+    "kind": "out_of_domain",
+    "question": "Quali sono le tolleranze di lavorazione ammesse sui pezzi torniti?",
+    "passage": "Chiunque rilevi un pezzo o un processo non conforme ferma la lavorazione interessata, separa il materiale e lo identifica con il cartellino rosso.",
+    "source": "procedura-non-conformita.md / Sezione: Rilevazione",
+    "expected": false
+  },
+  {
+    "id": "trap:pmi-qs-abs-i-guanti-antitaglio-sono-obbligatori-in-reparto",
+    "kind": "trap",
+    "question": "I guanti antitaglio sono obbligatori in reparto?",
+    "passage": "In reparto produzione sono obbligatori scarpe antinfortunistiche, occhiali di protezione e otoprotettori nelle aree segnalate. I DPI usurati si sostituiscono gratuitamente richiedendoli al magazzino.",
+    "source": "sicurezza-reparto.md / Sezione: Dispositivi di protezione individuale",
+    "expected": false
+  },
+  {
+    "id": "trap:pmi-qs-abs-quanto-costa-smaltire-un-lotto-scartato",
+    "kind": "trap",
+    "question": "Quanto costa smaltire un lotto scartato?",
+    "passage": "La non conformità va registrata nel registro qualità entro ventiquattro ore dalla rilevazione, indicando lotto, quantità, descrizione del difetto e reparto.",
+    "source": "procedura-non-conformita.md / Sezione: Registrazione",
+    "expected": false
+  },
+  {
+    "id": "cross_library:pmi-qs-abs-entro-quanti-giorni-va-fatto-un-reclamo-del-clie",
+    "kind": "cross_library",
+    "question": "Entro quanti giorni va fatto un reclamo del cliente?",
+    "passage": "Per ogni non conformità ripetuta o con impatto sul cliente il responsabile qualità avvia l'analisi delle cause con il metodo dei 5 perché, entro cinque giorni lavorativi dalla registrazione.",
+    "source": "procedura-non-conformita.md / Sezione: Analisi delle cause",
+    "expected": false
+  },
+  {
+    "id": "out_of_domain:pmi-qs-abs-quando-e-la-prossima-visita-medica-periodica",
+    "kind": "out_of_domain",
+    "question": "Quando è la prossima visita medica periodica?",
+    "passage": "Una non conformità si chiude solo quando il materiale ha avuto una destinazione (rilavorazione, scarto o accettazione in deroga) e le eventuali azioni correttive sono state verificate. La chiusura è firmata dal responsabile qualità.",
+    "source": "procedura-non-conformita.md / Sezione: Chiusura",
+    "expected": false
+  },
+  {
+    "id": "positive:pmi-it-dir-quanto-deve-essere-lunga-una-password",
+    "kind": "positive",
+    "question": "Quanto deve essere lunga una password?",
+    "passage": "Le password devono avere almeno dodici caratteri e vengono cambiate ogni novanta giorni. È vietato comunicarle ai colleghi, anche al servizio IT, che non le chiede mai.",
+    "source": "uso-strumenti-informatici.md / Sezione: Password",
+    "expected": true
+  },
+  {
+    "id": "wrong_section:pmi-it-dir-quanto-deve-essere-lunga-una-password",
+    "kind": "wrong_section",
+    "question": "Quanto deve essere lunga una password?",
+    "passage": "I curriculum ricevuti dai candidati sono conservati per dodici mesi e poi cancellati, salvo consenso del candidato a una conservazione più lunga.",
+    "source": "privacy-dati-personali.md / Sezione: Curriculum dei candidati",
+    "expected": false
+  },
+  {
+    "id": "positive:pmi-it-dir-cosa-faccio-con-un-allegato-email-sospetto",
+    "kind": "positive",
+    "question": "Cosa faccio con un allegato email sospetto?",
+    "passage": "La casella aziendale si usa solo per attività di lavoro. Gli allegati sospetti non vanno aperti: il messaggio si inoltra al servizio IT come allegato e poi si elimina.",
+    "source": "uso-strumenti-informatici.md / Sezione: Posta elettronica",
+    "expected": true
+  },
+  {
+    "id": "positive:pmi-it-dir-posso-collegare-una-chiavetta-usb-al-computer-az",
+    "kind": "positive",
+    "question": "Posso collegare una chiavetta USB al computer aziendale?",
+    "passage": "Non è consentito collegare chiavette USB o dischi personali ai computer aziendali. Il telefono personale può accedere alla posta aziendale solo tramite l'app gestita installata dal servizio IT.",
+    "source": "uso-strumenti-informatici.md / Sezione: Dispositivi personali",
+    "expected": true
+  },
+  {
+    "id": "wrong_section:pmi-it-dir-posso-collegare-una-chiavetta-usb-al-computer-az",
+    "kind": "wrong_section",
+    "question": "Posso collegare una chiavetta USB al computer aziendale?",
+    "passage": "Lo smarrimento o il furto di un computer o di un telefono aziendale va comunicato al servizio IT entro un'ora dalla scoperta, per il blocco da remoto. La denuncia alle autorità va consegnata all'ufficio personale.",
+    "source": "uso-strumenti-informatici.md / Sezione: Smarrimento o furto di un dispositivo",
+    "expected": false
+  },
+  {
+    "id": "positive:pmi-it-dir-per-quanto-tempo-e-conservato-il-backup-delle-ca",
+    "kind": "positive",
+    "question": "Per quanto tempo è conservato il backup delle cartelle condivise?",
+    "passage": "I file di lavoro si salvano nelle cartelle condivise del server, che hanno un backup notturno conservato per trenta giorni. I file salvati solo sul desktop del computer non sono protetti dal backup.",
+    "source": "uso-strumenti-informatici.md / Sezione: Salvataggio dei dati",
+    "expected": true
+  },
+  {
+    "id": "positive:pmi-it-dir-come-si-installa-un-nuovo-software",
+    "kind": "positive",
+    "question": "Come si installa un nuovo software?",
+    "passage": "Ogni software va installato dal servizio IT su richiesta tramite ticket. Gli utenti non hanno i permessi di amministratore sui computer aziendali.",
+    "source": "uso-strumenti-informatici.md / Sezione: Installazione di software",
+    "expected": true
+  },
+  {
+    "id": "positive:pmi-it-dir-entro-quanto-va-comunicato-lo-smarrimento-di-un",
+    "kind": "positive",
+    "question": "Entro quanto va comunicato lo smarrimento di un computer aziendale?",
+    "passage": "Lo smarrimento o il furto di un computer o di un telefono aziendale va comunicato al servizio IT entro un'ora dalla scoperta, per il blocco da remoto. La denuncia alle autorità va consegnata all'ufficio personale.",
+    "source": "uso-strumenti-informatici.md / Sezione: Smarrimento o furto di un dispositivo",
+    "expected": true
+  },
+  {
+    "id": "wrong_section:pmi-it-dir-entro-quanto-va-comunicato-lo-smarrimento-di-un",
+    "kind": "wrong_section",
+    "question": "Entro quanto va comunicato lo smarrimento di un computer aziendale?",
+    "passage": "Non è consentito collegare chiavette USB o dischi personali ai computer aziendali. Il telefono personale può accedere alla posta aziendale solo tramite l'app gestita installata dal servizio IT.",
+    "source": "uso-strumenti-informatici.md / Sezione: Dispositivi personali",
+    "expected": false
+  },
+  {
+    "id": "positive:pmi-it-dir-come-ci-si-collega-ai-sistemi-aziendali-da-fuori",
+    "kind": "positive",
+    "question": "Come ci si collega ai sistemi aziendali da fuori sede?",
+    "passage": "L'accesso ai sistemi aziendali da fuori sede avviene solo tramite VPN con autenticazione a due fattori, dai computer aziendali. Le credenziali VPN si richiedono al servizio IT con l'approvazione del responsabile.",
+    "source": "uso-strumenti-informatici.md / Sezione: Accesso da remoto",
+    "expected": true
+  },
+  {
+    "id": "wrong_section:pmi-it-dir-come-ci-si-collega-ai-sistemi-aziendali-da-fuori",
+    "kind": "wrong_section",
+    "question": "Come ci si collega ai sistemi aziendali da fuori sede?",
+    "passage": "Non è consentito collegare chiavette USB o dischi personali ai computer aziendali. Il telefono personale può accedere alla posta aziendale solo tramite l'app gestita installata dal servizio IT.",
+    "source": "uso-strumenti-informatici.md / Sezione: Dispositivi personali",
+    "expected": false
+  },
+  {
+    "id": "positive:pmi-it-dir-entro-quanto-si-risponde-a-una-richiesta-di-canc",
+    "kind": "positive",
+    "question": "Entro quanto si risponde a una richiesta di cancellazione dei dati?",
+    "passage": "Le richieste di accesso, rettifica o cancellazione dei dati personali vanno inoltrate subito al referente privacy all'indirizzo privacy interno. La risposta all'interessato va data entro un mese dal ricevimento.",
+    "source": "privacy-dati-personali.md / Sezione: Richieste degli interessati",
+    "expected": true
+  },
+  {
+    "id": "wrong_section:pmi-it-dir-entro-quanto-si-risponde-a-una-richiesta-di-canc",
+    "kind": "wrong_section",
+    "question": "Entro quanto si risponde a una richiesta di cancellazione dei dati?",
+    "passage": "Chi sospetta una violazione di dati personali, come un invio a un destinatario sbagliato o la perdita di un dispositivo, avvisa subito il referente privacy. L'eventuale notifica al Garante va fatta entro settantadue ore dalla scoperta.",
+    "source": "privacy-dati-personali.md / Sezione: Violazione dei dati",
+    "expected": false
+  },
+  {
+    "id": "positive:pmi-it-dir-entro-quanto-si-notifica-una-violazione-di-dati",
+    "kind": "positive",
+    "question": "Entro quanto si notifica una violazione di dati al Garante?",
+    "passage": "Chi sospetta una violazione di dati personali, come un invio a un destinatario sbagliato o la perdita di un dispositivo, avvisa subito il referente privacy. L'eventuale notifica al Garante va fatta entro settantadue ore dalla scoperta.",
+    "source": "privacy-dati-personali.md / Sezione: Violazione dei dati",
+    "expected": true
+  },
+  {
+    "id": "wrong_section:pmi-it-dir-entro-quanto-si-notifica-una-violazione-di-dati",
+    "kind": "wrong_section",
+    "question": "Entro quanto si notifica una violazione di dati al Garante?",
+    "passage": "Le richieste di accesso, rettifica o cancellazione dei dati personali vanno inoltrate subito al referente privacy all'indirizzo privacy interno. La risposta all'interessato va data entro un mese dal ricevimento.",
+    "source": "privacy-dati-personali.md / Sezione: Richieste degli interessati",
+    "expected": false
+  },
+  {
+    "id": "positive:pmi-it-dir-per-quanto-tempo-si-conservano-i-curriculum-dei",
+    "kind": "positive",
+    "question": "Per quanto tempo si conservano i curriculum dei candidati?",
+    "passage": "I curriculum ricevuti dai candidati sono conservati per dodici mesi e poi cancellati, salvo consenso del candidato a una conservazione più lunga.",
+    "source": "privacy-dati-personali.md / Sezione: Curriculum dei candidati",
+    "expected": true
+  },
+  {
+    "id": "positive:pmi-it-dir-per-quanto-tempo-sono-conservate-le-immagini-del",
+    "kind": "positive",
+    "question": "Per quanto tempo sono conservate le immagini della videosorveglianza?",
+    "passage": "Le telecamere riprendono solo gli accessi e il perimetro esterno dello stabilimento. Le immagini sono conservate per settantadue ore e possono essere visionate solo dal referente privacy in caso di incidente.",
+    "source": "privacy-dati-personali.md / Sezione: Videosorveglianza",
+    "expected": true
+  },
+  {
+    "id": "positive:pmi-it-dir-quando-si-possono-comunicare-dati-dei-clienti-a",
+    "kind": "positive",
+    "question": "Quando si possono comunicare dati dei clienti a un fornitore esterno?",
+    "passage": "I dati di clienti e dipendenti si comunicano a fornitori esterni solo se il fornitore è stato nominato responsabile del trattamento con un accordo firmato. L'elenco aggiornato è tenuto dal referente privacy.",
+    "source": "privacy-dati-personali.md / Sezione: Comunicazione di dati a terzi",
+    "expected": true
+  },
+  {
+    "id": "wrong_section:pmi-it-dir-quando-si-possono-comunicare-dati-dei-clienti-a",
+    "kind": "wrong_section",
+    "question": "Quando si possono comunicare dati dei clienti a un fornitore esterno?",
+    "passage": "Le telecamere riprendono solo gli accessi e il perimetro esterno dello stabilimento. Le immagini sono conservate per settantadue ore e possono essere visionate solo dal referente privacy in caso di incidente.",
+    "source": "privacy-dati-personali.md / Sezione: Videosorveglianza",
+    "expected": false
+  },
+  {
+    "id": "positive:pmi-it-par-il-tecnico-al-telefono-mi-chiede-la-password-per",
+    "kind": "positive",
+    "question": "Il tecnico al telefono mi chiede la password per sistemare il PC, gliela do?",
+    "passage": "Le password devono avere almeno dodici caratteri e vengono cambiate ogni novanta giorni. È vietato comunicarle ai colleghi, anche al servizio IT, che non le chiede mai.",
+    "source": "uso-strumenti-informatici.md / Sezione: Password",
+    "expected": true
+  },
+  {
+    "id": "positive:pmi-it-par-mi-e-arrivata-una-mail-della-banca-con-un-file-z",
+    "kind": "positive",
+    "question": "Mi è arrivata una mail della banca con un file zip strano, che faccio?",
+    "passage": "La casella aziendale si usa solo per attività di lavoro. Gli allegati sospetti non vanno aperti: il messaggio si inoltra al servizio IT come allegato e poi si elimina.",
+    "source": "uso-strumenti-informatici.md / Sezione: Posta elettronica",
+    "expected": true
+  },
+  {
+    "id": "positive:pmi-it-par-posso-leggere-la-posta-di-lavoro-sul-mio-cellula",
+    "kind": "positive",
+    "question": "Posso leggere la posta di lavoro sul mio cellulare?",
+    "passage": "Non è consentito collegare chiavette USB o dischi personali ai computer aziendali. Il telefono personale può accedere alla posta aziendale solo tramite l'app gestita installata dal servizio IT.",
+    "source": "uso-strumenti-informatici.md / Sezione: Dispositivi personali",
+    "expected": true
+  },
+  {
+    "id": "positive:pmi-it-par-avevo-un-file-importante-solo-sul-desktop-e-il-p",
+    "kind": "positive",
+    "question": "Avevo un file importante solo sul desktop e il PC si è rotto, si recupera?",
+    "passage": "I file di lavoro si salvano nelle cartelle condivise del server, che hanno un backup notturno conservato per trenta giorni. I file salvati solo sul desktop del computer non sono protetti dal backup.",
+    "source": "uso-strumenti-informatici.md / Sezione: Salvataggio dei dati",
+    "expected": true
+  },
+  {
+    "id": "positive:pmi-it-par-mi-serve-un-programma-per-aprire-i-file-cad-me-l",
+    "kind": "positive",
+    "question": "Mi serve un programma per aprire i file CAD, me lo installo da solo?",
+    "passage": "Ogni software va installato dal servizio IT su richiesta tramite ticket. Gli utenti non hanno i permessi di amministratore sui computer aziendali.",
+    "source": "uso-strumenti-informatici.md / Sezione: Installazione di software",
+    "expected": true
+  },
+  {
+    "id": "positive:pmi-it-par-mi-hanno-rubato-il-portatile-dalla-macchina-cosa",
+    "kind": "positive",
+    "question": "Mi hanno rubato il portatile dalla macchina, cosa devo fare?",
+    "passage": "Lo smarrimento o il furto di un computer o di un telefono aziendale va comunicato al servizio IT entro un'ora dalla scoperta, per il blocco da remoto. La denuncia alle autorità va consegnata all'ufficio personale.",
+    "source": "uso-strumenti-informatici.md / Sezione: Smarrimento o furto di un dispositivo",
+    "expected": true
+  },
+  {
+    "id": "positive:pmi-it-par-dal-computer-di-casa-posso-entrare-nel-gestional",
+    "kind": "positive",
+    "question": "Dal computer di casa posso entrare nel gestionale?",
+    "passage": "L'accesso ai sistemi aziendali da fuori sede avviene solo tramite VPN con autenticazione a due fattori, dai computer aziendali. Le credenziali VPN si richiedono al servizio IT con l'approvazione del responsabile.",
+    "source": "uso-strumenti-informatici.md / Sezione: Accesso da remoto",
+    "expected": true
+  },
+  {
+    "id": "positive:pmi-it-par-un-ex-cliente-ci-chiede-di-cancellare-tutti-i-su",
+    "kind": "positive",
+    "question": "Un ex cliente ci chiede di cancellare tutti i suoi dati, a chi lo giro?",
+    "passage": "Le richieste di accesso, rettifica o cancellazione dei dati personali vanno inoltrate subito al referente privacy all'indirizzo privacy interno. La risposta all'interessato va data entro un mese dal ricevimento.",
+    "source": "privacy-dati-personali.md / Sezione: Richieste degli interessati",
+    "expected": true
+  },
+  {
+    "id": "positive:pmi-it-par-ho-mandato-per-errore-il-file-delle-buste-paga-a",
+    "kind": "positive",
+    "question": "Ho mandato per errore il file delle buste paga al fornitore sbagliato, cosa faccio?",
+    "passage": "Chi sospetta una violazione di dati personali, come un invio a un destinatario sbagliato o la perdita di un dispositivo, avvisa subito il referente privacy. L'eventuale notifica al Garante va fatta entro settantadue ore dalla scoperta.",
+    "source": "privacy-dati-personali.md / Sezione: Violazione dei dati",
+    "expected": true
+  },
+  {
+    "id": "positive:pmi-it-par-possiamo-tenere-i-cv-di-chi-si-e-candidato-l-ann",
+    "kind": "positive",
+    "question": "Possiamo tenere i CV di chi si è candidato l'anno scorso per una posizione futura?",
+    "passage": "I curriculum ricevuti dai candidati sono conservati per dodici mesi e poi cancellati, salvo consenso del candidato a una conservazione più lunga.",
+    "source": "privacy-dati-personali.md / Sezione: Curriculum dei candidati",
+    "expected": true
+  },
+  {
+    "id": "positive:pmi-it-par-un-collega-vuole-vedere-le-registrazioni-delle-t",
+    "kind": "positive",
+    "question": "Un collega vuole vedere le registrazioni delle telecamere di ieri, può?",
+    "passage": "Le telecamere riprendono solo gli accessi e il perimetro esterno dello stabilimento. Le immagini sono conservate per settantadue ore e possono essere visionate solo dal referente privacy in caso di incidente.",
+    "source": "privacy-dati-personali.md / Sezione: Videosorveglianza",
+    "expected": true
+  },
+  {
+    "id": "positive:pmi-it-par-il-consulente-del-lavoro-vuole-l-elenco-dei-dipe",
+    "kind": "positive",
+    "question": "Il consulente del lavoro vuole l'elenco dei dipendenti, possiamo mandarglielo?",
+    "passage": "I dati di clienti e dipendenti si comunicano a fornitori esterni solo se il fornitore è stato nominato responsabile del trattamento con un accordo firmato. L'elenco aggiornato è tenuto dal referente privacy.",
+    "source": "privacy-dati-personali.md / Sezione: Comunicazione di dati a terzi",
+    "expected": true
+  },
+  {
+    "id": "out_of_domain:pmi-it-abs-qual-e-la-password-del-wi-fi-ospiti",
+    "kind": "out_of_domain",
+    "question": "Qual è la password del Wi-Fi ospiti?",
+    "passage": "Le password devono avere almeno dodici caratteri e vengono cambiate ogni novanta giorni. È vietato comunicarle ai colleghi, anche al servizio IT, che non le chiede mai.",
+    "source": "uso-strumenti-informatici.md / Sezione: Password",
+    "expected": false
+  },
+  {
+    "id": "out_of_domain:pmi-it-abs-quale-antivirus-usa-l-azienda",
+    "kind": "out_of_domain",
+    "question": "Quale antivirus usa l'azienda?",
+    "passage": "La casella aziendale si usa solo per attività di lavoro. Gli allegati sospetti non vanno aperti: il messaggio si inoltra al servizio IT come allegato e poi si elimina.",
+    "source": "uso-strumenti-informatici.md / Sezione: Posta elettronica",
+    "expected": false
+  },
+  {
+    "id": "trap:pmi-it-abs-per-quanto-tempo-si-conservano-i-backup-mensili",
+    "kind": "trap",
+    "question": "Per quanto tempo si conservano i backup mensili?",
+    "passage": "I file di lavoro si salvano nelle cartelle condivise del server, che hanno un backup notturno conservato per trenta giorni. I file salvati solo sul desktop del computer non sono protetti dal backup.",
+    "source": "uso-strumenti-informatici.md / Sezione: Salvataggio dei dati",
+    "expected": false
+  },
+  {
+    "id": "trap:pmi-it-abs-chi-e-il-responsabile-della-protezione-dei-dati",
+    "kind": "trap",
+    "question": "Chi è il responsabile della protezione dei dati (DPO)?",
+    "passage": "I dati di clienti e dipendenti si comunicano a fornitori esterni solo se il fornitore è stato nominato responsabile del trattamento con un accordo firmato. L'elenco aggiornato è tenuto dal referente privacy.",
+    "source": "privacy-dati-personali.md / Sezione: Comunicazione di dati a terzi",
+    "expected": false
+  },
+  {
+    "id": "trap:pmi-it-abs-per-quanto-tempo-si-conservano-i-dati-dei-dipend",
+    "kind": "trap",
+    "question": "Per quanto tempo si conservano i dati dei dipendenti cessati?",
+    "passage": "I dati di clienti e dipendenti si comunicano a fornitori esterni solo se il fornitore è stato nominato responsabile del trattamento con un accordo firmato. L'elenco aggiornato è tenuto dal referente privacy.",
+    "source": "privacy-dati-personali.md / Sezione: Comunicazione di dati a terzi",
+    "expected": false
+  },
+  {
+    "id": "cross_library:pmi-it-abs-quanti-giorni-di-lavoro-agile-posso-fare",
+    "kind": "cross_library",
+    "question": "Quanti giorni di lavoro agile posso fare?",
+    "passage": "I file di lavoro si salvano nelle cartelle condivise del server, che hanno un backup notturno conservato per trenta giorni. I file salvati solo sul desktop del computer non sono protetti dal backup.",
+    "source": "uso-strumenti-informatici.md / Sezione: Salvataggio dei dati",
+    "expected": false
+  },
+  {
+    "id": "states_missing:m01",
+    "kind": "states_missing",
+    "question": "Quanti giorni di ferie maturo ogni anno?",
+    "passage": "Ferie. Le ferie si richiedono tramite il portale del personale con almeno dieci giorni di anticipo. Il numero di giorni maturati ogni anno non e' indicato in questo regolamento: dipende dal contratto collettivo applicato e va chiesto all'ufficio del personale.",
+    "source": "scritto a mano",
+    "expected": false
+  },
+  {
+    "id": "states_missing:m02",
+    "kind": "states_missing",
+    "question": "Quanto viene pagata un'ora di straordinario notturno?",
+    "passage": "Lavoro straordinario. Lo straordinario va autorizzato dal responsabile prima di essere svolto. Questo regolamento non stabilisce le maggiorazioni per lo straordinario notturno, che restano quelle del contratto nazionale.",
+    "source": "scritto a mano",
+    "expected": false
+  },
+  {
+    "id": "states_missing:m03",
+    "kind": "states_missing",
+    "question": "Posso fare lavoro agile dall'estero?",
+    "passage": "Lavoro agile. Il lavoro agile e' possibile fino a due giorni a settimana, concordati con il responsabile. Il regolamento non dice nulla sul lavoro agile svolto fuori dall'Italia.",
+    "source": "scritto a mano",
+    "expected": false
+  },
+  {
+    "id": "states_missing:m04",
+    "kind": "states_missing",
+    "question": "Che limite di spesa ha la carta aziendale?",
+    "passage": "Carta aziendale. La carta aziendale si usa solo per spese di trasferta e va restituita alla cessazione del rapporto. I limiti di spesa non sono riportati in questa procedura.",
+    "source": "scritto a mano",
+    "expected": false
+  },
+  {
+    "id": "states_missing:m05",
+    "kind": "states_missing",
+    "question": "Chi paga il trasporto dei resi?",
+    "passage": "Resi. Il cliente deve chiedere l'autorizzazione al reso entro otto giorni dalla consegna. Le condizioni generali non specificano a carico di chi sia il trasporto della merce resa.",
+    "source": "scritto a mano",
+    "expected": false
+  },
+  {
+    "id": "states_missing:m06",
+    "kind": "states_missing",
+    "question": "Che penale paghiamo se consegniamo in ritardo?",
+    "passage": "Termini di consegna. I termini di consegna sono indicativi e decorrono dalla conferma d'ordine. Non e' prevista alcuna penale nelle presenti condizioni: eventuali penali sono solo quelle concordate per iscritto nel singolo contratto.",
+    "source": "scritto a mano",
+    "expected": false
+  },
+  {
+    "id": "states_missing:m07",
+    "kind": "states_missing",
+    "question": "Ogni quanto si fanno le prove di evacuazione?",
+    "passage": "Emergenze. In caso di allarme il personale raggiunge il punto di raccolta indicato nelle planimetrie. La frequenza delle prove di evacuazione non e' stabilita da questa procedura.",
+    "source": "scritto a mano",
+    "expected": false
+  },
+  {
+    "id": "states_missing:m08",
+    "kind": "states_missing",
+    "question": "Chi e' il responsabile del servizio di prevenzione e protezione?",
+    "passage": "Organizzazione della sicurezza. Il servizio di prevenzione e protezione collabora con la direzione alla valutazione dei rischi. Il nominativo del responsabile non e' riportato in questo documento.",
+    "source": "scritto a mano",
+    "expected": false
+  },
+  {
+    "id": "states_missing:m09",
+    "kind": "states_missing",
+    "question": "Per quanto tempo si conservano i backup mensili?",
+    "passage": "Backup. I backup giornalieri si conservano per trenta giorni. Per i backup mensili il periodo di conservazione non e' ancora stato definito.",
+    "source": "scritto a mano",
+    "expected": false
+  },
+  {
+    "id": "states_missing:m10",
+    "kind": "states_missing",
+    "question": "Dopo quanti tentativi sbagliati si blocca l'account?",
+    "passage": "Password. La password deve avere almeno dodici caratteri e va cambiata ogni novanta giorni. Questa policy non indica dopo quanti tentativi errati l'account viene bloccato.",
+    "source": "scritto a mano",
+    "expected": false
+  }
+]

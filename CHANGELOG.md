@@ -2,6 +2,10 @@
 
 Registro leggibile del lavoro su questo progetto. Per i finding tecnici completi, [docs/AUDIT_2026-08-19.md](docs/AUDIT_2026-08-19.md) e [docs/CODE_REVIEW.md](docs/CODE_REVIEW.md). La roadmap per fasi e il registro delle sessioni (`ROADMAP_V2.md`, `WORK_PROGRESS.md`) sono stati tolti dall'albero pubblico il 18 settembre 2026: la cronologia Git li conserva.
 
+## 2026-11-29 — Misura del verificatore da solo (voce C-01)
+
+Nuovo insieme di 229 coppie domanda/passaggio etichettate (`evaluation/verifier_cases.json`, generato dal gold set PMI da `evaluation/build_verifier_cases.py`) e uno script che misura richiamo, precisione e specificita' del verificatore dell'evidenza senza il recupero (`evaluation/run_verifier_eval.py`). Risultato: `qwen3.5:4b` tiene solo 0.606 dei passaggi giusti (boccia 47 parafrasi su 68); `qwen3.5:9b` ne tiene 0.879 ma promuove 3 dei 10 passaggi che dicono esplicitamente che l'informazione manca. Nessun default cambiato. Dettagli in `docs/RETRIEVAL_EVALUATION.md`.
+
 ## 2026-11-28 (4) — Le fonti tolgono i file cancellati; i file rinominati non lasciano il nome vecchio
 
 Le cartelle registrate come fonti (scansione manuale o Folder Watcher) importavano i file nuovi ma non toglievano quelli spariti dalla cartella: un documento riservato cancellato dal NAS restava cercabile, insieme alla copia dell'originale nello storage di Ermes. Ora valgono le stesse regole dei connettori: ogni documento e' collegato al suo percorso nella cartella, un file sparito toglie il suo documento e la sua copia, ma solo se la cartella e' stata elencata tutta (cartella irraggiungibile o elenco interrotto non tolgono niente). Un file che c'e' ma non si importa (vuoto, troppo grande, bloccato dall'antivirus) non viene tolto; i caricamenti manuali mai. Il risultato della scansione elenca i file tolti (`removed`).

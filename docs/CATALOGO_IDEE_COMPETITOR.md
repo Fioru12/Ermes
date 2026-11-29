@@ -90,6 +90,10 @@ Valore e costo: **A** alto, **M** medio, **B** basso.
 - **Valore A · Costo B.** È la misura che manca per scegliere modello e prompt
   del verificatore con dati invece che a sensazione.
 - **Fase:** 0, subito dopo la misura sulla suite PMI.
+- **Fatto il 29 novembre 2026.** `evaluation/verifier_cases.json` (229 coppie)
+  e `evaluation/run_verifier_eval.py`. Risultati in `docs/RETRIEVAL_EVALUATION.md`:
+  il 4B tiene 0.606 dei passaggi giusti, il 9B 0.879 ma promuove 3 dei 10
+  passaggi che dicono che l'informazione manca.
 
 ### C-02 · Rilevanza o sufficienza: decidere quale domanda fare al verificatore
 
