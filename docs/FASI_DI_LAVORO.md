@@ -117,7 +117,7 @@ cd frontend; npm run lint; npm run build; npm test
 
 | Fase | Contenuto | Stato |
 |---|---|---|
-| 0 | Misurare ibrida + verifica sulla suite PMI | da fare |
+| 0 | Misurare ibrida + verifica sulla suite PMI | misurato il 29 novembre 2026 (0.1–0.3): default invariato, il verificatore scarta troppo. Manca 0.4 (C-01) |
 | 1 | Permessi NTFS nel connettore cartelle | fatto il 28 novembre 2026 per connettore cartelle (PR #117) e fonti (1.7). Fatte anche le cancellazioni delle fonti (1.8). Mancano: prova su una condivisione vera (1.4), Confluence |
 | 2 | Installer senza prerequisiti | da fare |
 | 3 | Utenti pilota e domande vere nel gold set | da fare |
@@ -156,7 +156,7 @@ Da questo numero dipende se cambiare il default (passo 0.3) e cosa fare in fase 
 - Controlla con `ollama list`. Se mancano, **STOP**: chiedi a Nicolò di
   scaricarli (sono download di qualche GB).
 
-### Passo 0.2 — Eseguire le misure
+### Passo 0.2 — Eseguire le misure — fatto (29 novembre 2026)
 Esegui, in quest'ordine, e salva l'output completo di ognuno:
 
 ```powershell
@@ -181,7 +181,7 @@ $env:ERMES_EMBED_MODEL_ID="embeddinggemma:latest"; $env:ERMES_EVIDENCE_VERIFIER_
 **Non fare.** Non cambiare prompt, soglie o codice durante questa fase. È una
 misura, non un'ottimizzazione.
 
-### Passo 0.3 — Scrivere il risultato e decidere
+### Passo 0.3 — Scrivere il risultato e decidere — fatto (29 novembre 2026), in attesa della decisione di Nicolò
 - Aggiungi in fondo alla sezione "Suite PMI" di `docs/RETRIEVAL_EVALUATION.md`
   una tabella con le tre corse: dirette, parafrasi, astensione, e il dettaglio
   per etichetta (`trap`, `colloquial`, `cross_library`, ecc.).
