@@ -117,7 +117,7 @@ cd frontend; npm run lint; npm run build; npm test
 
 | Fase | Contenuto | Stato |
 |---|---|---|
-| 0 | Misurare ibrida + verifica sulla suite PMI | misurato il 29 novembre 2026 (0.1–0.3): default invariato, il verificatore scarta troppo. Manca 0.4 (C-01) |
+| 0 | Misurare ibrida + verifica sulla suite PMI | misurato il 29 novembre 2026 (0.1–0.3): default invariato, il verificatore scarta troppo. 0.4 (C-01) fatto: il 4B boccia le parafrasi, il 9B tiene le parafrasi ma promuove 3/10 passaggi che dichiarano l'assenza. Prossimo: prompt |
 | 1 | Permessi NTFS nel connettore cartelle | fatto il 28 novembre 2026 per connettore cartelle (PR #117) e fonti (1.7). Fatte anche le cancellazioni delle fonti (1.8). Mancano: prova su una condivisione vera (1.4), Confluence |
 | 2 | Installer senza prerequisiti | da fare |
 | 3 | Utenti pilota e domande vere nel gold set | da fare |
@@ -197,7 +197,7 @@ misura, non un'ottimizzazione.
 **Fatto quando.** La tabella è in `docs/RETRIEVAL_EVALUATION.md`, in una PR
 `docs/...`, con i tre comandi riportati per poterla rifare.
 
-### Passo 0.4 — Misurare il verificatore da solo (C-01)
+### Passo 0.4 — Misurare il verificatore da solo (C-01) — fatto (29 novembre 2026)
 Segui la voce **C-01** del catalogo: un insieme di coppie (domanda, passaggio,
 sì/no) con trappole costruite apposta, e uno script che misura precisione e
 richiamo del verificatore. Serve a scegliere modello e prompt del verificatore

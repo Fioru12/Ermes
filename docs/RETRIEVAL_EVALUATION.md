@@ -553,3 +553,56 @@ Lettura:
 - **Il verificatore** porta l'astensione a 0.957 e prende 19 trappole su 21, ma scarta anche passaggi giusti: le parafrasi crollano a 0.294, le domande numeriche a 2 su 11, e le dirette scendono sotto la baseline. E' lo stesso comportamento gia' visto sull'archivio grande del gold set storico: con un modello da 4B, parte dell'astensione e' astenersi da tutto.
 
 Regola di decisione (passo 0.3): astensione >= 0.9 **si'** (0.957), dirette non sotto 0.95 **no** (0.922). Quindi **il default non cambia**. Proposta: lavorare sul verificatore prima del resto della fase 4, misurandolo da solo con il set di coppie della voce C-01 (passo 0.4), e provare un modello piu' grande (`qwen3.5:9b` e' gia' installato) e il prompt, guardando in particolare le domande numeriche e colloquiali che oggi scarta.
+
+### Il verificatore da solo: 229 coppie etichettate (29 novembre 2026)
+
+Passo 0.4 del piano, voce C-01 del catalogo. La misura qui sopra non dice se le parafrasi si perdono nel recupero o nel verificatore. Qui il recupero non c'e': si da' al verificatore una domanda e un passaggio, e si confronta il suo si'/no con l'etichetta. Stessa funzione, stesso prompt e stesso filtro dei dati personali della produzione (`core/evidence_verifier.py`), temperatura 0.
+
+Le coppie (`evaluation/verifier_cases.json`, generate da `evaluation/build_verifier_cases.py`) vengono dal gold set PMI:
+
+| tipo | etichetta | coppie | da dove |
+|---|---|---|---|
+| `positive` | si' | 132 | domanda diretta o parafrasi + la sezione attesa |
+| `wrong_section` | no | 50 | domanda diretta + la sezione piu' simile fra quelle che non rispondono (etichetta ricavata) |
+| `trap` | no | 19 | trappola del gold set + il passaggio piu' simile della sua biblioteca |
+| `cross_library` | no | 7 | risposta in un'altra biblioteca + il passaggio piu' simile |
+| `out_of_domain` | no | 11 | argomento assente + il passaggio piu' simile |
+| `states_missing` | no | 10 | scritti a mano: argomento giusto, ma il passaggio **dice** che l'informazione non c'e' |
+
+```powershell
+.\.venv-ermes\Scripts\python.exe evaluation/run_verifier_eval.py --model qwen3.5:4b
+.\.venv-ermes\Scripts\python.exe evaluation/run_verifier_eval.py --model qwen3.5:9b
+```
+
+| | `qwen3.5:4b` (oggi) | `qwen3.5:9b` |
+|---|---|---|
+| richiamo (passaggi giusti tenuti) | **0.606** (80/132) | **0.879** (116/132) |
+| precisione | 0.930 | 0.899 |
+| specificita' (passaggi sbagliati bocciati) | 0.938 (91/97) | 0.866 (84/97) |
+| errori del modello | 0 | 0 |
+| durata, 229 coppie | 162 s | 236 s |
+
+Passaggi giusti bocciati, per tipo di domanda:
+
+| | 4b | 9b |
+|---|---|---|
+| dirette | 5/64 | 0/64 |
+| parafrasi | 47/68 | 16/68 |
+| colloquiali | 34/49 | 12/49 |
+| numeriche | 9/11 | 3/11 |
+
+Passaggi sbagliati promossi:
+
+| | 4b | 9b |
+|---|---|---|
+| `trap` | 1/19 | 3/19 |
+| `states_missing` | 0/10 | **3/10** |
+| `wrong_section` | 4/50 | 6/50 |
+| `cross_library` + `out_of_domain` | 1/18 | 1/18 |
+
+Lettura:
+- **Il crollo delle parafrasi nella fase 0 viene dal verificatore, non dal recupero.** Il 4B boccia 47 parafrasi su 68 anche quando il passaggio giusto gli viene dato in mano: se la domanda non usa le parole del documento, risponde NO. Le domande dirette le tiene quasi tutte.
+- **Il 9B risolve quasi tutto il richiamo** (parafrasi bocciate da 47 a 16) ma sbaglia il controllo decisivo di C-01: promuove 3 passaggi su 10 che dicono esplicitamente che l'informazione manca. Guarda l'argomento, non sempre il contenuto.
+- Nessuno dei due e' pronto per diventare default. Il 9B e' il candidato migliore, ma il prompt va rivisto per i passaggi che dichiarano l'assenza (per esempio chiedendo di citare la frase che risponde prima del SI/NO), e va rimisurato qui e poi sulla suite PMI completa.
+
+Limiti: le 50 coppie `wrong_section` hanno l'etichetta ricavata dal gold set, non riletta a mano; i 10 `states_missing` sono pochi e scritti per questa misura. Un solo prompt, quello attuale.
