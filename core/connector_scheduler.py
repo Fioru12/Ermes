@@ -246,12 +246,19 @@ def run_schedule_sync(schedule_id: str, store: LibraryStore) -> dict[str, Any]:
     _logger.info("Avvio sincronizzazione schedulata per %s (%s)", schedule.name, schedule.connector_type)
     connector = _build_connector(schedule.connector_type, schedule.config)
     storage_provider = get_storage_provider()
-    known_hashes = store.content_hash_index(schedule.target_library_id)
     source_key = connector.source_key()
 
     try:
         if schedule.next_delta_token:
             delta_res = connector.fetch_delta(schedule.next_delta_token)
+            deleted_count = remove_remote_documents(
+                store, schedule.target_library_id, source_key, list(delta_res.deleted_document_ids), storage_provider
+            )
+            # Prima si tolgono i file spariti, poi si importano quelli nuovi: un file
+            # rinominato con lo stesso contenuto altrimenti risulterebbe un duplicato
+            # del documento con il nome vecchio, che resterebbe al posto suo.
+            deleted_count += prune_missing_documents(store, schedule.target_library_id, connector, storage_provider)
+            known_hashes = store.content_hash_index(schedule.target_library_id)
             imported_count = 0
             for doc in delta_res.updated_documents:
                 if (
@@ -263,10 +270,6 @@ def run_schedule_sync(schedule_id: str, store: LibraryStore) -> dict[str, Any]:
                     continue
                 imported_count += 1
 
-            deleted_count = remove_remote_documents(
-                store, schedule.target_library_id, source_key, list(delta_res.deleted_document_ids), storage_provider
-            )
-            deleted_count += prune_missing_documents(store, schedule.target_library_id, connector, storage_provider)
 
             sched_store.update_sync_result(
                 schedule_id=schedule.id,
@@ -284,6 +287,11 @@ def run_schedule_sync(schedule_id: str, store: LibraryStore) -> dict[str, Any]:
             }
         else:
             docs = connector.fetch_documents()
+            # Prima si tolgono i file spariti, poi si importano quelli nuovi: un file
+            # rinominato con lo stesso contenuto altrimenti risulterebbe un duplicato
+            # del documento con il nome vecchio, che resterebbe al posto suo.
+            deleted_count = prune_missing_documents(store, schedule.target_library_id, connector, storage_provider)
+            known_hashes = store.content_hash_index(schedule.target_library_id)
             imported_count = 0
             for doc in docs:
                 if (
@@ -294,7 +302,6 @@ def run_schedule_sync(schedule_id: str, store: LibraryStore) -> dict[str, Any]:
                 ):
                     continue
                 imported_count += 1
-            deleted_count = prune_missing_documents(store, schedule.target_library_id, connector, storage_provider)
 
             sched_store.update_sync_result(
                 schedule_id=schedule.id,

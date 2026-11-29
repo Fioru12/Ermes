@@ -108,6 +108,10 @@ def sync_connector(
         errors: list[str] = []
 
         storage_provider = get_storage_provider()
+        # Prima si tolgono i file spariti, poi si importano quelli nuovi: un file
+        # rinominato con lo stesso contenuto altrimenti risulterebbe un duplicato
+        # del documento con il nome vecchio, che resterebbe al posto suo.
+        deleted_count = prune_missing_documents(store, request.target_library_id, connector, storage_provider)
         known_hashes = store.content_hash_index(request.target_library_id)
 
         from core.antivirus import AntivirusScanError, scan_document
@@ -139,8 +143,6 @@ def sync_connector(
             except Exception as e:
                 _logger.warning("Errore importazione documento remoto %s: %s", rdoc.name, e)
                 errors.append(f"{rdoc.name}: {e}")
-
-        deleted_count = prune_missing_documents(store, request.target_library_id, connector, storage_provider)
 
         append_audit(
             cfg.AUDIT_FILE,
@@ -196,6 +198,22 @@ def sync_connector_delta(
         errors: list[str] = list(delta_res.errors)
 
         storage_provider = get_storage_provider()
+
+        # Rimozione dei documenti cancellati alla sorgente remota. Si cerca
+        # per id remoto collegato, mai per nome file: un caricamento manuale
+        # con lo stesso nome non va toccato.
+        deleted_count = remove_remote_documents(
+            store,
+            request.target_library_id,
+            connector.source_key(),
+            list(delta_res.deleted_document_ids),
+            storage_provider,
+        )
+        # Connettori senza delta nativo: il delta e' una scansione completa.
+        # Prima si tolgono i file spariti, poi si importano quelli nuovi: un file
+        # rinominato con lo stesso contenuto altrimenti risulterebbe un duplicato
+        # del documento con il nome vecchio, che resterebbe al posto suo.
+        deleted_count += prune_missing_documents(store, request.target_library_id, connector, storage_provider)
         known_hashes = store.content_hash_index(request.target_library_id)
 
         # Inserimento / Aggiornamento documenti nuovi o modificati
@@ -214,18 +232,6 @@ def sync_connector_delta(
                 _logger.warning("Errore importazione delta documento %s: %s", rdoc.name, e)
                 errors.append(f"{rdoc.name}: {e}")
 
-        # Rimozione dei documenti cancellati alla sorgente remota. Si cerca
-        # per id remoto collegato, mai per nome file: un caricamento manuale
-        # con lo stesso nome non va toccato.
-        deleted_count = remove_remote_documents(
-            store,
-            request.target_library_id,
-            connector.source_key(),
-            list(delta_res.deleted_document_ids),
-            storage_provider,
-        )
-        # Connettori senza delta nativo: il delta e' una scansione completa.
-        deleted_count += prune_missing_documents(store, request.target_library_id, connector, storage_provider)
 
         append_audit(
             cfg.AUDIT_FILE,

@@ -118,7 +118,7 @@ cd frontend; npm run lint; npm run build; npm test
 | Fase | Contenuto | Stato |
 |---|---|---|
 | 0 | Misurare ibrida + verifica sulla suite PMI | da fare |
-| 1 | Permessi NTFS nel connettore cartelle | fatto il 28 novembre 2026 per connettore cartelle (PR #117) e fonti (1.7). Mancano: prova su una condivisione vera (1.4), cancellazioni delle fonti, Confluence |
+| 1 | Permessi NTFS nel connettore cartelle | fatto il 28 novembre 2026 per connettore cartelle (PR #117) e fonti (1.7). Fatte anche le cancellazioni delle fonti (1.8). Mancano: prova su una condivisione vera (1.4), Confluence |
 | 2 | Installer senza prerequisiti | da fare |
 | 3 | Utenti pilota e domande vere nel gold set | da fare |
 | 4 | Qualità del recupero (reranker, contesto, riformulazioni) | da fare |
@@ -327,7 +327,7 @@ Folder Watcher). Quella strada non legge i permessi NTFS, e la guida per
 l'azienda la consigliava. Va portata sulle stesse regole del connettore
 (`core/connectors/ntfs_permissions.py`), con i suoi test. PR separata.
 
-### Passo 1.8 — Le fonti non tolgono i file cancellati
+### Passo 1.8 — Le fonti non tolgono i file cancellati — fatto (28 novembre 2026)
 Le fonti (`core/folder_importer.py`) importano i file nuovi ma non tolgono
 quelli spariti dalla cartella: lo stesso problema corretto per i connettori
 il 28 novembre 2026 (voce C-22 del catalogo). Va portata la stessa logica

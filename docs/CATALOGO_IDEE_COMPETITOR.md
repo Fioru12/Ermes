@@ -430,6 +430,9 @@ Valore e costo: **A** alto, **M** medio, **B** basso.
   un file rinominato lasciava la copia vecchia. Corretto con la tabella
   `connector_documents` e l'elenco completo/incompleto dei connettori
   cartelle, WebDAV e S3. Test in `tests/test_connector_deletions.py`.
+  Esteso lo stesso giorno alle cartelle registrate come fonti, e ai file
+  rinominati con lo stesso contenuto (i file spariti si tolgono prima di
+  importare i nuovi).
   Restano: Confluence, e i documenti importati prima della correzione.
 
 #### C-23 · Aggiornare i permessi senza riscaricare i file
