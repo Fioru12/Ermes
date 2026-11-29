@@ -517,3 +517,39 @@ Due domande in piu' su 127, nessun effetto sull'astensione. Non applicato al pro
 ### Domande vere degli utenti come casi di test
 
 `GET /api/analytics/gold-set-candidates` (solo amministratori) restituisce le domande senza risposta o con giudizio negativo nel formato di `evaluation/pmi_gold_set.json`, con `type` e risposta attesa vuoti e in `origin` quante volte sono state fatte e le motivazioni del pollice giu'. Chi conosce i documenti decide se la risposta c'era (caso `direct`/`paraphrase` con sezione attesa: errore di recupero) o no (caso `abstention`: Ermes aveva ragione) e lo aggiunge al gold set. Non contiene testo dei documenti.
+
+### Misura fase 0: vettori e verifica sulla suite PMI (29 novembre 2026)
+
+Passo 0.2 del piano (`docs/FASI_DI_LAVORO.md`). Stesse 178 domande (64 dirette, 68 parafrasi, 46 di astensione), nessuna modifica a codice, prompt o soglie. Embedding `embeddinggemma:latest`, verificatore `qwen3.5:4b`, entrambi su Ollama locale.
+
+```powershell
+.\.venv-ermes\Scripts\python.exe evaluation/run_library_eval.py --suite pmi
+$env:ERMES_EMBED_MODEL_ID="embeddinggemma:latest"; .\.venv-ermes\Scripts\python.exe evaluation/run_library_eval.py --suite pmi --semantic
+$env:ERMES_EMBED_MODEL_ID="embeddinggemma:latest"; $env:ERMES_EVIDENCE_VERIFIER_MODEL="qwen3.5:4b"; .\.venv-ermes\Scripts\python.exe evaluation/run_library_eval.py --suite pmi --semantic --verify
+```
+
+| | Parole chiave (default) | Vettori | Vettori + verifica |
+|---|---|---|---|
+| dirette | 0.953 (61/64) | 1.000 (64/64) | 0.922 (59/64) |
+| parafrasi | 0.588 (40/68) | 0.912 (62/68) | 0.294 (20/68) |
+| astensione | 0.174 (8/46) | 0.043 (2/46) | 0.957 (44/46) |
+| citation coverage | 0.962 | 1.000 | 0.614 |
+| durata della corsa | 1 s | 7 min | 16 min |
+
+| etichetta | Parole chiave | Vettori | Vettori + verifica |
+|---|---|---|---|
+| trap | 2/21 | 1/21 | 19/21 |
+| out_of_domain | 4/15 | 1/15 | 15/15 |
+| cross_library | 3/11 | 1/11 | 10/11 |
+| colloquial | 26/49 | 43/49 | 14/49 |
+| multi_doc | 43/52 | 49/52 | 33/52 |
+| numeric | 9/11 | 10/11 | 2/11 |
+| email | 5/6 | 5/6 | 5/6 |
+
+Controlli: `semantic_search_active` e' `true` nelle due corse con vettori (178 domande su 178), `evidence_verification_active` e' `true` nell'ultima. Il log non contiene avvisi "Verifica dell'evidenza non eseguibile": nessuna verifica saltata, quindi nessun recall gonfiato dagli errori del modello. Il report non conta le singole chiamate fallite in altro modo.
+
+Lettura:
+- **I vettori da soli** risolvono il recupero (parafrasi da 0.59 a 0.91, colloquiali da 26 a 43 su 49) ma non si astengono quasi mai: trovano sempre qualcosa di simile da citare.
+- **Il verificatore** porta l'astensione a 0.957 e prende 19 trappole su 21, ma scarta anche passaggi giusti: le parafrasi crollano a 0.294, le domande numeriche a 2 su 11, e le dirette scendono sotto la baseline. E' lo stesso comportamento gia' visto sull'archivio grande del gold set storico: con un modello da 4B, parte dell'astensione e' astenersi da tutto.
+
+Regola di decisione (passo 0.3): astensione >= 0.9 **si'** (0.957), dirette non sotto 0.95 **no** (0.922). Quindi **il default non cambia**. Proposta: lavorare sul verificatore prima del resto della fase 4, misurandolo da solo con il set di coppie della voce C-01 (passo 0.4), e provare un modello piu' grande (`qwen3.5:9b` e' gia' installato) e il prompt, guardando in particolare le domande numeriche e colloquiali che oggi scarta.
