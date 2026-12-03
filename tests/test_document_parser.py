@@ -54,29 +54,29 @@ def test_xlsx_with_reordered_sheets_and_booleans():
         archive.writestr(
             "xl/workbook.xml",
             '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
-            '<sheets>'
+            "<sheets>"
             '<sheet name="FoglioDue" sheetId="2" r:id="rId2" />'
             '<sheet name="FoglioUno" sheetId="1" r:id="rId1" />'
-            '</sheets></workbook>',
+            "</sheets></workbook>",
         )
         archive.writestr(
             "xl/_rels/workbook.xml.rels",
             '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
             '<Relationship Id="rId1" Target="worksheets/sheet1.xml" />'
             '<Relationship Id="rId2" Target="worksheets/sheet2.xml" />'
-            '</Relationships>',
+            "</Relationships>",
         )
         archive.writestr(
             "xl/worksheets/sheet1.xml",
             '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>'
             '<row r="1"><c r="A1" t="b"><v>1</v></c></row>'
-            '</sheetData></worksheet>',
+            "</sheetData></worksheet>",
         )
         archive.writestr(
             "xl/worksheets/sheet2.xml",
             '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>'
             '<row r="1"><c r="A1" t="inlineStr"><is><t>Valore Due</t></is></c></row>'
-            '</sheetData></worksheet>',
+            "</sheetData></worksheet>",
         )
 
     units = extract_source_units("test.xlsx", buffer.getvalue())
@@ -340,3 +340,55 @@ def test_extracts_docx_paragraphs_and_tables():
     assert table_unit is not None
     assert "Voltaggio | 220V" in table_unit.text
     assert "Tabella 1" in table_unit.locator
+
+
+def _xlsx_with_forged_sizes(real_bytes: int, declared: int) -> bytes:
+    """Un .xlsx che dichiara `declared` byte per xl/workbook.xml ma ne contiene `real_bytes`."""
+    import struct
+
+    buffer = BytesIO()
+    with ZipFile(buffer, "w", ZIP_DEFLATED) as archive:
+        archive.writestr("[Content_Types].xml", "<Types/>")
+        archive.writestr("xl/workbook.xml", b"<workbook>" + b" " * real_bytes + b"</workbook>")
+    data = bytearray(buffer.getvalue())
+    name = b"xl/workbook.xml"
+    # header locale: nome a +26, dimensione a +22; directory centrale: +28, +24
+    for signature, name_offset, size_offset, header in ((b"PK\x03\x04", 26, 22, 30), (b"PK\x01\x02", 28, 24, 46)):
+        index = 0
+        while (index := data.find(signature, index)) >= 0:
+            length = struct.unpack_from("<H", data, index + name_offset)[0]
+            if bytes(data[index + header : index + header + length]) == name:
+                struct.pack_into("<I", data, index + size_offset, declared)
+            index += 4
+    return bytes(data)
+
+
+def test_an_office_file_with_forged_sizes_is_rejected_without_unpacking_it():
+    """Voce C-16: le dimensioni dichiarate nell'archivio si possono falsificare.
+
+    Prima della correzione questo file da 200 KB passava i controlli, e il
+    lettore dei fogli di Ermes decomprimeva tutti i 200 MB prima di accorgersi
+    del CRC sbagliato.
+    """
+    import tracemalloc
+
+    content = _xlsx_with_forged_sizes(real_bytes=200 * 1024 * 1024, declared=100_000)
+    assert len(content) < 300 * 1024
+
+    tracemalloc.start()
+    with pytest.raises(DocumentParseError):
+        extract_source_units("bomba.xlsx", content)
+    peak = tracemalloc.get_traced_memory()[1]
+    tracemalloc.stop()
+    assert peak < 20 * 1024 * 1024
+
+
+def test_an_office_archive_with_unbounded_compression_is_rejected():
+    from zipfile import ZIP_BZIP2
+
+    buffer = BytesIO()
+    with ZipFile(buffer, "w", ZIP_BZIP2) as archive:
+        archive.writestr("[Content_Types].xml", "<Types/>")
+        archive.writestr("word/document.xml", "<w:document/>")
+    with pytest.raises(DocumentParseError, match="metodo di compressione"):
+        extract_source_units("strano.docx", buffer.getvalue())

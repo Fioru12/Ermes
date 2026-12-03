@@ -15,7 +15,7 @@ from html.parser import HTMLParser
 from io import BytesIO
 from pathlib import Path
 from typing import Any
-from zipfile import ZipFile
+from zipfile import ZIP_DEFLATED, ZIP_STORED, ZipFile
 
 _logger = logging.getLogger("ermes.parser")
 
@@ -110,13 +110,14 @@ def extract_source_units(filename: str, content: bytes) -> list[SourceUnit]:
         if suffix in {".json", ".jsonl"}:
             return _extract_json_units(content, suffix)
         if suffix == ".pdf":
-            from pypdf import PdfReader
+            from config import cfg
+            from core.pdf_text import extract_pdf_pages
 
-            reader = PdfReader(BytesIO(content))
+            # In un processo separato con un tempo massimo (core/pdf_text.py).
+            pages = extract_pdf_pages(content, float(getattr(cfg, "PDF_TIMEOUT_SECONDS", 60)))
             units: list[SourceUnit] = []
             ocr = _OcrSession(content)
-            for number, page in enumerate(reader.pages, start=1):
-                page_text = (page.extract_text() or "").strip()
+            for number, page_text in enumerate(pages, start=1):
                 if page_text:
                     units.append(SourceUnit(page_text, f"Pagina {number}"))
                     continue
@@ -515,6 +516,37 @@ def _extract_pptx_units(content: bytes) -> list[SourceUnit]:
         return units
 
 
+_OFFICE_ZIP_METHODS = {ZIP_STORED, ZIP_DEFLATED}
+_OFFICE_READ_CHUNK = 1024 * 1024
+
+
+def _check_real_sizes(archive: ZipFile, entries: list, content_length: int) -> None:
+    """Decompress every entry in chunks, counting the bytes really produced.
+
+    The sizes written in the archive can be forged: until 4 December 2026 a
+    200 KB .docx declaring small sizes passed the checks above, and reading it
+    made zipfile decompress all 200 MB before noticing the bad CRC (459 MB peak
+    memory, measured). Counting the real bytes stops at the first limit
+    crossed, with at most one chunk in memory. Idea from Onyx
+    (backend/onyx/file_processing/zip_limits.py, MIT), written anew here.
+    """
+    total = 0
+    for entry in entries:
+        if entry.is_dir():
+            continue
+        # A forged compressed size cannot exceed the bytes the file really has.
+        compressed = max(1, min(entry.compress_size, content_length))
+        produced = 0
+        with archive.open(entry) as stream:
+            while chunk := stream.read(_OFFICE_READ_CHUNK):
+                produced += len(chunk)
+                total += len(chunk)
+                if total > MAX_OFFICE_UNCOMPRESSED_BYTES:
+                    raise DocumentParseError("Archivio Office troppo grande dopo l'estrazione")
+                if produced > _OFFICE_READ_CHUNK and produced / compressed > MAX_OFFICE_COMPRESSION_RATIO:
+                    raise DocumentParseError("Archivio Office con rapporto di compressione non sicuro")
+
+
 def _validate_office_archive(content: bytes, kind: str) -> None:
     """Reject malformed or suspicious Office ZIP archives before extraction."""
     try:
@@ -522,12 +554,19 @@ def _validate_office_archive(content: bytes, kind: str) -> None:
             entries = archive.infolist()
             if len(entries) > MAX_OFFICE_ARCHIVE_FILES:
                 raise DocumentParseError("Archivio Office con troppi file interni")
+            # BZIP2 and LZMA give no way to bound what they produce, and Office
+            # never writes them: only STORED and DEFLATED are accepted.
+            if any(entry.compress_type not in _OFFICE_ZIP_METHODS for entry in entries):
+                raise DocumentParseError("Archivio Office con un metodo di compressione non ammesso")
+            # Cheap first pass on the declared sizes; _check_real_sizes below
+            # does not trust them.
             uncompressed = sum(entry.file_size for entry in entries)
             if uncompressed > MAX_OFFICE_UNCOMPRESSED_BYTES:
                 raise DocumentParseError("Archivio Office troppo grande dopo l'estrazione")
             for entry in entries:
                 if entry.compress_size and entry.file_size / entry.compress_size > MAX_OFFICE_COMPRESSION_RATIO:
                     raise DocumentParseError("Archivio Office con rapporto di compressione non sicuro")
+            _check_real_sizes(archive, entries, len(content))
             names = set(archive.namelist())
             required = {"[Content_Types].xml"}
             required_for_kind = {

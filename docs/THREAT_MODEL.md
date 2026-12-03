@@ -113,9 +113,19 @@ be something other than it claims.
 
 *Posture:* size and magic-byte checks before parsing; filename sanitisation that
 strips directory components and enforces an extension allowlist; Office archives
-rejected on entry count, uncompressed size and compression ratio; XML parts
-rejected if they carry a document type declaration. All covered by
-`tests/test_upload_hardening.py` and `tests/test_document_parser.py`.
+rejected on entry count, uncompressed size and compression ratio, counted on the
+bytes really decompressed (not the sizes the archive declares) and only for the
+STORED and DEFLATED methods; XML parts rejected if they carry a document type
+declaration; PDF text read in a separate process that is killed after
+`ERMES_PDF_TIMEOUT_SECONDS` (default 60). All covered by
+`tests/test_upload_hardening.py`, `tests/test_document_parser.py` and
+`tests/test_pdf_text.py`.
+
+**A second instance was found and fixed on 4 December 2026**: an Office archive
+declaring small sizes passed the size and ratio checks. A 200 KB `.docx` made
+zipfile decompress 200 MB before noticing the bad CRC (459 MB peak memory,
+measured). The check now counts real bytes in 1 MB chunks and stops at the
+first limit; the same file is rejected with under 3 MB of memory.
 
 **A real instance of this threat was found and fixed on 21 August 2026**: the
 `.xlsx` parser expanded XML entities, so 1.157 bytes of input produced 10.001
