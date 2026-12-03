@@ -3,7 +3,7 @@
 > **Versione:** 2.4.0  
 > **Stato:** Produzione / On-Premise & Cloud Privato  
 > **Repository:** `https://github.com/Fioru12/Ermes-Librarian`  
-> **Licenza:** Open Source / GPL-3.0  
+> **Licenza:** PolyForm Noncommercial 1.0.0 (codice visibile, uso commerciale su accordo)  
 
 ---
 

@@ -106,8 +106,11 @@ cd frontend; npm run lint; npm run build; npm test
 ### Dipendenze nuove
 - Ogni pacchetto nuovo va in `requirements.txt` con versione fissata (`==`).
 - Dopo averlo aggiunto, rigenera le note di terze parti con
-  `scripts/generate_third_party_notices.py` e controlla che la licenza sia
-  compatibile con GPL-3.0.
+  `scripts/generate_third_party_notices.py` e controlla la licenza. Ermes è
+  sotto PolyForm Noncommercial, più una licenza commerciale separata
+  dell'autore: vanno bene le licenze permissive (MIT, BSD, Apache 2.0, ISC).
+  Una libreria LGPL va bene solo usata così com'è e facoltativa, come
+  `psycopg`. Niente GPL o AGPL: se serve un pacchetto così, **STOP** e chiedi.
 - Se il pacchetto serve solo su Windows, usa il marcatore
   `; sys_platform == "win32"`: la CI gira su Linux.
 

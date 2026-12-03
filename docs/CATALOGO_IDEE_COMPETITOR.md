@@ -24,7 +24,15 @@ dal metodo descritto sotto.
 
 ## Regole
 
-### Licenze: cosa si può riusare in Ermes (GPL-3.0)
+### Licenze: cosa si può riusare in Ermes
+
+Ermes è distribuito sotto PolyForm Noncommercial 1.0.0, e l'autore può
+concederlo anche con una licenza commerciale separata (vedi `NOTICE`). Quindi
+il codice copiato in Ermes deve avere una licenza **permissiva** (MIT, BSD,
+Apache 2.0, ISC), che permette entrambe le distribuzioni. Il codice sotto GPL o
+AGPL **non si copia**: obbligherebbe a distribuire Ermes sotto GPL. Una
+libreria LGPL va bene solo se usata così com'è, come dipendenza facoltativa
+(è il caso di `psycopg`).
 
 Verificate sul file `LICENSE` di ciascun repository il 24 novembre 2026.
 
@@ -32,7 +40,7 @@ Verificate sul file `LICENSE` di ciascun repository il 24 novembre 2026.
 |---|---|---|
 | RAGFlow | Apache 2.0 | Sì, con avviso di copyright e licenza. Attenzione: dalla versione 1.0 è scritto in **Go**, quindi in pratica si riusa l'idea e si riscrive in Python |
 | Onyx | MIT fuori dalle cartelle `ee/` | Sì per il codice MIT, con avviso. **Mai** il codice nelle cartelle `ee/` (Onyx Enterprise License), che comprende tutta la sincronizzazione dei permessi |
-| Open WebUI | BSD-3 con una clausola aggiuntiva sul marchio | **Solo idee.** La clausola 4 vieta di togliere il marchio "Open WebUI" oltre i 50 utenti: è una restrizione in più che la GPL-3.0 non ammette |
+| Open WebUI | BSD-3 con una clausola aggiuntiva sul marchio | **Solo idee.** La clausola 4 vieta di togliere il marchio "Open WebUI" oltre i 50 utenti: il codice copiato porterebbe con sé quel vincolo anche nella licenza commerciale di Ermes |
 | Kotaemon | Apache 2.0 | Sì, con avviso di copyright e licenza |
 | AnythingLLM | MIT | Sì, ma il codice del server non era nel repository scaricato: **non analizzato** |
 

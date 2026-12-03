@@ -16,6 +16,12 @@ npm.cmd --prefix frontend test -- --run
 npm.cmd --prefix frontend run build
 ```
 
+## License of contributions
+
+The project is under the PolyForm Noncommercial License 1.0.0 and the author may also license it
+commercially. By opening a pull request you confirm the code is yours to give and you allow the
+author to distribute it under those terms and under a separate commercial license.
+
 ## Pull request expectations
 
 Describe the user outcome, security implications, test evidence and any migration or configuration change.
