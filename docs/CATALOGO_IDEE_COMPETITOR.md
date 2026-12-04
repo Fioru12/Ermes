@@ -169,6 +169,10 @@ Valore e costo: **A** alto, **M** medio, **B** basso.
 
 ### C-06 · Evidenziare la citazione nel PDF cercando il testo, senza salvare coordinate
 
+> Fatto il 4 dicembre 2026: `frontend/src/components/chat/PdfPageView.tsx` e
+> `pdfHighlight.ts`, con pdf.js. Quanto spesso la ricerca fallisce su PDF reali
+> (a capo, OCR) non e' ancora misurato.
+
 - **Da dove:** Kotaemon, `libs/ktem/ktem/utils/render.py`: il collegamento al
   PDF porta pagina e testo da cercare (`data-page`, `data-search`,
   `data-phrase`); il visualizzatore PDF.js cerca quel testo nella pagina e lo

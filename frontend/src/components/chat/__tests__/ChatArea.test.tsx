@@ -170,7 +170,7 @@ describe('ChatArea', () => {
     const pdfToggle = screen.getByText('Visualizza PDF (Pag. 14)')
     expect(pdfToggle).toBeInTheDocument()
     fireEvent.click(pdfToggle)
-    expect(screen.getByTitle('Anteprima PDF manuale.pdf a pagina 14')).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: 'Anteprima PDF manuale.pdf a pagina 14' })).toBeInTheDocument()
 
     openSpy.mockRestore()
   })
