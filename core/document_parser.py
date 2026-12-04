@@ -111,19 +111,26 @@ def extract_source_units(filename: str, content: bytes) -> list[SourceUnit]:
             return _extract_json_units(content, suffix)
         if suffix == ".pdf":
             from config import cfg
-            from core.pdf_text import extract_pdf_pages
+            from core.pdf_cleanup import clean_pages
+            from core.pdf_text import extract_pdf
 
             # In un processo separato con un tempo massimo (core/pdf_text.py).
-            pages = extract_pdf_pages(content, float(getattr(cfg, "PDF_TIMEOUT_SECONDS", 60)))
+            pdf = extract_pdf(content, float(getattr(cfg, "PDF_TIMEOUT_SECONDS", 60)))
+            # Senza intestazioni ripetute, parole spezzate e pagine d'indice (core/pdf_cleanup.py).
+            cleaned = clean_pages(pdf.pages)
             units: list[SourceUnit] = []
             ocr = _OcrSession(content)
-            for number, page_text in enumerate(pages, start=1):
+            for number, (raw_text, page_text) in enumerate(zip(pdf.pages, cleaned, strict=True), start=1):
+                section = pdf.sections[number - 1] if number <= len(pdf.sections) else ""
+                where = f"Sezione: {section}, Pagina {number}" if section else f"Pagina {number}"
                 if page_text:
-                    units.append(SourceUnit(page_text, f"Pagina {number}"))
+                    units.append(SourceUnit(page_text, where))
                     continue
+                if raw_text:
+                    continue  # pagina d'indice o fatta solo di intestazioni: niente OCR
                 ocr_text = ocr.page(number)
                 if ocr_text:
-                    units.append(SourceUnit(ocr_text, f"Pagina {number} (scansione, OCR)"))
+                    units.append(SourceUnit(ocr_text, f"{where} (scansione, OCR)"))
             ocr.report()
             return units
         if suffix == ".docx":
