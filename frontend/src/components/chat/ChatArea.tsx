@@ -1,3 +1,4 @@
+import PdfPageView from './PdfPageView'
 import { useRef, useEffect, useState } from 'react'
 import { Send, Square, ShieldCheck, Download, X, ThumbsUp, ThumbsDown, Copy, Check, RotateCcw, FileDown, History, Plus, Table, Trash2, AlertTriangle, Maximize2, PanelRightOpen, FileText, Printer, ExternalLink } from 'lucide-react'
 import { useTheme } from '../../hooks/useTheme'
@@ -856,9 +857,10 @@ export default function ChatArea({
                         <ExternalLink className="h-3 w-3" /> Schermo intero
                       </button>
                     </div>
-                    <iframe
-                      src={pdfUrl}
-                      className="w-full flex-1 border-0 bg-slate-900"
+                    <PdfPageView
+                      url={pdfUrl.split('#')[0]}
+                      page={Number(pageNum)}
+                      excerpt={activeCitation.source.excerpt}
                       title={`Anteprima PDF ${activeCitation.source.filename} a pagina ${pageNum}`}
                     />
                   </div>
@@ -1030,9 +1032,10 @@ export default function ChatArea({
                           <ExternalLink className="h-3 w-3" /> Schermo intero
                         </button>
                       </div>
-                      <iframe
-                        src={pdfUrl}
-                        className="w-full flex-1 border-0 bg-slate-900"
+                      <PdfPageView
+                        url={pdfUrl.split('#')[0]}
+                        page={Number(pageNum)}
+                        excerpt={activeCitation.source.excerpt}
                         title={`Anteprima PDF ${activeCitation.source.filename} a pagina ${pageNum}`}
                       />
                     </div>

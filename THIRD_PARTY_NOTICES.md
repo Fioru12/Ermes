@@ -89,6 +89,7 @@ Declared in `frontend/package.json` (27 direct, 381 resolved in the lock file).
 | `jsdom` | 29.1.1 | MIT |
 | `lucide-react` | 0.577.0 | ISC |
 | `openapi-typescript` | 7.13.0 | MIT |
+| `pdfjs-dist` | 6.5.438 | Apache-2.0 |
 | `postcss` | 8.5.31 | MIT |
 | `react` | 18.3.1 | MIT |
 | `react-dom` | 18.3.1 | MIT |

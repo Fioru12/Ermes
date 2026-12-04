@@ -2,6 +2,12 @@
 
 Registro leggibile del lavoro su questo progetto. Per i finding tecnici completi, [docs/AUDIT_2026-08-19.md](docs/AUDIT_2026-08-19.md) e [docs/CODE_REVIEW.md](docs/CODE_REVIEW.md). La roadmap per fasi e il registro delle sessioni (`ROADMAP_V2.md`, `WORK_PROGRESS.md`) sono stati tolti dall'albero pubblico il 18 settembre 2026: la cronologia Git li conserva.
 
+## 2026-12-04 (2) — Il passaggio citato evidenziato nel PDF (voce C-06)
+
+- La vista "Visualizza PDF" di una citazione non usa piu' il lettore PDF del browser: disegna la pagina citata con pdf.js (`pdfjs-dist`, Apache-2.0) ed evidenzia in giallo le righe del passaggio. Il passaggio si cerca nel testo della pagina parola per parola, ignorando maiuscole, accenti, punteggiatura, a capo e sillabazione; se non si trova (per esempio in una scansione) la pagina si mostra intera senza evidenziare niente, e lo dice. Nessuna coordinata salvata all'importazione. Idea da Kotaemon (Apache 2.0), scritta da capo.
+- pdf.js si scarica solo quando si apre un PDF (pezzo separato da 450 kB) e funziona con la Content-Security-Policy di sempre, senza allargarla. "Schermo intero" apre ancora il lettore del browser.
+- `core/pdf_text.py` ricorda che chi avvia Ermes da uno script proprio deve usare `if __name__ == "__main__":`, perche' la lettura dei PDF in un processo separato rilegge il file di avvio. Uvicorn, i lanciatori e `scripts/run_worker.py` lo fanno gia'.
+
 ## 2026-12-04 — Lettura dei file piu' sicura: archivi Office e PDF (voci C-16 e C-15)
 
 **Archivi Office con dimensioni false.** DOCX, XLSX e PPTX sono archivi zip. Ermes controllava le dimensioni *dichiarate* nell'archivio, che si possono falsificare: un .docx da 200 KB che dichiarava dimensioni piccole passava i controlli, e leggerlo faceva decomprimere 200 MB prima di accorgersi dell'errore (459 MB di memoria di picco, misurati). Ora i byte decompressi si contano davvero, a blocchi da 1 MB, fermandosi al primo limite superato, e si accettano solo i metodi di compressione STORED e DEFLATED. Lo stesso file e' rifiutato con meno di 3 MB di memoria. Il test usa un .xlsx: una prima versione su un .docx passava anche con il codice vecchio, perche' il file si fermava prima di arrivare alla parte grande.

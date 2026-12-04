@@ -10,7 +10,10 @@ messaggio chiaro e gli altri file continuano. Idea da Onyx
 
 Il processo figlio parte con "spawn", lo stesso metodo su Windows e su Linux,
 e importa solo pypdf. Non e' un processo demone, cosi' funziona anche quando
-chi importa gira a sua volta dentro un processo di lavoro.
+chi importa gira a sua volta dentro un processo di lavoro. Con "spawn" il figlio
+rilegge il file di avvio del programma: chi avvia Ermes da uno script proprio
+deve mettere l'avvio sotto `if __name__ == "__main__":` (uvicorn, i lanciatori
+e scripts/run_worker.py lo fanno gia').
 """
 
 from __future__ import annotations

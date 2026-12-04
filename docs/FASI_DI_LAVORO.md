@@ -513,6 +513,8 @@ dell'allegato, correzione del 28 ottobre 2026).
 ## Fase 6 — Evidenziazione nel PDF e migrazioni dello schema
 
 ### Passo 6.1 — Evidenziare il passaggio citato (2.1)
+- **Stato (4 dicembre 2026):** fatto con la strada C-06 (ricerca del testo nella
+  pagina con pdf.js). Resta da misurare quanto spesso fallisce su PDF reali.
 - Oggi il visualizzatore apre il PDF alla pagina giusta
   (`frontend/src/components/chat/ChatArea.tsx`, vista "PDF Pag. N"), ma non
   evidenzia il passaggio.
