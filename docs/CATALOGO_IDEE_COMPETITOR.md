@@ -120,6 +120,10 @@ Valore e costo: **A** alto, **M** medio, **B** basso.
 
 ### C-03 · Arricchire il testo indicizzato senza cambiare l'estratto mostrato
 
+> Fatta la prima metà il 4 dicembre 2026: il nome della sezione conta nel
+> punteggio a parole, +2 domande PMI e nessuna persa (docs/RETRIEVAL_EVALUATION.md).
+> Manca la seconda metà: il nome della sezione nel testo dell'embedding.
+
 - **Da dove:** Open WebUI, `backend/open_webui/retrieval/utils.py`, funzione
   `get_enriched_texts`: per la ricerca a parole aggiungono al testo del
   passaggio nome del file (ripetuto due volte per pesare di più), titolo e

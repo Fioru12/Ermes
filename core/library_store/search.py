@@ -237,7 +237,9 @@ class SearchMixin(StoreBase):
         frequenza_documentale: dict[str, int] = {}
         termini_distinti = set(tokens)
         for row in rows:
-            haystack = f"{_get(row, 'filename')} {_get(row, 'excerpt')}".lower()
+            # Anche il nome della sezione ("Sezione: Ferie e permessi"), voce C-03:
+            # conta per il punteggio, ma l'estratto mostrato resta il testo vero.
+            haystack = f"{_get(row, 'filename')} {_get(row, 'source_locator')} {_get(row, 'excerpt')}".lower()
             haystack_tokens = {self._search_token(t) for t in re.findall(r"[\wÀ-ÿ]{3,}", haystack)}
             preparati.append((row, haystack, haystack_tokens))
             for termine in termini_distinti:

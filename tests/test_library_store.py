@@ -542,3 +542,26 @@ def test_reindexing_a_document_invalidates_cached_searches(tmp_path: Path):
     dopo = store.search_documents(library["id"], "ferie anticipo")
     assert "30 giorni" in dopo[0]["excerpt"], "risultato servito dalla cache dopo la reindicizzazione"
     reset_search_cache()
+
+
+def test_the_section_name_counts_for_ranking_but_is_not_shown_in_the_excerpt(tmp_path: Path):
+    # Voce C-03: la domanda usa le parole del titolo della sezione, il testo no.
+    store = LibraryStore(tmp_path / "section.sqlite3")
+    library = store.create_library("Procedure")
+    store.add_document(
+        library["id"],
+        "regolamento.md",
+        "text/markdown",
+        b"regolamento",
+        "/tmp/regolamento",
+        chunks=[
+            ("Il portale si usa anche per le richieste di materiale.", "Sezione: Acquisti"),
+            ("Si chiedono con dieci giorni di anticipo tramite il portale.", "Sezione: Ferie e permessi"),
+        ],
+    )
+
+    # Entrambi i passaggi dicono "portale"; "ferie" sta solo nel titolo della sezione.
+    results = store.search_documents(library["id"], "ferie sul portale")
+
+    assert results[0]["citation"]["locator"] == "Sezione: Ferie e permessi"
+    assert results[0]["excerpt"] == "Si chiedono con dieci giorni di anticipo tramite il portale."
