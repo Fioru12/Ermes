@@ -514,6 +514,21 @@ Voce 2.5 del piano, versione senza modello: prima dell'indicizzazione si antepon
 
 Due domande in piu' su 127, nessun effetto sull'astensione. Non applicato al prodotto: il guadagno non giustifica gli estratti mostrati all'utente con un prefisso in testa. Da rimisurare con la ricerca a vettori, dove il contesto entra nell'embedding e dovrebbe pesare di piu'.
 
+### Il nome della sezione conta nel punteggio (4 dicembre 2026, voce C-03)
+
+Riprende l'esperimento del 28 ottobre senza la sua obiezione. Il nome della sezione ("Sezione: Ferie e permessi") entra nel testo su cui si calcola il punteggio (`core/library_store/search.py`); l'estratto salvato e mostrato resta il testo vero.
+
+Una prima prova rendeva cercabile la colonna della sezione nell'indice FTS5: nessun effetto, perche' l'indice serve solo a raccogliere i candidati e l'ordine lo decide il punteggio calcolato dopo. Quella modifica non e' stata tenuta.
+
+Suite PMI, modalita' keyword (178 domande):
+
+| | dirette | parafrasi | astensione | superate |
+|---|---|---|---|---|
+| prima | 0.953 | 0.588 | 0.174 | 109 |
+| con la sezione | 0.969 | 0.603 | 0.174 | 111 |
+
+Guadagnate: `pmi-amm-dir-quali-giustificativi-servono-per-la-nota-spese` (diretta) e `pmi-hr-par-posso-mettere-mia-moglie-sotto-la-copertura-sani` (parafrasi). Nessuna persa. Suite demo: 31/52 prima e dopo, nessuna differenza. Applicato: e' un miglioramento piccolo ma senza peggioramenti, e non cambia cio' che l'utente vede. Le soglie di `tests/test_library_evaluation.py` non sono state toccate. Non ancora misurato: con la ricerca a vettori, e il nome della sezione nel testo dell'embedding (seconda meta' di C-03).
+
 ### Domande vere degli utenti come casi di test
 
 `GET /api/analytics/gold-set-candidates` (solo amministratori) restituisce le domande senza risposta o con giudizio negativo nel formato di `evaluation/pmi_gold_set.json`, con `type` e risposta attesa vuoti e in `origin` quante volte sono state fatte e le motivazioni del pollice giu'. Chi conosce i documenti decide se la risposta c'era (caso `direct`/`paraphrase` con sezione attesa: errore di recupero) o no (caso `abstention`: Ermes aveva ragione) e lo aggiunge al gold set. Non contiene testo dei documenti.
