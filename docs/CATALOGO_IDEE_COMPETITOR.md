@@ -326,6 +326,10 @@ Valore e costo: **A** alto, **M** medio, **B** basso.
   l'importazione degli altri continua.
 - **Riuso:** idea, o codice MIT di Onyx.
 - **Valore M · Costo B.** È robustezza e sicurezza insieme.
+- **Fatto il 4 dicembre 2026.** `core/pdf_text.py`: processo separato con
+  `ERMES_PDF_TIMEOUT_SECONDS` (60 di default, 0 = come prima). Test in
+  `tests/test_pdf_text.py`. Non si e' trovato un PDF che blocchi davvero pypdf:
+  il test fa scadere il tempo con un limite di un millisecondo.
 
 #### C-16 · Limiti degli archivi basati sui byte letti, non su quelli dichiarati
 
@@ -342,6 +346,11 @@ Valore e costo: **A** alto, **M** medio, **B** basso.
   byte letti e il controllo sul metodo di compressione.
 - **Riuso:** codice MIT di Onyx, con avviso.
 - **Valore M · Costo B.** Sicurezza.
+- **Fatto il 4 dicembre 2026.** Il problema era reale: un .docx da 200 KB con
+  dimensioni dichiarate false passava i controlli e faceva decomprimere 200 MB
+  (459 MB di memoria di picco). Ora i byte si contano davvero, a blocchi da 1 MB,
+  e si accettano solo STORED e DEFLATED: lo stesso file e' rifiutato con meno di
+  3 MB. Scritto da capo, senza copiare il codice di Onyx.
 
 #### C-17 · Un motore di estrazione esterno, opzionale
 

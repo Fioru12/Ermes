@@ -138,6 +138,9 @@ class RAGConfig:
     # limite vengono saltate e il salto e' registrato nel log.
     OCR_MAX_PAGES: int = field(default_factory=lambda: int(os.environ.get("ERMES_OCR_MAX_PAGES", "50")))
     OCR_DPI: int = field(default_factory=lambda: int(os.environ.get("ERMES_OCR_DPI", "200")))
+    # Tempo massimo per leggere il testo di un PDF, in un processo separato
+    # (core/pdf_text.py). 0 = nello stesso processo, senza limite.
+    PDF_TIMEOUT_SECONDS: float = field(default_factory=lambda: float(os.environ.get("ERMES_PDF_TIMEOUT_SECONDS", "60")))
 
     # ---------------------------------------------------------
     # HYDE (Hypothetical Document Embeddings)
