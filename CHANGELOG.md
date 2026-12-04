@@ -2,6 +2,13 @@
 
 Registro leggibile del lavoro su questo progetto. Per i finding tecnici completi, [docs/AUDIT_2026-08-19.md](docs/AUDIT_2026-08-19.md) e [docs/CODE_REVIEW.md](docs/CODE_REVIEW.md). La roadmap per fasi e il registro delle sessioni (`ROADMAP_V2.md`, `WORK_PROGRESS.md`) sono stati tolti dall'albero pubblico il 18 settembre 2026: la cronologia Git li conserva.
 
+## 2026-12-04 (3) — PDF piu' puliti e citati per sezione (voci C-13 e C-14)
+
+- `core/pdf_cleanup.py` pulisce il testo delle pagine PDF prima di dividerlo in passaggi. Toglie le intestazioni e i pie' di pagina ripetuti in almeno meta' delle pagine (servono almeno 3 pagine), riunisce le parole spezzate a fine riga ("pro-
+cedura") e salta le pagine d'indice con i puntini di guida. I numeri si ignorano solo nelle righe che sembrano numeri di pagina, cosi' "Art. 1" e "Art. 2" non vengono scambiati per un'intestazione. Il numero di pagina citato non cambia. Idea da RAGFlow, scritta da capo.
+- Se il PDF ha segnalibri, la citazione diventa "Sezione: <segnalibro>, Pagina N", come gia' per Word. Senza segnalibri resta "Pagina N".
+- Vale per i PDF importati o reindicizzati da ora; quelli gia' in biblioteca restano come sono finche' non si reindicizzano. La suite PMI non contiene PDF: la verifica e' fatta con test sul parser vero, con il risultato atteso scritto per intero.
+
 ## 2026-12-04 (2) — Il passaggio citato evidenziato nel PDF (voce C-06)
 
 - La vista "Visualizza PDF" di una citazione non usa piu' il lettore PDF del browser: disegna la pagina citata con pdf.js (`pdfjs-dist`, Apache-2.0) ed evidenzia in giallo le righe del passaggio. Il passaggio si cerca nel testo della pagina parola per parola, ignorando maiuscole, accenti, punteggiatura, a capo e sillabazione; se non si trova (per esempio in una scansione) la pagina si mostra intera senza evidenziare niente, e lo dice. Nessuna coordinata salvata all'importazione. Idea da Kotaemon (Apache 2.0), scritta da capo.

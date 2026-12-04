@@ -283,6 +283,11 @@ Valore e costo: **A** alto, **M** medio, **B** basso.
 
 #### C-13 · Pulire i PDF: intestazioni e piè di pagina, indici, parole spezzate
 
+> Fatto il 4 dicembre 2026 (`core/pdf_cleanup.py`), senza le due colonne. La
+> suite PMI non ha PDF: verificato con test sul parser vero e risultato atteso
+> scritto per intero (`tests/test_pdf_cleanup.py`), non con una misura di
+> ricerca.
+
 - **Da dove:** RAGFlow, `internal/deepdoc/parser/pdf/layout/`:
   `toc_header_footer.go` (toglie le pagine d'indice e le righe ripetute in
   testa e in fondo alle pagine), `dehyphen.go` (riunisce "pro- cedura" in
@@ -305,6 +310,9 @@ Valore e costo: **A** alto, **M** medio, **B** basso.
 - **Valore M · Costo B.**
 
 #### C-14 · Usare i segnalibri del PDF come nomi di sezione
+
+> Fatto il 4 dicembre 2026: la citazione diventa "Sezione: X, Pagina N"
+> (`core/pdf_text.py`, `page_sections`).
 
 - **Da dove:** RAGFlow, `toc_header_footer.go`: legge la struttura dei
   segnalibri (outline) del PDF per riconoscere le sezioni.

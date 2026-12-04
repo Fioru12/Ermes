@@ -19,6 +19,7 @@ e scripts/run_worker.py lo fanno gia').
 from __future__ import annotations
 
 import multiprocessing
+from dataclasses import dataclass
 from io import BytesIO
 from typing import Any
 
@@ -27,17 +28,66 @@ class PdfReadTimeoutError(Exception):
     """La lettura del PDF ha superato il tempo massimo."""
 
 
-def pages_text(content: bytes) -> list[str]:
-    """Il testo di ogni pagina, nell'ordine; stringa vuota per le pagine senza testo."""
+@dataclass(frozen=True)
+class PdfContent:
+    """Il testo di ogni pagina e, se il PDF ha segnalibri, la sezione di ogni pagina."""
+
+    pages: list[str]
+    sections: list[str]  # "" dove non c'e' un segnalibro
+
+
+def _outline_entries(reader: Any, items: Any, out: list[tuple[int, str]]) -> None:
+    for item in items:
+        if isinstance(item, list):
+            _outline_entries(reader, item, out)
+            continue
+        try:
+            page = reader.get_destination_page_number(item)
+            title = " ".join(str(item.title or "").split())
+        except Exception:  # un segnalibro rotto non deve fermare la lettura
+            continue
+        if page is not None and page >= 0 and title:
+            out.append((page, title))
+
+
+def page_sections(reader: Any) -> list[str]:
+    """Per ogni pagina, il titolo dell'ultimo segnalibro che inizia entro quella pagina.
+
+    Voce C-14 del catalogo, idea da RAGFlow. Senza segnalibri, tutte stringhe vuote.
+    """
+    entries: list[tuple[int, str]] = []
+    try:
+        _outline_entries(reader, reader.outline, entries)
+    except Exception:
+        entries = []
+    entries.sort(key=lambda entry: entry[0])  # stabile: a parita' di pagina resta l'ordine del PDF
+    sections: list[str] = []
+    current = ""
+    position = 0
+    for page in range(len(reader.pages)):
+        while position < len(entries) and entries[position][0] <= page:
+            current = entries[position][1]
+            position += 1
+        sections.append(current)
+    return sections
+
+
+def read_pdf(content: bytes) -> PdfContent:
     from pypdf import PdfReader
 
     reader = PdfReader(BytesIO(content))
-    return [(page.extract_text() or "").strip() for page in reader.pages]
+    pages = [(page.extract_text() or "").strip() for page in reader.pages]
+    return PdfContent(pages, page_sections(reader))
+
+
+def pages_text(content: bytes) -> list[str]:
+    """Il testo di ogni pagina, nell'ordine; stringa vuota per le pagine senza testo."""
+    return read_pdf(content).pages
 
 
 def _child(connection: Any, content: bytes) -> None:
     try:
-        connection.send(("ok", pages_text(content)))
+        connection.send(("ok", read_pdf(content)))
     except BaseException as error:  # tutto torna al padre come errore leggibile
         connection.send(("error", f"{type(error).__name__}: {error}"))
     finally:
@@ -45,13 +95,18 @@ def _child(connection: Any, content: bytes) -> None:
 
 
 def extract_pdf_pages(content: bytes, timeout_seconds: float) -> list[str]:
-    """Come `pages_text`, ma in un processo separato chiuso allo scadere del tempo.
+    """Come `pages_text`, ma in un processo separato chiuso allo scadere del tempo."""
+    return extract_pdf(content, timeout_seconds).pages
+
+
+def extract_pdf(content: bytes, timeout_seconds: float) -> PdfContent:
+    """Come `read_pdf`, ma in un processo separato chiuso allo scadere del tempo.
 
     Con `timeout_seconds` <= 0 legge nello stesso processo, senza limite: e'
     il comportamento di prima, lasciato per chi lo sceglie esplicitamente.
     """
     if timeout_seconds <= 0:
-        return pages_text(content)
+        return read_pdf(content)
     context = multiprocessing.get_context("spawn")
     receiver, sender = context.Pipe(duplex=False)
     process = context.Process(target=_child, args=(sender, content), daemon=False)
@@ -72,5 +127,5 @@ def extract_pdf_pages(content: bytes, timeout_seconds: float) -> list[str]:
         receiver.close()
     if status != "ok":
         raise RuntimeError(payload)
-    pages: list[str] = payload
-    return pages
+    result: PdfContent = payload
+    return result
