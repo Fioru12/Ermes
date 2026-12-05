@@ -158,6 +158,10 @@ Valore e costo: **A** alto, **M** medio, **B** basso.
 
 ### C-05 · Dare al verificatore e al modello anche i passaggi vicini
 
+> Provato il 5 dicembre 2026 (`ERMES_EVIDENCE_VERIFIER_NEIGHBORS`): con il
+> verificatore qwen3.5:4b peggiora la suite PMI da 123 a 113 domande, trappole
+> comprese. Resta spento; da rimisurare con un verificatore piu' forte.
+
 - **Da dove:** Onyx, `chat_configs.py`: `CONTEXT_CHUNKS_ABOVE` e
   `CONTEXT_CHUNKS_BELOW` (uno sopra e uno sotto, di default).
 - **Ermes oggi.** Non c'è: il verificatore vede solo il passaggio trovato. Una
@@ -401,6 +405,11 @@ Valore e costo: **A** alto, **M** medio, **B** basso.
 - **Valore M · Costo M.**
 
 #### C-19 · Quale reranker provare per primo
+
+> Misurato il 5 dicembre 2026: con il reranker acceso, bge-reranker-v2-m3
+> porta la suite PMI da 111 a 117 (parafrasi 0.603 -> 0.691), MiniLM a 100.
+> E' il nuovo modello predefinito; il reranker resta spento finche' non si
+> decide di mettere torch nel deploy.
 
 - **Da dove:** nei quattro progetti i modelli di reranking più citati nel
   codice e nelle configurazioni sono `BAAI/bge-reranker-v2-m3` e

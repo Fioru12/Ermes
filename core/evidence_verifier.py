@@ -210,6 +210,14 @@ def verify_citations(
         if inspect_passage(testo).sospetto:
             almeno_una_verificata = True
             continue
+        # Voce C-05: con i passaggi vicini il verificatore legge anche il
+        # prima e il dopo. Il controllo sulle istruzioni vale per tutto il
+        # testo che arriva al modello: un vicino sospetto non viene mandato, e
+        # il passaggio citato si verifica da solo come prima.
+        if getattr(config.cfg, "EVIDENCE_VERIFIER_NEIGHBORS", False):
+            vicini = [str(citazione.get(k) or "").strip() for k in ("context_before", "context_after")]
+            vicini = [v if v and not inspect_passage(v).sospetto else "" for v in vicini]
+            testo = "\n".join(t for t in (vicini[0], testo, vicini[1]) if t)
         clean_text = filter_pii(testo, enabled=config.cfg.PII_FILTER_ENABLED)
         to_verify.append((idx, citazione, clean_text))
 
