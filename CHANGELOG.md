@@ -2,6 +2,11 @@
 
 Registro leggibile del lavoro su questo progetto. Per i finding tecnici completi, [docs/AUDIT_2026-08-19.md](docs/AUDIT_2026-08-19.md) e [docs/CODE_REVIEW.md](docs/CODE_REVIEW.md). La roadmap per fasi e il registro delle sessioni (`ROADMAP_V2.md`, `WORK_PROGRESS.md`) sono stati tolti dall'albero pubblico il 18 settembre 2026: la cronologia Git li conserva.
 
+## 2026-12-05 — Reranker multilingue e passaggi vicini (voci C-19 e C-05)
+
+- Il modello predefinito del reranker neurale passa da `ms-marco-MiniLM-L-6-v2` (solo inglese) a `BAAI/bge-reranker-v2-m3` (multilingue, Apache 2.0). Con il reranker acceso, suite PMI: 117 domande superate su 178 (parafrasi 0.691) contro 111 a reranker spento e 100 con MiniLM; nessuna domanda persa. Il reranker resta spento di default: richiede `torch` e circa 2,3 GB di modello.
+- Nuovo interruttore `ERMES_EVIDENCE_VERIFIER_NEIGHBORS`: il verificatore legge anche il passaggio prima e dopo. Misurato con qwen3.5:4b peggiora (PMI da 123 a 113, trappole comprese): resta spento. I vicini con istruzioni rivolte al modello non vengono mandati.
+
 ## 2026-12-04 (4) — Il nome della sezione conta nella ricerca (voce C-03)
 
 - Nel punteggio della ricerca a parole entra anche il nome della sezione del passaggio. L'estratto mostrato all'utente non cambia. Suite PMI: dirette 0.953 -> 0.969, parafrasi 0.588 -> 0.603, astensione invariata a 0.174 (111 domande superate su 178, erano 109; nessuna persa). Suite demo invariata. Idea da Open WebUI, solo l'idea.

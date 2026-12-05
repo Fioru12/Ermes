@@ -621,3 +621,44 @@ Lettura:
 - Nessuno dei due e' pronto per diventare default. Il 9B e' il candidato migliore, ma il prompt va rivisto per i passaggi che dichiarano l'assenza (per esempio chiedendo di citare la frase che risponde prima del SI/NO), e va rimisurato qui e poi sulla suite PMI completa.
 
 Limiti: le 50 coppie `wrong_section` hanno l'etichetta ricavata dal gold set, non riletta a mano; i 10 `states_missing` sono pochi e scritti per questa misura. Un solo prompt, quello attuale.
+
+### Quale reranker: bge-reranker-v2-m3 contro ms-marco-MiniLM (5 dicembre 2026, voce C-19)
+
+Stessi dati e codice, modalita' keyword. Cambiano solo `ERMES_RERANKER_ENABLED` e `ERMES_RERANKER_MODEL`. Comando (PowerShell):
+
+```
+$env:ERMES_RERANKER_ENABLED="1"; $env:ERMES_RERANKER_MODEL="BAAI/bge-reranker-v2-m3"; .\.venv-ermes\Scripts\python.exe evaluation/run_library_eval.py --suite pmi
+```
+
+Suite PMI (178 domande):
+
+| Configurazione | passate | dirette | parafrasi | astensione | durata suite |
+|---|---|---|---|---|---|
+| Reranker spento (default) | 111 | 0.969 | 0.603 | 0.174 | 2 s |
+| Reranker + ms-marco-MiniLM-L-6-v2 | 100 | 0.922 | 0.485 | 0.174 | 12 s |
+| Reranker + bge-reranker-v2-m3 | **117** | 0.969 | **0.691** | 0.174 | 74 s |
+
+Suite demo (52 domande): 31 spento, 30 MiniLM, 31 bge, nessuna differenza fra spento e bge.
+
+Con bge, rispetto al reranker spento: 6 domande guadagnate, tutte parafrasi (fra queste `pmi-it-par-mi-hanno-rubato-il-portatile-dalla-macchina-cosa` e `pmi-amm-par-il-vino-a-cena-con-il-cliente-in-trasferta-e-rim`), nessuna persa. L'astensione non cambia: il reranker riordina, non decide se rispondere.
+
+Un errore trovato facendo questa misura: nel `.venv-ermes` mancava l'extra `[neural]` (`sentence-transformers` e `torch`). Senza, il reranker "neurale" ripiega in silenzio su quello lessicale, e la prima prova aveva dato a MiniLM e bge numeri identici (99 passate entrambi). I numeri qui sopra sono presi dopo aver installato l'extra, e il fatto che MiniLM e bge diano risultati diversi conferma che il modello ha girato. Le righe "reranker neurale" delle misure piu' vecchie in questo documento potrebbero essere state prese nello stesso modo: non e' verificabile a posteriori.
+
+Costo: il modello pesa circa 2,3 GB, va scaricato una volta e tenuto in memoria; sulla CPU usata (24 thread) aggiunge circa 0,4 secondi a domanda. Richiede `pip install .[neural]`, che porta `torch`, non incluso nell'immagine Docker di base.
+
+Applicato: `BAAI/bge-reranker-v2-m3` (licenza Apache 2.0, letta sulla scheda del modello) diventa il modello predefinito di `ERMES_RERANKER_MODEL`, perche' MiniLM era peggiore in tutto. **Il reranker resta spento di default**: accenderlo vuol dire installare `torch` e 2,3 GB di modello su ogni installazione, una scelta di deploy che va presa a parte. Non misurato: con la ricerca a vettori, e su CPU piu' piccole.
+
+### Passaggi vicini al verificatore (5 dicembre 2026, voce C-05)
+
+Il verificatore legge, oltre al passaggio trovato, il precedente e il successivo dello stesso documento (`ERMES_EVIDENCE_VERIFIER_NEIGHBORS=1`); la citazione resta sul passaggio trovato. Modalita' come nella misura di fase 0: `--semantic --verify`, `embeddinggemma:latest`, verificatore `qwen3.5:4b`, reranker spento.
+
+| Suite PMI (178) | passate | dirette | parafrasi | astensione | durata |
+|---|---|---|---|---|---|
+| Solo il passaggio | **123** | **0.922** | **0.294** | **0.957** | 959 s |
+| Con i passaggi vicini | 113 | 0.859 | 0.250 | 0.891 | 1001 s |
+
+Suite demo (52): 40 contro 39.
+
+Sulla suite PMI: 12 domande perse (4 dirette, 4 parafrasi, 4 trappole su cui Ermes prima si asteneva), 2 guadagnate. Il rischio scritto nel catalogo si e' avverato: piu' testo da' al modello piccolo piu' occasioni di trovare qualcosa di "vicino" e dire SI dove doveva dire NO; e le risposte giuste non migliorano, perche' il problema misurato del 4B non e' la risposta spezzata ma le parafrasi bocciate (vedi la misura del verificatore da solo).
+
+Non applicato: l'interruttore resta spento di default. Il codice resta perche' e' piccolo e coperto da test, per rimisurarlo con un verificatore piu' forte (il 9B o un prompt nuovo). Non misurato: con il 9B, e passando i vicini al modello di risposta invece che al verificatore.

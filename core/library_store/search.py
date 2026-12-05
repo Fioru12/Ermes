@@ -320,6 +320,8 @@ class SearchMixin(StoreBase):
             results = rerank_candidates(query=normalized, candidates=results, limit=target_limit)
         else:
             results = results[:target_limit]
+        if getattr(cfg, "EVIDENCE_VERIFIER_NEIGHBORS", False) and results:
+            self._attach_neighbors(results)
         profile = {
             "mode": "hybrid_local" if semantic_used else "keyword",
             "semantic_indexed_chunks": indexed_count,
@@ -328,6 +330,27 @@ class SearchMixin(StoreBase):
         # Store in semantic cache (per-user scope, come sopra)
         cache.put(library_id, normalized, doc_count, results, profile, scope, generation=generation)
         return results, profile
+
+    def _attach_neighbors(self, results: list[dict]) -> None:
+        """Aggiunge il testo del passaggio prima e dopo (voce C-05).
+
+        Solo passaggi dello stesso documento gia' trovato, quindi con gli stessi
+        permessi: non apre niente che la ricerca non avesse gia' mostrato.
+        """
+        wanted = {(r["document_id"], r["ordinal"] + delta) for r in results for delta in (-1, 1)}
+        wanted = {key for key in wanted if key[1] >= 0}
+        texts: dict[tuple[str, int], str] = {}
+        with self._connection() as connection:
+            for document_id, ordinal in wanted:
+                row = connection.execute(
+                    "SELECT text FROM document_chunks WHERE document_id = ? AND ordinal = ?",
+                    (document_id, ordinal),
+                ).fetchone()
+                if row is not None:
+                    texts[(document_id, ordinal)] = row["text"] if hasattr(row, "keys") else row[0]
+        for r in results:
+            r["context_before"] = texts.get((r["document_id"], r["ordinal"] - 1), "")
+            r["context_after"] = texts.get((r["document_id"], r["ordinal"] + 1), "")
 
     def search_federated(
         self,

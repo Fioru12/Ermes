@@ -93,6 +93,15 @@ class RAGConfig:
     # set qwen3.5:4b e qwen3.5:9b danno lo stesso risultato, e conviene
     # proprio il piccolo (vedi .env.example).
     EVIDENCE_VERIFIER_MODEL: str = field(default_factory=lambda: os.environ.get("ERMES_EVIDENCE_VERIFIER_MODEL", ""))
+    # Voce C-05 del catalogo: il verificatore legge anche il passaggio prima e
+    # quello dopo dello stesso documento, cosi' una risposta spezzata fra due
+    # passaggi non viene bocciata. La citazione resta sul passaggio trovato.
+    # Spento finche' la misura in docs/RETRIEVAL_EVALUATION.md non dice altro.
+    EVIDENCE_VERIFIER_NEIGHBORS: bool = field(
+        default_factory=lambda: (
+            os.environ.get("ERMES_EVIDENCE_VERIFIER_NEIGHBORS", "0").strip().lower() in {"1", "true", "yes", "on"}
+        )
+    )
 
     # Memoria conversazionale per riscrittura della domanda. Le domande di
     # raffinamento ("e per i dirigenti?") vengono riscritte in forma autonoma
@@ -110,8 +119,13 @@ class RAGConfig:
     )
 
     RERANKER_MIN_SCORE: float = field(default_factory=lambda: float(os.environ.get("ERMES_RERANKER_MIN_SCORE", "0.15")))
+    # Voce C-19: multilingue, Apache 2.0. Sulla suite PMI, con il reranker
+    # acceso, porta le parafrasi da 0.603 (reranker spento) a 0.691 senza
+    # perdere domande; il vecchio ms-marco-MiniLM-L-6-v2 (solo inglese) le
+    # portava a 0.485. Conta solo se il reranker e' acceso e l'extra [neural]
+    # e' installato. Misura in docs/RETRIEVAL_EVALUATION.md.
     RERANKER_MODEL: str = field(
-        default_factory=lambda: os.environ.get("ERMES_RERANKER_MODEL", "cross-encoder/ms-marco-MiniLM-L-6-v2")
+        default_factory=lambda: os.environ.get("ERMES_RERANKER_MODEL", "BAAI/bge-reranker-v2-m3")
     )
     # Il reranking neurale (cross-encoder) richiede sentence-transformers:
     # se non installato o il modello non caricabile, si ripiega sul
