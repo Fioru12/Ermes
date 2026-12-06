@@ -662,3 +662,25 @@ Suite demo (52): 40 contro 39.
 Sulla suite PMI: 12 domande perse (4 dirette, 4 parafrasi, 4 trappole su cui Ermes prima si asteneva), 2 guadagnate. Il rischio scritto nel catalogo si e' avverato: piu' testo da' al modello piccolo piu' occasioni di trovare qualcosa di "vicino" e dire SI dove doveva dire NO; e le risposte giuste non migliorano, perche' il problema misurato del 4B non e' la risposta spezzata ma le parafrasi bocciate (vedi la misura del verificatore da solo).
 
 Non applicato: l'interruttore resta spento di default. Il codice resta perche' e' piccolo e coperto da test, per rimisurarlo con un verificatore piu' forte (il 9B o un prompt nuovo). Non misurato: con il 9B, e passando i vicini al modello di risposta invece che al verificatore.
+
+### Come unire parole e vettori: somma contro rango reciproco (6 dicembre 2026, voce C-04)
+
+Modalita' `--semantic` con `embeddinggemma:latest`, reranker e verificatore spenti. Cambiano solo `ERMES_HYBRID_FUSION` e `ERMES_HYBRID_VECTOR_WEIGHT`. "Somma" e' il metodo di sempre (punteggio parole + similarita' x 40); "RRF" ordina i passaggi per parole e per vettori e da' a ciascuno `(1 - peso) / (60 + posizione per parole) + peso / (60 + posizione per vettori)`.
+
+| Suite PMI (178) | passate | dirette | parafrasi | astensione |
+|---|---|---|---|---|
+| Somma (default) | 128 | 1.000 | 0.912 | 0.043 |
+| RRF, peso vettori 0 | 108 | 0.969 | 0.647 | 0.043 |
+| RRF, peso 0.3 | 120 | 0.984 | 0.809 | 0.043 |
+| RRF, peso 0.5 | 124 | 0.984 | 0.868 | 0.043 |
+| RRF, peso 0.7 | 125 | 0.984 | 0.882 | 0.043 |
+| RRF, peso 1 | **132** | 1.000 | **0.971** | 0.043 |
+
+Suite demo (52): 37 in tutte le configurazioni.
+
+Lettura:
+- Con i pesi da provare scritti nel catalogo (0.3, 0.5, 0.7) RRF va **peggio** della somma: a 0.5 perde 5 domande (1 diretta, 4 parafrasi) e ne guadagna 1. La somma di Ermes da' gia' molto peso ai vettori, e RRF, che guarda solo le posizioni, butta via quanto un passaggio e' davvero piu' simile degli altri.
+- RRF con peso 1 (conta solo l'ordine per vettori, fra i passaggi che hanno superato le soglie) guadagna 4 parafrasi e non ne perde nessuna.
+- L'astensione non cambia in nessuna riga, e resta il problema della modalita' a vettori (0.043): la fusione cambia l'ordine, non quali passaggi entrano.
+
+Non applicato: il default resta la somma, e la modalita' a vettori resta non predefinita per l'astensione. L'interruttore `ERMES_HYBRID_FUSION=rrf` resta disponibile. Il risultato con peso 1 va riprovato insieme a una soluzione per l'astensione, prima di farne un default. Non misurato: con il reranker o il verificatore accesi, e con altri modelli di embedding.

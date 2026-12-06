@@ -23,6 +23,39 @@ from core.search_cache import get_search_cache
 _logger = logging.getLogger(__name__)
 
 
+# Fusione per rango reciproco (voce C-04): la costante 60 e' quella della
+# formula originale (Cormack, Clarke e Buettcher, 2009), usata anche da Open
+# WebUI e Onyx.
+_RRF_K = 60
+
+
+def _reciprocal_rank_fusion(
+    ranked: list[tuple[float, dict]], lessicale: list[float], vettori: list[float], peso_vettori: float
+) -> list[tuple[float, dict]]:
+    """Nuovo punteggio: (1 - peso) / (60 + posizione per parole) + peso / (60 + posizione per vettori).
+
+    Un passaggio che non compare in una delle due liste (nessuna parola in
+    comune, o similarita' sotto la soglia) non prende niente da quella lista.
+    Cambia solo l'ordine: quali passaggi entrano lo decidono le soglie di prima.
+    """
+    peso = min(1.0, max(0.0, peso_vettori))
+
+    def posizioni(punteggi: list[float]) -> dict[int, int]:
+        ordine = sorted((i for i, s in enumerate(punteggi) if s > 0), key=lambda i: -punteggi[i])
+        return {indice: posizione for posizione, indice in enumerate(ordine, start=1)}
+
+    per_parole, per_vettori = posizioni(lessicale), posizioni(vettori)
+    fusi = []
+    for indice, (_, dati) in enumerate(ranked):
+        punteggio = 0.0
+        if indice in per_parole:
+            punteggio += (1 - peso) / (_RRF_K + per_parole[indice])
+        if indice in per_vettori:
+            punteggio += peso / (_RRF_K + per_vettori[indice])
+        fusi.append((punteggio, dati))
+    return fusi
+
+
 class SearchMixin(StoreBase):
     def _keyword_candidates(self, connection, library_id: str, query: str, hidden: set[str]) -> set[str]:
         """Trova i chunk_id candidati via keyword search (FTS5 su SQLite, tsvector su Postgres)."""
@@ -258,6 +291,8 @@ class SearchMixin(StoreBase):
             return math.log(1 + candidati / df) / normalizzatore
 
         ranked = []
+        lessicale_per_rango: list[float] = []
+        vettori_per_rango: list[float] = []
         for row, haystack, haystack_tokens in preparati:
             filename, excerpt = _get(row, "filename"), _get(row, "excerpt")
             document_id = _get(row, "document_id")
@@ -277,6 +312,8 @@ class SearchMixin(StoreBase):
                 except (TypeError, ValueError):
                     semantic_score = 0.0
             if phrase_score or token_score or semantic_score >= min_semantic_score():
+                lessicale_per_rango.append(phrase_score + token_score)
+                vettori_per_rango.append(semantic_score if semantic_score >= min_semantic_score() else 0.0)
                 ranked.append(
                     (
                         phrase_score + token_score + (semantic_score * 40),
@@ -292,6 +329,10 @@ class SearchMixin(StoreBase):
                         },
                     )
                 )
+        if semantic_used and getattr(cfg, "HYBRID_FUSION", "sum") == "rrf":
+            ranked = _reciprocal_rank_fusion(
+                ranked, lessicale_per_rango, vettori_per_rango, getattr(cfg, "HYBRID_VECTOR_WEIGHT", 0.5)
+            )
         ranked.sort(key=lambda item: (-item[0], item[1]["ordinal"]))
         target_limit = max(1, min(limit, 50))
         candidate_pool_size = (

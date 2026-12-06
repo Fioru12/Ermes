@@ -93,6 +93,15 @@ class RAGConfig:
     # set qwen3.5:4b e qwen3.5:9b danno lo stesso risultato, e conviene
     # proprio il piccolo (vedi .env.example).
     EVIDENCE_VERIFIER_MODEL: str = field(default_factory=lambda: os.environ.get("ERMES_EVIDENCE_VERIFIER_MODEL", ""))
+    # Voce C-04 del catalogo: come si uniscono parole e vettori nella ricerca
+    # ibrida. "sum" (default) = punteggio parole + similarita' x 40; "rrf" =
+    # fusione per rango reciproco, con HYBRID_VECTOR_WEIGHT da 0 (solo l'ordine
+    # per parole) a 1 (solo l'ordine per vettori). Conta solo con i vettori
+    # attivi. Misura in docs/RETRIEVAL_EVALUATION.md.
+    HYBRID_FUSION: str = field(default_factory=lambda: os.environ.get("ERMES_HYBRID_FUSION", "sum").strip().lower())
+    HYBRID_VECTOR_WEIGHT: float = field(
+        default_factory=lambda: float(os.environ.get("ERMES_HYBRID_VECTOR_WEIGHT", "0.5"))
+    )
     # Voce C-05 del catalogo: il verificatore legge anche il passaggio prima e
     # quello dopo dello stesso documento, cosi' una risposta spezzata fra due
     # passaggi non viene bocciata. La citazione resta sul passaggio trovato.
