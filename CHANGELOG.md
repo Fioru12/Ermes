@@ -2,6 +2,10 @@
 
 Registro leggibile del lavoro su questo progetto. Per i finding tecnici completi, [docs/AUDIT_2026-08-19.md](docs/AUDIT_2026-08-19.md) e [docs/CODE_REVIEW.md](docs/CODE_REVIEW.md). La roadmap per fasi e il registro delle sessioni (`ROADMAP_V2.md`, `WORK_PROGRESS.md`) sono stati tolti dall'albero pubblico il 18 settembre 2026: la cronologia Git li conserva.
 
+## 2026-12-06 — Fusione per rango reciproco provata (voce C-04)
+
+- Nuovo interruttore `ERMES_HYBRID_FUSION=rrf` (con `ERMES_HYBRID_VECTOR_WEIGHT`) per unire parole e vettori con la fusione per rango reciproco al posto della somma. Misurato con i vettori attivi: con pesi 0.3-0.7 va peggio della somma (suite PMI 120-125 contro 128), con peso 1 meglio (132). Il default resta la somma. Idea da Open WebUI e Onyx, formula riscritta.
+
 ## 2026-12-05 — Reranker multilingue e passaggi vicini (voci C-19 e C-05)
 
 - Il modello predefinito del reranker neurale passa da `ms-marco-MiniLM-L-6-v2` (solo inglese) a `BAAI/bge-reranker-v2-m3` (multilingue, Apache 2.0). Con il reranker acceso, suite PMI: 117 domande superate su 178 (parafrasi 0.691) contro 111 a reranker spento e 100 con MiniLM; nessuna domanda persa. Il reranker resta spento di default: richiede `torch` e circa 2,3 GB di modello.
