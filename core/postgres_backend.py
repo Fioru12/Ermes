@@ -261,19 +261,22 @@ def format_vector_for_sql(vector: list[float]) -> str:
 def enable_pgvector(connection, vector_dim: int | None = None) -> bool:
     """Abilita l'estensione pgvector, la colonna embedding_vector e l'indice HNSW.
 
-    Restituisce True se l'estensione e l'indice sono stati creati con successo,
+    Restituisce True se l'estensione e la colonna vettoriale sono disponibili,
     False se l'estensione pgvector non è presente sul server PostgreSQL.
+    L'indice HNSW richiede una dimensione fissa in pgvector: quando `vector_dim`
+    non è nota a priori, la colonna `vector` resta comunque usabile con `<=>`.
     """
     try:
         connection.execute(PGVECTOR_EXTENSION_SQL)
         col_type = f"vector({vector_dim})" if vector_dim else "vector"
         connection.execute(f"ALTER TABLE document_chunks ADD COLUMN IF NOT EXISTS embedding_vector {col_type};")
-        connection.execute(
-            "CREATE INDEX IF NOT EXISTS chunks_hnsw ON document_chunks "
-            "USING hnsw (embedding_vector vector_cosine_ops);"
-        )
+        if vector_dim:
+            connection.execute(
+                "CREATE INDEX IF NOT EXISTS chunks_hnsw ON document_chunks "
+                "USING hnsw (embedding_vector vector_cosine_ops);"
+            )
         connection.commit()
-        logger.info("pgvector e indice HNSW abilitati con successo (dim=%s)", vector_dim or "variabile")
+        logger.info("pgvector abilitato con successo (dim=%s)", vector_dim or "variabile")
         return True
     except Exception as exc:
         logger.warning("pgvector non disponibile su questo PostgreSQL: %s", exc)
@@ -287,8 +290,9 @@ def search_chunks_vector(
     query_vector: list[float],
     top_k: int = 20,
     document_ids: list[str] | None = None,
+    exclude_document_ids: list[str] | None = None,
 ) -> list[dict]:
-    """Esegue nearest-neighbor search su PostgreSQL tramite indice HNSW e similarità coseno (<=>).
+    """Esegue nearest-neighbor search su PostgreSQL tramite pgvector e similarità coseno (<=>).
 
     Restituisce i chunk ordinati per punteggio decrescente con score normalizzato.
     """
@@ -305,6 +309,9 @@ def search_chunks_vector(
     if document_ids:
         where_parts.append("c.document_id = ANY(%(doc_ids)s)")
         params["doc_ids"] = document_ids
+    if exclude_document_ids:
+        where_parts.append("NOT (c.document_id = ANY(%(exclude_doc_ids)s))")
+        params["exclude_doc_ids"] = exclude_document_ids
 
     where_clause = " AND ".join(where_parts)
     # where_parts sono frammenti letterali fissi, mai costruiti da input: i valori

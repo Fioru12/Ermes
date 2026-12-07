@@ -8,10 +8,16 @@ import math
 import re
 
 from config import cfg
-from core.library_embeddings import cosine_similarity, embed_texts, min_semantic_score
+from core.library_embeddings import (
+    cosine_similarity,
+    embed_texts,
+    min_semantic_score,
+    rank_vector_candidates,
+)
 from core.library_store.base import StoreBase
 from core.library_store.common import (
     _MAX_KEYWORD_CANDIDATES,
+    _MAX_SEMANTIC_CANDIDATES,
     _MAX_SQL_VARIABILI,
     _QUERY_STOPWORDS,
     LibraryAccessError,
@@ -104,6 +110,70 @@ class SearchMixin(StoreBase):
         # restava a valle, sbagliato da leggere e da ereditare.
         return {row["chunk_id"] for row in rows if row["document_id"] not in hidden}
 
+    def _semantic_candidates(
+        self,
+        connection,
+        library_id: str,
+        query_embedding: list[float],
+        hidden: set[str],
+        min_score: float,
+    ) -> dict[str, float]:
+        """Seleziona i top-K chunk semantici (pgvector su Postgres, BLOB float32 + NumPy su SQLite)."""
+        if self._is_postgres and self._pgvector_enabled:
+            from core.postgres_backend import search_chunks_vector
+
+            try:
+                raw_conn = getattr(connection, "_conn", connection)
+                pg_rows = search_chunks_vector(
+                    raw_conn,
+                    library_id,
+                    query_embedding,
+                    top_k=_MAX_SEMANTIC_CANDIDATES,
+                    exclude_document_ids=list(hidden) or None,
+                )
+                if pg_rows:
+                    return {
+                        str(r["id"]): max(0.0, float(r["score"]))
+                        for r in pg_rows
+                        if float(r["score"]) >= min_score
+                    }
+            except Exception as exc:
+                _logger.warning("Ricerca pgvector non riuscita, ripiego su JSONB: %s", exc)
+
+        if self._is_postgres:
+            emb_rows = connection.execute(
+                "SELECT c.id, c.document_id, c.embedding_json FROM document_chunks c "
+                "JOIN documents d ON d.id = c.document_id "
+                "WHERE d.library_id = ? AND c.embedding_json IS NOT NULL AND c.embedding_json::text <> 'null'",
+                (library_id,),
+            ).fetchall()
+            candidates = [
+                (str(r["id"]), r["embedding_json"])
+                for r in emb_rows
+                if r["document_id"] not in hidden
+            ]
+        else:
+            emb_rows = connection.execute(
+                "SELECT c.id, c.document_id, c.embedding_blob, "
+                "CASE WHEN c.embedding_blob IS NULL THEN c.embedding_json ELSE '' END AS fallback_json "
+                "FROM document_chunks c JOIN documents d ON d.id = c.document_id "
+                "WHERE d.library_id = ? AND (c.embedding_blob IS NOT NULL OR c.embedding_json <> '')",
+                (library_id,),
+            ).fetchall()
+            candidates = [
+                (str(r["id"]), r["embedding_blob"] if r["embedding_blob"] is not None else r["fallback_json"])
+                for r in emb_rows
+                if r["document_id"] not in hidden
+            ]
+
+        ranked_vec = rank_vector_candidates(
+            query_embedding,
+            candidates,
+            top_k=_MAX_SEMANTIC_CANDIDATES,
+            min_score=min_score,
+        )
+        return dict(ranked_vec)
+
     def search_documents(self, library_id: str, query: str, limit: int = 20) -> list[dict]:
         """Return only the result list for callers that do not need retrieval metadata."""
         results, _ = self.search_with_profile(library_id, query, limit)
@@ -160,15 +230,12 @@ class SearchMixin(StoreBase):
             for eq in expand_query(normalized)[1:]:
                 candidate_chunk_ids.update(self._keyword_candidates(connection, library_id, eq, hidden))
 
+            semantic_scores: dict[str, float] = {}
             if semantic_used:
-                emb_rows = connection.execute(
-                    f"SELECT c.id FROM document_chunks c JOIN documents d ON d.id = c.document_id WHERE d.library_id = ? AND {emb_filter}",  # nosec B608
-                    (library_id,),
-                ).fetchall()
-                for r in emb_rows:
-                    cid = r.get("id") if isinstance(r, dict) else r[0]
-                    if cid:
-                        candidate_chunk_ids.add(str(cid))
+                semantic_scores = self._semantic_candidates(
+                    connection, library_id, query_embedding, hidden, min_semantic_score()
+                )
+                candidate_chunk_ids.update(semantic_scores.keys())
 
             if not candidate_chunk_ids and not semantic_used:
                 return [], {"mode": "keyword", "semantic_indexed_chunks": indexed_count, "semantic_used": False}
@@ -270,12 +337,15 @@ class SearchMixin(StoreBase):
             phrase_score = 100 if normalized.lower() in haystack else 0
             token_score = 10 * sum(_peso(t) for t in tokens if t in haystack_tokens)
             semantic_score = 0.0
-            if query_embedding and embedding_json:
-                try:
-                    emb = json.loads(embedding_json) if isinstance(embedding_json, str) else embedding_json
-                    semantic_score = max(0.0, cosine_similarity(query_embedding, emb))
-                except (TypeError, ValueError):
-                    semantic_score = 0.0
+            if query_embedding:
+                if chunk_id in semantic_scores:
+                    semantic_score = semantic_scores[chunk_id]
+                elif embedding_json:
+                    try:
+                        emb = json.loads(embedding_json) if isinstance(embedding_json, str) else embedding_json
+                        semantic_score = max(0.0, cosine_similarity(query_embedding, emb))
+                    except (TypeError, ValueError):
+                        semantic_score = 0.0
             if phrase_score or token_score or semantic_score >= min_semantic_score():
                 ranked.append(
                     (
