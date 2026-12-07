@@ -43,7 +43,7 @@ def process_claimed_job(store: LibraryStore, job: dict, storage_root: str | Path
             path = resolve_storage_path(document["storage_path"], storage_root)
             path.resolve().relative_to(Path(storage_root).resolve())
             if not path.is_file():
-                raise DocumentParseError("Originale non disponibile")
+                raise DocumentParseError("Originale non disponibile") from None
             raw_bytes = path.read_bytes()
 
         units = extract_source_units(document["filename"], raw_bytes)

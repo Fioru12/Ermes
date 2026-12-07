@@ -112,7 +112,7 @@ async def add_provider(request: ProviderConfigRequest, _auth: dict = Depends(_re
         provider = registry.add_provider(config)
         return {"message": f"Provider '{request.name}' aggiunto", "provider": provider.to_dict()}
     except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e)) from e
 
 
 @router.post("/api/providers/test", dependencies=[Depends(rate_limited)])
@@ -181,7 +181,7 @@ async def set_active_provider(request: SetActiveProviderRequest, _auth: dict = D
         registry.set_active(request.name)
         return {"message": f"Provider attivo impostato: {request.name}" if request.name else "Nessun provider attivo"}
     except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e)) from e
 
 
 @router.post(
@@ -288,6 +288,6 @@ async def fetch_models(request: FetchModelsRequest, _auth: dict = Depends(_requi
                     data = resp.json()
                     models = [m.get("name", "").replace("models/", "") for m in data.get("models", []) if m.get("name")]
     except Exception as e:
-        raise HTTPException(status_code=502, detail=f"Errore connessione: {e}")
+        raise HTTPException(status_code=502, detail=f"Errore connessione: {e}") from e
 
     return {"models": sorted(set(models))[:100], "count": len(models), "url": fetch_url if url else ""}

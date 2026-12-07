@@ -10,7 +10,7 @@ import os
 import re
 import tarfile
 import threading
-from datetime import datetime
+from datetime import UTC, datetime
 from pathlib import Path
 
 from config import cfg
@@ -146,7 +146,7 @@ def create_backup(label: str = "") -> dict:
         dict con path, dimensione, timestamp.
     """
     with _backup_lock:
-        ts = datetime.now().strftime("%Y%m%d_%H%M%S")
+        ts = datetime.now(UTC).strftime("%Y%m%d_%H%M%S")
         backup_name = f"ermes_backup_{ts}{('_' + label) if label else ''}"
         backup_path = os.path.join(_get_backup_path(), f"{backup_name}.tar.gz")
 
@@ -215,7 +215,7 @@ def create_backup(label: str = "") -> dict:
                 items_backed_up.append("gold_set")
 
             metadata = {
-                "timestamp": datetime.now().isoformat(),
+                "timestamp": datetime.now(UTC).isoformat(),
                 "label": label,
                 "items": items_backed_up,
                 "external": esterni,
@@ -237,7 +237,7 @@ def create_backup(label: str = "") -> dict:
             "name": backup_name,
             "size_mb": round(size_mb, 2),
             "items": items_backed_up,
-            "timestamp": datetime.now().isoformat(),
+            "timestamp": datetime.now(UTC).isoformat(),
         }
         _logger.info("Backup completato: %s (%.2f MB)", backup_name, size_mb)
         return result
@@ -258,7 +258,7 @@ def list_backups() -> list[dict]:
                 "name": f.name[: -len(".tar.gz")],
                 "path": str(f),
                 "size_mb": round(size_mb, 2),
-                "created": datetime.fromtimestamp(f.stat().st_mtime).isoformat(),
+                "created": datetime.fromtimestamp(f.stat().st_mtime, tz=UTC).isoformat(),
             }
         )
     return backups

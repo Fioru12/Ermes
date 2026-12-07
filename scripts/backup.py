@@ -7,7 +7,7 @@ Backup periodico di ChromaDB, documenti, configurazione e utenti.
 import json
 import logging
 import tarfile
-from datetime import datetime
+from datetime import UTC, datetime
 from pathlib import Path
 
 # Configurazione logging
@@ -43,7 +43,7 @@ class BackupManager:
         Returns:
             Nome del file backup
         """
-        timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+        timestamp = datetime.now(UTC).strftime("%Y%m%d_%H%M%S")
         return f"ermes_backup_{timestamp}.tar.gz"
 
     def create_backup(self) -> str:
@@ -80,7 +80,7 @@ class BackupManager:
 
             # Crea manifest backup
             manifest = {
-                "timestamp": datetime.now().isoformat(),
+                "timestamp": datetime.now(UTC).isoformat(),
                 "backup_file": backup_name,
                 "backup_size": backup_path.stat().st_size,
                 "directories_backed": [d for d in self.dirs_to_backup if (self.base_dir / d).exists()],
@@ -197,7 +197,7 @@ class BackupManager:
                 "file": backup_file.name,
                 "path": str(backup_file),
                 "size": backup_file.stat().st_size,
-                "created": datetime.fromtimestamp(backup_file.stat().st_mtime).isoformat(),
+                "created": datetime.fromtimestamp(backup_file.stat().st_mtime, tz=UTC).isoformat(),
             }
 
             # Carica manifest se esiste

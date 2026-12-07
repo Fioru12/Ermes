@@ -15,7 +15,7 @@ import io
 import json
 import tarfile
 import uuid
-from datetime import datetime
+from datetime import UTC, datetime
 from pathlib import Path
 
 from core.input_validator import sanitize_upload_name
@@ -51,7 +51,7 @@ def export_library_pack(
     manifest = {
         "format": "ermes_knowledge_pack",
         "version": "1.0",
-        "exported_at": datetime.now().isoformat(),
+        "exported_at": datetime.now(UTC).isoformat(),
         "library": {
             "name": library["name"],
             "description": library.get("description", ""),

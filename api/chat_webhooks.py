@@ -145,7 +145,7 @@ async def slack_webhook(request: Request):
     try:
         body = await request.json()
     except Exception:
-        raise HTTPException(400, "Body JSON non valido")
+        raise HTTPException(400, "Body JSON non valido") from None
 
     if body.get("type") == "url_verification":
         return {"challenge": body["challenge"]}
@@ -190,7 +190,7 @@ async def teams_webhook(request: Request):
     try:
         body = await request.json()
     except Exception:
-        raise HTTPException(400, "Body JSON non valido")
+        raise HTTPException(400, "Body JSON non valido") from None
 
     text = re.sub(r"<at>[^<]+</at>", "", body.get("text", "")).strip()
     channel_id = (body.get("conversation") or {}).get("id", "")
@@ -227,7 +227,7 @@ async def telegram_webhook(request: Request):
     try:
         body = await request.json()
     except Exception:
-        raise HTTPException(400, "Body JSON non valido")
+        raise HTTPException(400, "Body JSON non valido") from None
 
     message = body.get("message") or body.get("edited_message") or {}
     chat_id = str((message.get("chat") or {}).get("id", ""))

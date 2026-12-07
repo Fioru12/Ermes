@@ -14,7 +14,7 @@ import secrets
 import socket
 import tempfile
 import threading
-from datetime import datetime
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -131,14 +131,14 @@ def set_user_api_key(username: str, role: str = "viewer", api_key: str | None = 
         if existing:
             existing["key_hash"] = key_hash
             existing["role"] = role
-            existing["updated_at"] = datetime.now().isoformat()
+            existing["updated_at"] = datetime.now(UTC).isoformat()
         else:
             data["keys"].append(
                 {
                     "key_hash": key_hash,
                     "username": username,
                     "role": role,
-                    "created_at": datetime.now().isoformat(),
+                    "created_at": datetime.now(UTC).isoformat(),
                 }
             )
         _save_api_keys(data)
@@ -416,7 +416,7 @@ def ensure_default_admin(users_file: str, username: str, password: str) -> None:
                     "active": True,
                     "salt": "",
                     "password_hash": _new_password_hash(password),
-                    "created_at": datetime.now().isoformat(),
+                    "created_at": datetime.now(UTC).isoformat(),
                 }
             )
             _save_users(users_file, data)
@@ -427,7 +427,7 @@ def ensure_default_admin(users_file: str, username: str, password: str) -> None:
                 user["password_hash"] = _new_password_hash(password)
                 user["role"] = "admin"
                 user["active"] = True
-                user["updated_at"] = datetime.now().isoformat()
+                user["updated_at"] = datetime.now(UTC).isoformat()
                 _save_users(users_file, data)
 
 
@@ -455,7 +455,7 @@ def authenticate_user(users_file: str, username: str, password: str) -> dict | N
             # l'unico momento in cui la password in chiaro e' disponibile.
             user["salt"] = ""
             user["password_hash"] = _new_password_hash(password)
-            user["updated_at"] = datetime.now().isoformat()
+            user["updated_at"] = datetime.now(UTC).isoformat()
             _save_users(users_file, data)
         return {"username": user["username"], "role": user.get("role", "viewer")}
 
@@ -542,7 +542,7 @@ def create_or_update_user(
         if user is None:
             user_entry: dict[str, Any] = {
                 "username": username,
-                "created_at": datetime.now().isoformat(),
+                "created_at": datetime.now(UTC).isoformat(),
             }
             user = user_entry
             data["users"].append(user)
@@ -556,7 +556,7 @@ def create_or_update_user(
             user["password_hash"] = _new_password_hash(password)
         else:
             user.setdefault("salt", "")
-        user["updated_at"] = datetime.now().isoformat()
+        user["updated_at"] = datetime.now(UTC).isoformat()
         _save_users(users_file, data)
 
 
@@ -753,7 +753,7 @@ def _send_syslog_audit(entry: dict[str, Any], host: str, port: int, facility_nam
     }
     fac = facility_map.get(facility_name.lower(), 16)
     pri = (fac * 8) + 6  # 6 = Informational
-    timestamp = entry.get("ts", datetime.now().isoformat())
+    timestamp = entry.get("ts", datetime.now(UTC).isoformat())
     hostname = socket.gethostname()
     msg_payload = json.dumps(entry, ensure_ascii=False)
     rfc5424_msg = f"<{pri}>1 {timestamp} {hostname} ermes-knowledge - - - {msg_payload}\n"
