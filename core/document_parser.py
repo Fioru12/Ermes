@@ -37,6 +37,34 @@ class SourceUnit:
     locator: str
 
 
+_MD_TABLE_SEP_RE = re.compile(r"^\s*\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)+\|?\s*$")
+
+
+def _is_markdown_table(paragraph: str) -> bool:
+    """Return True if `paragraph` is a pipe-delimited Markdown table with a header."""
+    lines = [line.strip() for line in paragraph.splitlines() if line.strip()]
+    return len(lines) >= 3 and "|" in lines[0] and bool(_MD_TABLE_SEP_RE.match(lines[1]))
+
+
+def _split_markdown_table(paragraph: str, max_chars: int) -> list[str]:
+    """Split a long Markdown table on row boundaries, repeating the header in every chunk (C-08)."""
+    lines = [line.rstrip() for line in paragraph.splitlines() if line.strip()]
+    header_block = f"{lines[0]}\n{lines[1]}"
+    body_rows = lines[2:]
+    chunks: list[str] = []
+    current = header_block
+    for row in body_rows:
+        candidate = f"{current}\n{row}"
+        if len(candidate) <= max_chars or current == header_block:
+            current = candidate
+        else:
+            chunks.append(current)
+            current = f"{header_block}\n{row}"
+    if current != header_block:
+        chunks.append(current)
+    return chunks or [paragraph]
+
+
 def split_into_chunks(text: str, max_chars: int | None = None, overlap_chars: int | None = None) -> list[str]:
     """Split text on paragraph boundaries, preserving small readable citations.
 
@@ -63,6 +91,10 @@ def split_into_chunks(text: str, max_chars: int | None = None, overlap_chars: in
             continue
         if current:
             chunks.append(current)
+            current = ""
+        if len(paragraph) > max_chars and _is_markdown_table(paragraph):
+            chunks.extend(_split_markdown_table(paragraph, max_chars))
+            continue
         while len(paragraph) > max_chars:
             # Prefer sentence boundaries (. ! ? \n) over simple whitespace
             sentence_boundary = -1
@@ -113,6 +145,19 @@ def extract_source_units(filename: str, content: bytes) -> list[SourceUnit]:
             from config import cfg
             from core.pdf_cleanup import clean_pages
             from core.pdf_text import extract_pdf
+
+            docling_url = str(getattr(cfg, "DOCLING_URL", "") or "").strip()
+            if docling_url:
+                from core.docling_extractor import extract_pdf_via_docling
+
+                docling_units = extract_pdf_via_docling(
+                    filename,
+                    content,
+                    docling_url,
+                    float(getattr(cfg, "DOCLING_TIMEOUT_SECONDS", 60)),
+                )
+                if docling_units:
+                    return docling_units
 
             # In un processo separato con un tempo massimo (core/pdf_text.py).
             pdf = extract_pdf(content, float(getattr(cfg, "PDF_TIMEOUT_SECONDS", 60)))

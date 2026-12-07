@@ -42,6 +42,7 @@ class StoreBase:
         self._lock = threading.RLock()
         self._backend = _resolve_backend(database_path, database_url)
         self._is_postgres = self._backend.__class__.__name__ == "PostgresBackend"
+        self._pgvector_enabled = False
         self._initialize()
 
     @property
@@ -86,9 +87,15 @@ class StoreBase:
 
     def _initialize_postgres(self) -> None:
         """Inizializza lo schema PostgreSQL usando il DDL di postgres_backend."""
-        from core.postgres_backend import POSTGRES_SCHEMA
+        from core.postgres_backend import POSTGRES_SCHEMA, enable_pgvector
 
         self._backend.execute_script(POSTGRES_SCHEMA)
+        try:
+            with self._connection() as connection:
+                raw_conn = getattr(connection, "_conn", connection)
+                self._pgvector_enabled = enable_pgvector(raw_conn)
+        except Exception:
+            self._pgvector_enabled = False
 
     def _initialize_sqlite(self) -> None:
         """Inizializza lo schema SQLite (comportamento storico)."""

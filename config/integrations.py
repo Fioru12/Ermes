@@ -114,3 +114,14 @@ class IntegrationsConfig:
     WEBHOOK_RATE_LIMIT_PER_MIN: int = field(
         default_factory=lambda: int(os.environ.get("ERMES_WEBHOOK_RATE_LIMIT_PER_MIN", "60"))
     )
+
+    # ---------------------------------------------------------
+    # MOTORE DI ESTRAZIONE PDF ESTERNO (DOCLING SERVE, OPZIONALE)
+    # ---------------------------------------------------------
+    # Voce C-17: vuoto = parser PDF interno (pypdf + OCR). Se impostato
+    # (es. http://docling:5001), i PDF vengono inviati a Docling Serve per
+    # estrarre layout e tabelle in Markdown, con ripiego automatico interno.
+    DOCLING_URL: str = field(default_factory=lambda: os.environ.get("ERMES_DOCLING_URL", "").strip())
+    DOCLING_TIMEOUT_SECONDS: float = field(
+        default_factory=lambda: float(os.environ.get("ERMES_DOCLING_TIMEOUT_SECONDS", "60"))
+    )

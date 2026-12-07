@@ -1,0 +1,18 @@
+# Servizio opzionale Docling Serve per estrazione avanzata di tabelle e layout PDF (voce C-17).
+# Avvio:
+#   docker compose -f docker-compose.yml -f docker-compose.docling.yml up -d
+services:
+  docling:
+    image: quay.io/docling-project/docling-serve:latest
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:5001:5001"
+    environment:
+      - DOCLING_SERVE_ENABLE_UI=0
+
+  ermes:
+    environment:
+      - ERMES_DOCLING_URL=http://docling:5001
+      - ERMES_DOCLING_TIMEOUT_SECONDS=60
+    depends_on:
+      - docling
