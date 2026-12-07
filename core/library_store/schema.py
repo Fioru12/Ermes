@@ -195,55 +195,9 @@ def initialize_sqlite_schema(connection) -> None:
         END;
         """
     )
-    # SQLite does not support ADD COLUMN IF NOT EXISTS.  This keeps
-    # local developer databases created by earlier v0.1 builds usable.
-    columns = {row[1] for row in connection.execute("PRAGMA table_info(documents)")}
-    if "extracted_text" not in columns:
-        connection.execute("ALTER TABLE documents ADD COLUMN extracted_text TEXT NOT NULL DEFAULT ''")
-    if "source_units" not in columns:
-        connection.execute("ALTER TABLE documents ADD COLUMN source_units INTEGER NOT NULL DEFAULT 0")
-    chunk_columns = {row[1] for row in connection.execute("PRAGMA table_info(document_chunks)")}
-    if "source_locator" not in chunk_columns:
-        connection.execute("ALTER TABLE document_chunks ADD COLUMN source_locator TEXT NOT NULL DEFAULT ''")
-    if "embedding_json" not in chunk_columns:
-        connection.execute("ALTER TABLE document_chunks ADD COLUMN embedding_json TEXT NOT NULL DEFAULT ''")
-    if "embedding_blob" not in chunk_columns:
-        connection.execute("ALTER TABLE document_chunks ADD COLUMN embedding_blob BLOB")
-    if "embedding_model" not in chunk_columns:
-        connection.execute("ALTER TABLE document_chunks ADD COLUMN embedding_model TEXT NOT NULL DEFAULT ''")
-    job_columns = {row[1] for row in connection.execute("PRAGMA table_info(ingestion_jobs)")}
-    if "attempts" not in job_columns:
-        connection.execute("ALTER TABLE ingestion_jobs ADD COLUMN attempts INTEGER NOT NULL DEFAULT 0")
-    if "total_chunks" not in job_columns:
-        connection.execute("ALTER TABLE ingestion_jobs ADD COLUMN total_chunks INTEGER NOT NULL DEFAULT 0")
-    if "processed_chunks" not in job_columns:
-        connection.execute("ALTER TABLE ingestion_jobs ADD COLUMN processed_chunks INTEGER NOT NULL DEFAULT 0")
-    if "dead_letter_reason" not in job_columns:
-        connection.execute("ALTER TABLE ingestion_jobs ADD COLUMN dead_letter_reason TEXT NOT NULL DEFAULT ''")
-    library_columns = {row[1] for row in connection.execute("PRAGMA table_info(libraries)")}
-    if "owner_id" not in library_columns:
-        connection.execute("ALTER TABLE libraries ADD COLUMN owner_id TEXT NOT NULL DEFAULT 'system'")
-    if "assistant_mode" not in library_columns:
-        connection.execute(
-            "ALTER TABLE libraries ADD COLUMN assistant_mode TEXT NOT NULL DEFAULT 'evidence_only'"
-        )
-    if "assistant_provider" not in library_columns:
-        connection.execute("ALTER TABLE libraries ADD COLUMN assistant_provider TEXT NOT NULL DEFAULT ''")
-    # Data entro cui il documento va rivisto (procedure ISO, DVR, certificati):
-    # ISO 8601, vuota se il documento non ne ha una.
-    document_columns = {row[1] for row in connection.execute("PRAGMA table_info(documents)")}
-    if "review_due" not in document_columns:
-        connection.execute("ALTER TABLE documents ADD COLUMN review_due TEXT NOT NULL DEFAULT ''")
-    # Backfill the immutable snapshot for databases created before
-    # version history existed. The current document is version 1 there.
-    connection.execute(
-        """
-        INSERT OR IGNORE INTO document_versions
-            (document_id, version, filename, media_type, size_bytes, content_hash, storage_path, created_at)
-        SELECT id, version, filename, media_type, size_bytes, content_hash, storage_path, created_at
-        FROM documents
-        """
-    )
+    from core.library_store.migrations import apply_migrations
+
+    apply_migrations(connection, is_postgres=False)
     # Backfill FTS index if table is empty while chunks exist
     fts_count = connection.execute("SELECT COUNT(*) FROM document_chunks_fts").fetchone()[0]
     chunks_count = connection.execute("SELECT COUNT(*) FROM document_chunks").fetchone()[0]
