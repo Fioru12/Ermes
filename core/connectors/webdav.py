@@ -19,7 +19,7 @@ from core.connectors.base import BaseConnector, ListingReport, RemoteDocument
 
 _logger = logging.getLogger(__name__)
 
-SUPPORTED_EXTENSIONS = {".pdf", ".docx", ".txt", ".md", ".markdown", ".xlsx", ".pptx", ".csv", ".rtf", ".eml"}
+SUPPORTED_EXTENSIONS = {".pdf", ".docx", ".txt", ".md", ".markdown", ".xlsx", ".pptx", ".csv", ".rtf", ".eml", ".msg"}
 
 MEDIA_TYPES = {
     ".pdf": "application/pdf",
@@ -32,6 +32,7 @@ MEDIA_TYPES = {
     ".csv": "text/csv",
     ".rtf": "application/rtf",
     ".eml": "message/rfc822",
+    ".msg": "application/vnd.ms-outlook",
 }
 
 

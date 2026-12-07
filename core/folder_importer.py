@@ -29,7 +29,7 @@ from pathlib import Path
 from core.connectors.ntfs_permissions import ntfs_acl_to_principals, read_ntfs_acl
 from core.library_store import storage_relative_path
 
-SUPPORTED_EXTENSIONS = {".txt", ".md", ".markdown", ".pdf", ".docx", ".xlsx", ".pptx", ".csv", ".rtf", ".eml"}
+SUPPORTED_EXTENSIONS = {".txt", ".md", ".markdown", ".pdf", ".docx", ".xlsx", ".pptx", ".csv", ".rtf", ".eml", ".msg"}
 
 MEDIA_TYPES = {
     ".pdf": "application/pdf",
@@ -42,6 +42,7 @@ MEDIA_TYPES = {
     ".csv": "text/csv",
     ".rtf": "application/rtf",
     ".eml": "message/rfc822",
+    ".msg": "application/vnd.ms-outlook",
 }
 
 MAX_IMPORT_FILE_BYTES = 50 * 1024 * 1024  # allineato a un limite prudenziale

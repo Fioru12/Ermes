@@ -139,6 +139,8 @@ def extract_source_units(filename: str, content: bytes) -> list[SourceUnit]:
             return _extract_html_units(content)
         if suffix == ".eml":
             return _extract_eml_units(content)
+        if suffix == ".msg":
+            return _extract_msg_units(content)
         if suffix in {".json", ".jsonl"}:
             return _extract_json_units(content, suffix)
         if suffix == ".pdf":
@@ -236,6 +238,52 @@ def extract_source_units(filename: str, content: bytes) -> list[SourceUnit]:
 # portarsi dietro archivi interi.
 _EML_ATTACHMENT_SUFFIXES = {".pdf", ".docx", ".xlsx", ".pptx", ".txt", ".md", ".csv", ".rtf", ".html", ".htm"}
 _EML_ATTACHMENT_MAX_BYTES = 20 * 1024 * 1024
+
+
+def _extract_msg_units(content: bytes) -> list[SourceUnit]:
+    """Un'email Outlook salvata (.msg): intestazione, corpo e allegati leggibili (Passo 5.1)."""
+    from core.msg_parser import parse_msg_bytes
+
+    parsed = parse_msg_bytes(content)
+    where = f"Email: {parsed.subject}" + (f" ({parsed.date})" if parsed.date else "")
+    header = "\n".join(
+        f"{label}: {value}"
+        for label, value in (
+            ("Da", parsed.sender),
+            ("A", parsed.to),
+            ("Cc", parsed.cc),
+            ("Data", parsed.date),
+            ("Oggetto", parsed.subject),
+        )
+        if value
+    )
+    body = parsed.body_text
+    if not body and parsed.body_html:
+        body = "\n\n".join(unit.text for unit in _extract_html_units(parsed.body_html.encode("utf-8")))
+    body = body.replace("\r\n", "\n").strip()
+
+    units = [SourceUnit(f"{header}\n\n{body}".strip(), where)]
+    for att_name, payload in parsed.attachments:
+        name = Path(att_name).name
+        suffix = Path(name).suffix.lower()
+        if not name or suffix not in _EML_ATTACHMENT_SUFFIXES:
+            continue
+        if not payload or len(payload) > _EML_ATTACHMENT_MAX_BYTES:
+            _logger.warning("Allegato %s dell'email .msg %r saltato: vuoto o troppo grande", name, parsed.subject)
+            continue
+        try:
+            inner = extract_source_units(name, payload)
+        except DocumentParseError as error:
+            _logger.warning("Allegato %s dell'email .msg %r non leggibile: %s", name, parsed.subject, error)
+            continue
+        for unit in inner:
+            units.append(
+                SourceUnit(
+                    f"Allegato {name} ({parsed.subject})\n\n{unit.text}",
+                    f"{where} — Allegato {name}: {unit.locator}",
+                )
+            )
+    return units
 
 
 def _extract_eml_units(content: bytes) -> list[SourceUnit]:
