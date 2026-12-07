@@ -49,6 +49,7 @@ MEDIA_TYPES = {
     ".csv": "text/csv",
     ".rtf": "application/rtf",
     ".eml": "message/rfc822",
+    ".msg": "application/vnd.ms-outlook",
 }
 
 SUPPORTED_EXTENSIONS = set(MEDIA_TYPES.keys())
