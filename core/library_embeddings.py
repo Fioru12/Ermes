@@ -9,8 +9,10 @@ from __future__ import annotations
 import array
 import json
 import math
+import re
 import sys
 from collections.abc import Iterable, Sequence
+from pathlib import Path
 from typing import Any
 
 from config import cfg
@@ -36,6 +38,30 @@ def decode_vector_blob(blob: bytes | bytearray | memoryview) -> list[float]:
     if sys.byteorder != "little":
         buf.byteswap()
     return list(buf)
+
+
+def format_chunk_for_embedding(text: str, filename: str = "", locator: str = "") -> str:
+    """Arricchisce il testo passato all'embedding con titolo documento e sezione (C-03).
+
+    L'estratto salvato in ``document_chunks.text`` e mostrato all'utente resta
+    invariato: il contesto entra solo nel vettore. Spento di default finche'
+    ``ERMES_CONTEXTUAL_EMBEDDINGS=1`` non viene abilitato.
+    """
+    if not getattr(cfg, "CONTEXTUAL_EMBEDDINGS_ENABLED", False):
+        return text
+    parts: list[str] = []
+    if filename:
+        stem = Path(filename).stem
+        clean_title = re.sub(r"[-_]+", " ", stem).strip()
+        if clean_title:
+            parts.append(f"Documento: {clean_title}")
+    clean_locator = locator.strip()
+    if clean_locator:
+        parts.append(clean_locator)
+    if not parts:
+        return text
+    header = " — ".join(parts)
+    return f"{header}\n{text}"
 
 
 def cosine_similarity(left: Iterable[float], right: Iterable[float]) -> float:
