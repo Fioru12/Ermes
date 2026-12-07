@@ -142,6 +142,10 @@ Valore e costo: **A** alto, **M** medio, **B** basso.
 
 ### C-04 · Fondere parole e vettori con una formula standard e un peso regolabile
 
+> Misurato il 6 dicembre 2026 (`ERMES_HYBRID_FUSION=rrf`): con pesi 0.3-0.7
+> RRF va peggio della somma (PMI 120-125 contro 128); con peso 1 arriva a 132.
+> Il default resta la somma; da riprovare quando l'astensione con i vettori e' risolta.
+
 - **Da dove:** Open WebUI (`utils.py`, fusione per rango reciproco con pesi
   `hybrid_bm25_weight`); Onyx (`backend/onyx/configs/chat_configs.py`,
   `HYBRID_ALPHA`: 0 solo parole, 1 solo vettori).
