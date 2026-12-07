@@ -102,6 +102,22 @@ class RAGConfig:
             os.environ.get("ERMES_EVIDENCE_VERIFIER_NEIGHBORS", "0").strip().lower() in {"1", "true", "yes", "on"}
         )
     )
+    # Seconda meta' di C-03: include titolo documento e sezione nel testo
+    # passato all'embedding senza modificare l'estratto mostrato all'utente.
+    # Spento di default finche' non e' misurato sulla suite PMI.
+    CONTEXTUAL_EMBEDDINGS_ENABLED: bool = field(
+        default_factory=lambda: (
+            os.environ.get("ERMES_CONTEXTUAL_EMBEDDINGS", "0").strip().lower() in {"1", "true", "yes", "on"}
+        )
+    )
+    # Voce C-07 del catalogo: in generazione con modello, richiede una breve
+    # citazione testuale fra virgolette prima di [n] e verifica carattere per
+    # carattere che compaia davvero nel passaggio citato. Spento di default.
+    VERIFIED_QUOTES_ENABLED: bool = field(
+        default_factory=lambda: (
+            os.environ.get("ERMES_VERIFIED_QUOTES", "0").strip().lower() in {"1", "true", "yes", "on"}
+        )
+    )
     # Variante del prompt del verificatore (voce C-02 / Fase 0):
     # "v1" = prompt storico; "v2" = accetta parafrasi/regole applicabili e
     # rifiuta esplicitamente i passaggi che dichiarano l'assenza del dato.
