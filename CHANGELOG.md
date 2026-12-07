@@ -2,6 +2,17 @@
 
 Registro leggibile del lavoro su questo progetto. Per i finding tecnici completi, [docs/AUDIT_2026-08-19.md](docs/AUDIT_2026-08-19.md) e [docs/CODE_REVIEW.md](docs/CODE_REVIEW.md). La roadmap per fasi e il registro delle sessioni (`ROADMAP_V2.md`, `WORK_PROGRESS.md`) sono stati tolti dall'albero pubblico il 18 settembre 2026: la cronologia Git li conserva.
 
+## 2026-12-07 — Motore vettoriale, tabelle/Docling, citazioni verificate, migrazioni, .msg e lint
+
+- **Motore vettoriale (PR #136)**: vettori salvati in binario IEEE-754 `float32` (`embedding_blob`) su SQLite con scoring matriciale NumPy BLAS (ripiego trasparente in puro Python e retrocompatibilita' con `embedding_json`) e cablaggio di `pgvector` in ingestione e ricerca su PostgreSQL con filtro ACL `exclude_document_ids` dentro la query SQL. Misura su 10.000 chunk x 768 dimensioni: da `2.893,6 ms` (`150,8 MB`) a `49,5 ms` (`30,7 MB`), **58,5x piu' veloce**.
+- **Tabelle Markdown e Docling Serve opzionale (PR #137, voci C-08 e C-17)**: `split_into_chunks` divide ora le tabelle pipe-delimited solo tra righe intere ripetendo intestazione e separatore in testa a ogni chunk; aggiunto `core/docling_extractor.py` + `docker-compose.docling.yml` (`ERMES_DOCLING_URL`, spento di default) per estrazione PDF strutturata via Docling Serve con ripiego automatico al parser interno.
+- **Contextual Embeddings (PR #138, seconda meta' C-03)**: aggiunto `format_chunk_for_embedding` (`ERMES_CONTEXTUAL_EMBEDDINGS`, spento di default). Misurato il 7 dicembre sulla suite PMI con `embeddinggemma:latest`: 126/178 contro 128/178 senza contesto (parafrasi 0.882 vs 0.912) — resta spento di default.
+- **Citazioni testuali verificate carattere per carattere (PR #139, voce C-07)**: aggiunto `verify_verbatim_quotes` (`ERMES_VERIFIED_QUOTES`, spento di default) in `core/evidence_assistant.py`; se il modello inventa o attribuisce male una citazione fra virgolette, la generazione viene scartata e Ermes mostra direttamente gli estratti veri.
+- **Migrazioni numerate dello schema (PR #140, Passo 6.2)**: nuovo motore condiviso SQLite/PostgreSQL in `core/library_store/migrations.py` con tabella `schema_migrations`, testato sull'aggiornamento di un database legacy v0.1 senza perdita di documenti, ACL o versioni.
+- **Prompt `v2` del verificatore (PR #141, voce C-02)**: variante `ERMES_EVIDENCE_VERIFIER_PROMPT=v2` (default invariato `v1`). Misurato su 229 coppie (`verifier_cases.json`): con `qwen3.5:9b`, `v2` migliora precisione (`0.899 -> 0.912`), specificita' (`0.866 -> 0.887`) e `states_missing` (`7/10 -> 9/10`) mantenendo il richiamo (`0.877`).
+- **Lint ratchet e pre-commit (PR #142, voci C-26 e C-27)**: attivate le regole Ruff `DTZ` e `B904` su tutto il codice e aggiunto `.pre-commit-config.yaml`.
+- **Email Outlook `.msg` (PR #143, Passo 5.1)**: nuovo parser puro Python OLE2/CFBF in `core/msg_parser.py` (senza dipendenze GPL) con estrazione intestazioni, corpo e allegati e validazione magic bytes in `core/input_validator.py`.
+
 ## 2026-12-05 — Reranker multilingue e passaggi vicini (voci C-19 e C-05)
 
 - Il modello predefinito del reranker neurale passa da `ms-marco-MiniLM-L-6-v2` (solo inglese) a `BAAI/bge-reranker-v2-m3` (multilingue, Apache 2.0). Con il reranker acceso, suite PMI: 117 domande superate su 178 (parafrasi 0.691) contro 111 a reranker spento e 100 con MiniLM; nessuna domanda persa. Il reranker resta spento di default: richiede `torch` e circa 2,3 GB di modello.
