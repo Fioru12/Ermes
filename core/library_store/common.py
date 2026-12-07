@@ -38,6 +38,11 @@ _MAX_SQL_VARIABILI = 900
 # cambiano; su un archivio grande taglia la coda dei candidati irrilevanti.
 _MAX_KEYWORD_CANDIDATES = 1000
 
+# Candidati semantici per interrogazione, scelti dall'indice vettoriale
+# (pgvector HNSW su PostgreSQL, matrice float32 BLOB su SQLite) prima di
+# caricare il testo completo dei chunk.
+_MAX_SEMANTIC_CANDIDATES = 200
+
 
 # Common function words must not become the only "evidence" for a RAG answer.
 # This compact local-first baseline deliberately keeps a conservative bilingual

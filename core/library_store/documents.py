@@ -278,13 +278,44 @@ class DocumentsMixin(StoreBase):
             ).fetchall()
             if len(rows) != len(embeddings):
                 return 0
-            connection.executemany(
-                "UPDATE document_chunks SET embedding_json = ?, embedding_model = ? WHERE id = ?",
-                [
-                    (json.dumps(embedding, separators=(",", ":")), model_id, row["id"])
-                    for row, embedding in zip(rows, embeddings)
-                ],
-            )
+            if self._is_postgres and self._pgvector_enabled:
+                from core.postgres_backend import format_vector_for_sql
+
+                connection.executemany(
+                    "UPDATE document_chunks SET embedding_json = ?, embedding_vector = ?::vector, embedding_model = ? WHERE id = ?",
+                    [
+                        (
+                            json.dumps(embedding, separators=(",", ":")),
+                            format_vector_for_sql(embedding),
+                            model_id,
+                            row["id"],
+                        )
+                        for row, embedding in zip(rows, embeddings)
+                    ],
+                )
+            elif self._is_postgres:
+                connection.executemany(
+                    "UPDATE document_chunks SET embedding_json = ?, embedding_model = ? WHERE id = ?",
+                    [
+                        (json.dumps(embedding, separators=(",", ":")), model_id, row["id"])
+                        for row, embedding in zip(rows, embeddings)
+                    ],
+                )
+            else:
+                from core.library_embeddings import encode_vector_blob
+
+                connection.executemany(
+                    "UPDATE document_chunks SET embedding_json = ?, embedding_blob = ?, embedding_model = ? WHERE id = ?",
+                    [
+                        (
+                            json.dumps(embedding, separators=(",", ":")),
+                            encode_vector_blob(embedding),
+                            model_id,
+                            row["id"],
+                        )
+                        for row, embedding in zip(rows, embeddings)
+                    ],
+                )
             self._bump_cache_generation(connection, library_id)
         # Una ricerca memorizzata prima degli embedding era lessicale; con
         # la semantica accesa deve essere rifatta.
