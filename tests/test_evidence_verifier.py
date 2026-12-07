@@ -529,3 +529,18 @@ def test_a_neighbour_with_instructions_for_the_model_is_not_sent(attivo, monkeyp
     verify_citations("Quanto prima?", [citazione])
 
     assert chiamate[0][1] == "La richiesta va fatta con anticipo.\nAlmeno cinque giorni prima."
+
+
+def test_verifier_prompt_variant_selection(monkeypatch):
+    monkeypatch.setattr(config, "cfg", config.cfg.replace(EVIDENCE_VERIFIER_PROMPT="v1"))
+    assert verificatore._prompt_name() == "v1"
+    assert "Nel dubbio rispondi NO." in verificatore._build_prompt("Q?", "P.")
+
+    monkeypatch.setattr(config, "cfg", config.cfg.replace(EVIDENCE_VERIFIER_PROMPT="v2"))
+    assert verificatore._prompt_name() == "v2"
+    prompt_v2 = verificatore._build_prompt("Q?", "P.")
+    assert "sinonimi" in prompt_v2
+    assert "manca" in prompt_v2
+
+    monkeypatch.setattr(config, "cfg", config.cfg.replace(EVIDENCE_VERIFIER_PROMPT="inesistente"))
+    assert verificatore._prompt_name() == "v1"

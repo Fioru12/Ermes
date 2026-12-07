@@ -80,7 +80,7 @@ def run(cases: list[dict], judge: Judge, workers: int = 4) -> list[bool | None]:
         return list(executor.map(lambda case: judge(case["question"], case["passage"]), cases))
 
 
-def local_judge(model: str) -> Judge:
+def local_judge(model: str, prompt_variant: str = "") -> Judge:
     """Il giudice di produzione con Ollama, con il modello indicato."""
     import config
     from core.evidence_verifier import _passaggio_risponde
@@ -90,6 +90,8 @@ def local_judge(model: str) -> Judge:
         # cfg e' un dataclass congelato: e' il modo usato anche da
         # run_library_eval.py per cambiare un'opzione per una sola misura.
         object.__setattr__(config.cfg, "EVIDENCE_VERIFIER_MODEL", model)
+    if prompt_variant:
+        object.__setattr__(config.cfg, "EVIDENCE_VERIFIER_PROMPT", prompt_variant)
     enabled = config.cfg.PII_FILTER_ENABLED
 
     def judge(question: str, passage: str) -> bool | None:
@@ -101,6 +103,7 @@ def local_judge(model: str) -> Judge:
 def main() -> int:
     parser = argparse.ArgumentParser(description="Misura il verificatore dell'evidenza su coppie etichettate")
     parser.add_argument("--model", default="", help="Modello Ollama; vuoto = ERMES_EVIDENCE_VERIFIER_MODEL")
+    parser.add_argument("--prompt", default="", help="Variante prompt (v1, v2); vuoto = ERMES_EVIDENCE_VERIFIER_PROMPT")
     parser.add_argument("--cases", type=Path, default=CASES_PATH)
     parser.add_argument("--limit", type=int)
     parser.add_argument("--workers", type=int, default=4)
@@ -110,13 +113,18 @@ def main() -> int:
     cases = json.loads(args.cases.read_text(encoding="utf-8"))
     if args.limit:
         cases = cases[: args.limit]
-    judge = local_judge(args.model)
+    judge = local_judge(args.model, args.prompt)
     import config
-    from core.evidence_verifier import _modello
+    from core.evidence_verifier import _modello, _prompt_name
 
     start = time.monotonic()
     verdicts = run(cases, judge, args.workers)
-    report = {"model": _modello(), "ollama_host": config.cfg.OLLAMA_HOST, **score(cases, verdicts)}
+    report = {
+        "model": _modello(),
+        "prompt": _prompt_name(),
+        "ollama_host": config.cfg.OLLAMA_HOST,
+        **score(cases, verdicts),
+    }
     report["seconds"] = round(time.monotonic() - start, 1)
 
     text = json.dumps(report, ensure_ascii=False, indent=2)

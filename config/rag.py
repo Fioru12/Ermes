@@ -118,6 +118,12 @@ class RAGConfig:
             os.environ.get("ERMES_VERIFIED_QUOTES", "0").strip().lower() in {"1", "true", "yes", "on"}
         )
     )
+    # Variante del prompt del verificatore (voce C-02 / Fase 0):
+    # "v1" = prompt storico; "v2" = accetta parafrasi/regole applicabili e
+    # rifiuta esplicitamente i passaggi che dichiarano l'assenza del dato.
+    EVIDENCE_VERIFIER_PROMPT: str = field(
+        default_factory=lambda: os.environ.get("ERMES_EVIDENCE_VERIFIER_PROMPT", "v1").strip().lower() or "v1"
+    )
 
     # Memoria conversazionale per riscrittura della domanda. Le domande di
     # raffinamento ("e per i dirigenti?") vengono riscritte in forma autonoma

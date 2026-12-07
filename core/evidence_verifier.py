@@ -78,6 +78,32 @@ _ISTRUZIONE = (
     "Nel dubbio rispondi NO.\n\nDOMANDA: {domanda}\n\nPASSAGGIO: {passaggio}\n\nRisposta:"
 )
 
+_ISTRUZIONE_V2 = (
+    "Sei un verificatore di evidenza per documenti aziendali. Ti do una DOMANDA e un PASSAGGIO.\n"
+    "Rispondi UNA SOLA PAROLA: SI oppure NO.\n"
+    "Rispondi SI se il passaggio contiene l'informazione concreta che risponde alla domanda, "
+    "anche usando sinonimi, parole diverse, linguaggio formale o una regola generale applicabile al caso chiesto.\n"
+    "Rispondi NO in ciascuno di questi casi:\n"
+    "- il passaggio parla dello stesso argomento ma non contiene il dato o la regola richiesta;\n"
+    "- il passaggio dice che l'informazione manca, non e' indicata, non e' prevista o rimanda a un altro documento o contratto senza dare la risposta;\n"
+    "- il passaggio riguarda un argomento diverso.\n\n"
+    "DOMANDA: {domanda}\n\nPASSAGGIO: {passaggio}\n\nRisposta:"
+)
+
+_PROMPT_TEMPLATES: dict[str, str] = {
+    "v1": _ISTRUZIONE,
+    "v2": _ISTRUZIONE_V2,
+}
+
+
+def _prompt_name() -> str:
+    scelta = str(getattr(config.cfg, "EVIDENCE_VERIFIER_PROMPT", "v1") or "v1").strip().lower()
+    return scelta if scelta in _PROMPT_TEMPLATES else "v1"
+
+
+def _build_prompt(domanda: str, passaggio: str) -> str:
+    return _PROMPT_TEMPLATES[_prompt_name()].format(domanda=domanda, passaggio=passaggio)
+
 _TIMEOUT_SECONDI = 60.0
 
 _client: httpx.Client | None = None
@@ -112,7 +138,7 @@ def _passaggio_risponde(domanda: str, passaggio: str) -> bool | None:
             f"{config.cfg.OLLAMA_HOST.rstrip('/')}/api/generate",
             json={
                 "model": _modello(),
-                "prompt": _ISTRUZIONE.format(domanda=domanda, passaggio=passaggio),
+                "prompt": _build_prompt(domanda, passaggio),
                 "stream": False,
                 # temperature 0: la stessa coppia domanda/passaggio deve dare
                 # sempre lo stesso verdetto, altrimenti l'astensione diventa
@@ -144,7 +170,7 @@ def _passaggio_risponde_cloud(domanda: str, passaggio: str, mode: str, provider_
     """Come `_passaggio_risponde`, ma con il provider cloud approvato per la biblioteca."""
     from core.evidence_assistant import approved_provider_chat, openrouter_chat
 
-    prompt = _ISTRUZIONE.format(domanda=domanda, passaggio=passaggio)
+    prompt = _build_prompt(domanda, passaggio)
     try:
         if mode == "approved_openrouter":
             testo = openrouter_chat(_ISTRUZIONE_DI_SISTEMA, prompt, 0)
