@@ -232,18 +232,21 @@ def connect(url: str, timeout: int | None = None):
 
 
 def ensure_schema(connection) -> None:
-    """Crea lo schema PG statement-per-statement.
+    """Crea lo schema PG statement-per-statement e applica le migrazioni pendenti.
 
     psycopg non ha executescript: ogni statement va eseguito singolarmente.
     Lo split su ';' è sicuro: lo schema non contiene ';' dentro stringhe.
     Le righe di commento vengono rimosse perché, dopo lo split, restano
     attaccate allo statement seguente.
     """
+    from core.library_store.migrations import apply_migrations
+
     for raw_statement in POSTGRES_SCHEMA.split(";"):
         lines = [line for line in raw_statement.splitlines() if not line.strip().startswith("--")]
         statement = "\n".join(lines).strip()
         if statement:
             connection.execute(statement)
+    apply_migrations(connection, is_postgres=True)
     connection.commit()
 
 

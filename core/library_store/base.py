@@ -87,15 +87,27 @@ class StoreBase:
 
     def _initialize_postgres(self) -> None:
         """Inizializza lo schema PostgreSQL usando il DDL di postgres_backend."""
+        from core.library_store.migrations import apply_migrations
         from core.postgres_backend import POSTGRES_SCHEMA, enable_pgvector
 
         self._backend.execute_script(POSTGRES_SCHEMA)
+        with self._connection() as connection:
+            raw_conn = getattr(connection, "_conn", connection)
+            apply_migrations(raw_conn, is_postgres=True)
         try:
             with self._connection() as connection:
                 raw_conn = getattr(connection, "_conn", connection)
                 self._pgvector_enabled = enable_pgvector(raw_conn)
         except Exception:
             self._pgvector_enabled = False
+
+    def schema_version(self) -> int:
+        """Restituisce l'ultima versione di migrazione applicata al database."""
+        from core.library_store.migrations import current_schema_version
+
+        with self._connection() as connection:
+            raw_conn = getattr(connection, "_conn", connection)
+            return current_schema_version(raw_conn)
 
     def _initialize_sqlite(self) -> None:
         """Inizializza lo schema SQLite (comportamento storico)."""
