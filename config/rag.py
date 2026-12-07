@@ -102,6 +102,14 @@ class RAGConfig:
             os.environ.get("ERMES_EVIDENCE_VERIFIER_NEIGHBORS", "0").strip().lower() in {"1", "true", "yes", "on"}
         )
     )
+    # Voce C-07 del catalogo: in generazione con modello, richiede una breve
+    # citazione testuale fra virgolette prima di [n] e verifica carattere per
+    # carattere che compaia davvero nel passaggio citato. Spento di default.
+    VERIFIED_QUOTES_ENABLED: bool = field(
+        default_factory=lambda: (
+            os.environ.get("ERMES_VERIFIED_QUOTES", "0").strip().lower() in {"1", "true", "yes", "on"}
+        )
+    )
 
     # Memoria conversazionale per riscrittura della domanda. Le domande di
     # raffinamento ("e per i dirigenti?") vengono riscritte in forma autonoma
