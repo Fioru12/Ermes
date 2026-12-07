@@ -134,7 +134,7 @@ def _modello() -> str:
 def _passaggio_risponde(domanda: str, passaggio: str) -> bool | None:
     """True/False secondo il modello, None se la verifica non e' eseguibile."""
     try:
-        risposta = _get_http_client().post(
+        risposta = httpx.post(
             f"{config.cfg.OLLAMA_HOST.rstrip('/')}/api/generate",
             json={
                 "model": _modello(),

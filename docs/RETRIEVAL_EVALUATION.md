@@ -662,3 +662,36 @@ Suite demo (52): 40 contro 39.
 Sulla suite PMI: 12 domande perse (4 dirette, 4 parafrasi, 4 trappole su cui Ermes prima si asteneva), 2 guadagnate. Il rischio scritto nel catalogo si e' avverato: piu' testo da' al modello piccolo piu' occasioni di trovare qualcosa di "vicino" e dire SI dove doveva dire NO; e le risposte giuste non migliorano, perche' il problema misurato del 4B non e' la risposta spezzata ma le parafrasi bocciate (vedi la misura del verificatore da solo).
 
 Non applicato: l'interruttore resta spento di default. Il codice resta perche' e' piccolo e coperto da test, per rimisurarlo con un verificatore piu' forte (il 9B o un prompt nuovo). Non misurato: con il 9B, e passando i vicini al modello di risposta invece che al verificatore.
+
+### Seconda meta' di C-03: contesto documento e sezione negli embedding (7 dicembre 2026)
+
+Misura di `ERMES_CONTEXTUAL_EMBEDDINGS=1` (`format_chunk_for_embedding` in `core/library_embeddings.py`, che antepone `"Documento: <titolo> — <sezione>\n"` al solo testo passato all'embedding senza modificare l'estratto salvato). Suite PMI (178 domande), `embeddinggemma:latest` su Ollama locale:
+
+```powershell
+$env:ERMES_EMBED_MODEL_ID="embeddinggemma:latest"; $env:ERMES_CONTEXTUAL_EMBEDDINGS="1"; .\.venv-ermes\Scripts\python.exe evaluation/run_library_eval.py --suite pmi --semantic
+```
+
+| Suite PMI (178) | passate | dirette | parafrasi | astensione | colloquial | multi_doc | durata |
+|---|---|---|---|---|---|---|---|
+| Vettori senza contesto (29 nov) | **128** | 1.000 (64/64) | **0.912** (62/68) | 0.043 (2/46) | 43/49 | 49/52 | 7 min |
+| Con `ERMES_CONTEXTUAL_EMBEDDINGS=1` | 126 | 1.000 (64/64) | 0.882 (60/68) | 0.043 (2/46) | 42/49 | 48/52 | 7 min |
+
+Controlli: `semantic_search_active` e' `true` (178/178). Sui chunk brevi e gia' autocontenuti della suite PMI il prefisso diluisce leggermente il peso della frase centrale (-2 parafrasi). **Non applicato**: `ERMES_CONTEXTUAL_EMBEDDINGS` resta spento di default.
+
+### Prompt v2 del verificatore sulle 229 coppie C-01 (7 dicembre 2026)
+
+Variante `ERMES_EVIDENCE_VERIFIER_PROMPT=v2` (`core/evidence_verifier.py`): accetta esplicitamente sinonimi, parafrasi e regole generali applicabili al caso chiesto, e vieta esplicitamente i passaggi che dichiarano l'assenza del dato o rimandano ad altri documenti.
+
+```powershell
+.\.venv-ermes\Scripts\python.exe evaluation/run_verifier_eval.py --model qwen3.5:9b --prompt v2 --workers 1
+.\.venv-ermes\Scripts\python.exe evaluation/run_verifier_eval.py --model qwen3.5:4b --prompt v2 --workers 1
+```
+
+| 229 coppie (`verifier_cases.json`) | richiamo | precisione | specificita' | `states_missing` bocciati | errori Ollama 500 | durata |
+|---|---|---|---|---|---|---|
+| `qwen3.5:9b` + `v1` (29 nov) | 0.879 (116/132) | 0.899 | 0.866 (84/97) | 7/10 | 0 | 236 s |
+| **`qwen3.5:9b` + `v2`** | 0.877 (114/130) | **0.912** | **0.887** (86/97) | **9/10** | 2 | 117 s |
+| `qwen3.5:4b` + `v1` (29 nov) | 0.606 (80/132) | 0.930 | 0.938 (91/97) | 10/10 | 0 | 162 s |
+| `qwen3.5:4b` + `v2` | 0.632 (74/117) | 0.881 | 0.889 (80/90) | 10/10 | 22 | 220 s |
+
+Nota sugli errori: durante la corsa del 7 dicembre il runner locale di Ollama ha restituito errori HTTP 500 intermittenti (2 su 229 con `9b`, 22 su 229 con `4b`); le chiamate fallite sono escluse dal denominatore come previsto da `run_verifier_eval.py`. Lettura: su `qwen3.5:9b`, `v2` migliora precisione (+1.3%), specificita' (+2.1%) e soprattutto il controllo decisivo `states_missing` (da 7/10 a **9/10**) senza perdere richiamo; su `qwen3.5:4b` il guadagno di richiamo resta modesto (limite di capacita' del 4B). Il default resta `v1` finche' Nicolò non decide se passare a `v2` dopo una prova end-to-end sulla suite PMI con `9b`.
