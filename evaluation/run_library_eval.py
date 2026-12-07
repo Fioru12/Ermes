@@ -20,7 +20,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from config import cfg
 from core.evidence_verifier import verify_citations
-from core.library_embeddings import embed_texts
+from core.library_embeddings import embed_texts, format_chunk_for_embedding
 from core.library_store import LibraryStore
 
 ROOT = Path(__file__).resolve().parent
@@ -177,7 +177,9 @@ def build_demo_store(database_path: Path) -> tuple[LibraryStore, dict[str, str]]
         # compare against and silently stays in keyword mode regardless of
         # --semantic or Ollama's availability — found while trying to actually
         # measure the semantic recall number this script was built to report.
-        embeddings = embed_texts([text for text, _ in chunks])
+        embeddings = embed_texts(
+            [format_chunk_for_embedding(text, filename, locator) for text, locator in chunks]
+        )
         if embeddings:
             store.store_chunk_embeddings(library["id"], document["id"], embeddings, cfg.EMBED_MODEL_ID)
     return store, libraries
@@ -204,7 +206,9 @@ def build_pmi_store(database_path: Path) -> tuple[LibraryStore, dict[str, str]]:
             document = store.add_document(
                 library["id"], file.name, media_type, content, f"/pmi/{folder.name}/{file.name}", chunks=chunks
             )
-            embeddings = embed_texts([text for text, _ in chunks])
+            embeddings = embed_texts(
+                [format_chunk_for_embedding(text, file.name, locator) for text, locator in chunks]
+            )
             if embeddings:
                 store.store_chunk_embeddings(library["id"], document["id"], embeddings, cfg.EMBED_MODEL_ID)
     return store, libraries

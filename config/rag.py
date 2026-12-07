@@ -102,6 +102,14 @@ class RAGConfig:
             os.environ.get("ERMES_EVIDENCE_VERIFIER_NEIGHBORS", "0").strip().lower() in {"1", "true", "yes", "on"}
         )
     )
+    # Seconda meta' di C-03: include titolo documento e sezione nel testo
+    # passato all'embedding senza modificare l'estratto mostrato all'utente.
+    # Spento di default finche' non e' misurato sulla suite PMI.
+    CONTEXTUAL_EMBEDDINGS_ENABLED: bool = field(
+        default_factory=lambda: (
+            os.environ.get("ERMES_CONTEXTUAL_EMBEDDINGS", "0").strip().lower() in {"1", "true", "yes", "on"}
+        )
+    )
 
     # Memoria conversazionale per riscrittura della domanda. Le domande di
     # raffinamento ("e per i dirigenti?") vengono riscritte in forma autonoma

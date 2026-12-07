@@ -7,7 +7,7 @@ from pathlib import Path
 
 from config import cfg
 from core.document_parser import DocumentParseError, chunk_source_units, extract_source_units
-from core.library_embeddings import embed_texts
+from core.library_embeddings import embed_texts, format_chunk_for_embedding
 from core.library_store import LibraryStore, resolve_storage_path
 
 
@@ -64,7 +64,10 @@ def process_claimed_job(store: LibraryStore, job: dict, storage_root: str | Path
         batch_size = 16
         all_embeddings = []
         for i in range(0, total_chunks, batch_size):
-            batch = [text for text, _ in chunks[i : i + batch_size]]
+            batch = [
+                format_chunk_for_embedding(text, document["filename"], locator)
+                for text, locator in chunks[i : i + batch_size]
+            ]
             batch_embs = embed_texts(batch)
             all_embeddings.extend(batch_embs)
             store.update_job_progress(

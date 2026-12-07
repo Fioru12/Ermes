@@ -42,7 +42,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from config import cfg  # noqa: E402
 from core.evidence_verifier import verify_citations  # noqa: E402
-from core.library_embeddings import embed_texts  # noqa: E402
+from core.library_embeddings import embed_texts, format_chunk_for_embedding  # noqa: E402
 from evaluation.run_library_eval import (  # noqa: E402
     GOLD_SET_PATH,
     _recall,
@@ -74,7 +74,9 @@ def aggiungi_rumore(store, library_id: str, paragrafi: list[str], semantic: bool
         nome = f"documento-archivio-{indice // 10:03d}.md"
         documento = store.add_document(library_id, nome, "text/markdown", contenuto, f"/archivio/{nome}", chunks=chunks)
         if semantic:
-            vettori = embed_texts([testo for testo, _ in chunks])
+            vettori = embed_texts(
+                [format_chunk_for_embedding(testo, nome, locator) for testo, locator in chunks]
+            )
             if vettori:
                 store.store_chunk_embeddings(library_id, documento["id"], vettori, cfg.EMBED_MODEL_ID)
         inseriti += len(blocco)
