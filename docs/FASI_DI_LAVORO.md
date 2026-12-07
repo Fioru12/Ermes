@@ -120,14 +120,14 @@ cd frontend; npm run lint; npm run build; npm test
 
 | Fase | Contenuto | Stato |
 |---|---|---|
-| 0 | Misurare ibrida + verifica sulla suite PMI | misurato il 29 novembre 2026 (0.1–0.3): default invariato, il verificatore scarta troppo. 0.4 (C-01) fatto: il 4B boccia le parafrasi, il 9B tiene le parafrasi ma promuove 3/10 passaggi che dichiarano l'assenza. Prossimo: prompt |
+| 0 | Misurare ibrida + verifica sulla suite PMI | misurato il 29 nov (0.1–0.4) e il 7 dic (prompt `v2`, PR #141): su `qwen3.5:9b`, `v2` migliora precisione (0.912), specificita' (0.887) e `states_missing` (9/10); `4b` resta limitato sulle parafrasi (0.632). Default invariati fino a decisione di Nicolò |
 | 1 | Permessi NTFS nel connettore cartelle | fatto il 28 novembre 2026 per connettore cartelle (PR #117) e fonti (1.7). Fatte anche le cancellazioni delle fonti (1.8). Mancano: prova su una condivisione vera (1.4), Confluence |
-| 2 | Installer senza prerequisiti | da fare |
-| 3 | Utenti pilota e domande vere nel gold set | da fare |
-| 4 | Qualità del recupero (reranker, contesto, riformulazioni) | da fare |
-| 5 | Email: file `.msg` e connettore IMAP | da fare |
-| 6 | Evidenziazione nel PDF e migrazioni dello schema | da fare |
-| 7 | Pulizia del codice (lint, controlli prima del commit) | da fare, in parallelo |
+| 2 | Installer senza prerequisiti | bloccato (attende decisione di Nicolò su Tesseract OCR e prova in Windows Sandbox) |
+| 3 | Utenti pilota e domande vere nel gold set | da fare (lavoro con utenti pilota reali; `GET /api/analytics/gold-set-candidates` gia' pronto) |
+| 4 | Qualità del recupero (motore vettoriale, C-03, C-04, C-05, C-07, C-08, C-17, C-19) | fatto (7 dicembre 2026): motore vettoriale `float32` BLOB + `pgvector` (PR #136, 58,5x piu' veloce), tabelle Markdown C-08 + Docling C-17 (PR #137), contextual embeddings C-03 (PR #138, misurato: resta spento), citazioni testuali C-07 (PR #139), prompt `v2` C-02 (in PR #141) |
+| 5 | Email: file `.msg` e connettore IMAP | Passo 5.1 (`.msg` puro Python senza GPL) in PR #143; Passo 5.2 (IMAP) bloccato (attende decisione privacy di Nicolò) |
+| 6 | Evidenziazione nel PDF e migrazioni dello schema | Passo 6.1 (C-06) fatto il 4 dic; Passo 6.2 (`schema_migrations`) in PR #140 (CI verde); Passo 6.3 (C-15, C-16) fatto il 4 dic |
+| 7 | Pulizia del codice (lint, controlli prima del commit) | Passi 7.1 (`DTZ`/`B904`, C-26) e 7.2 (`.pre-commit-config.yaml`, C-27) in PR #142; Passo 7.3 (C-28) attende decisione di Nicolò |
 
 Valori ammessi: `da fare`, `in corso (branch ...)`, `in PR (#...)`, `fatto (data)`,
 `bloccato (motivo)`.
