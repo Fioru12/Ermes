@@ -65,6 +65,7 @@ def initialize_sqlite_schema(connection) -> None:
             text TEXT NOT NULL,
             source_locator TEXT NOT NULL DEFAULT '',
             embedding_json TEXT NOT NULL DEFAULT '',
+            embedding_blob BLOB,
             embedding_model TEXT NOT NULL DEFAULT '',
             created_at TEXT NOT NULL,
             UNIQUE(document_id, ordinal)
@@ -206,6 +207,8 @@ def initialize_sqlite_schema(connection) -> None:
         connection.execute("ALTER TABLE document_chunks ADD COLUMN source_locator TEXT NOT NULL DEFAULT ''")
     if "embedding_json" not in chunk_columns:
         connection.execute("ALTER TABLE document_chunks ADD COLUMN embedding_json TEXT NOT NULL DEFAULT ''")
+    if "embedding_blob" not in chunk_columns:
+        connection.execute("ALTER TABLE document_chunks ADD COLUMN embedding_blob BLOB")
     if "embedding_model" not in chunk_columns:
         connection.execute("ALTER TABLE document_chunks ADD COLUMN embedding_model TEXT NOT NULL DEFAULT ''")
     job_columns = {row[1] for row in connection.execute("PRAGMA table_info(ingestion_jobs)")}
