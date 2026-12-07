@@ -69,7 +69,7 @@ class LocalStorageProvider(StorageProvider):
         try:
             resolved.relative_to(self._root)
         except ValueError:
-            raise ValueError(f"Percorso illegale fuori dalla storage root: {storage_path}")
+            raise ValueError(f"Percorso illegale fuori dalla storage root: {storage_path}") from None
         return resolved
 
     def save(self, storage_path: str, content: bytes) -> str:

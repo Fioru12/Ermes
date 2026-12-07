@@ -178,4 +178,4 @@ def automation_ingest(
         }
     except Exception as e:
         _logger.error("Errore durante l'ingestione automation: %s", e)
-        raise HTTPException(status_code=500, detail=f"Errore durante l'ingestione: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Errore durante l'ingestione: {str(e)}") from e

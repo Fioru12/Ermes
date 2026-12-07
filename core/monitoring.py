@@ -6,13 +6,13 @@ Metriche di audit per Ermes.
 import json
 import os
 from collections import defaultdict
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 
 
 def analyze_audit(audit_file: str, days: int = 30) -> dict:
     if not os.path.exists(audit_file):
         return {"total_actions": 0, "actions_by_type": {}, "top_users": []}
-    week_ago = datetime.now() - timedelta(days=days)
+    week_ago = datetime.now(UTC) - timedelta(days=days)
     total = 0
     actions_by_type: dict[str, int] = defaultdict(int)
     users_count: dict[str, int] = defaultdict(int)
@@ -32,6 +32,8 @@ def analyze_audit(audit_file: str, days: int = 30) -> dict:
                 ts = entry.get("ts", "")
                 try:
                     entry_time = datetime.fromisoformat(ts)
+                    if entry_time.tzinfo is None:
+                        entry_time = entry_time.replace(tzinfo=UTC)
                     if entry_time < week_ago:
                         continue
                 except (ValueError, TypeError):

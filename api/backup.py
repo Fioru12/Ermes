@@ -35,7 +35,7 @@ async def create_backup(_auth: dict = Depends(_require_role("admin"))):
         return BackupResponse(success=True, message="Backup creato", data=result)
     except Exception as e:
         _logger.error("Backup fallito: %s", e)
-        raise HTTPException(status_code=500, detail=f"Backup fallito: {e}")
+        raise HTTPException(status_code=500, detail=f"Backup fallito: {e}") from e
 
 
 @router.get("/backup/list", tags=["Backup"], summary="Elenca backup disponibili")
@@ -62,10 +62,10 @@ async def restore_backup(backup_name: str, dry_run: bool = False, _auth: dict = 
             data=result,
         )
     except FileNotFoundError as e:
-        raise HTTPException(status_code=404, detail=str(e))
+        raise HTTPException(status_code=404, detail=str(e)) from e
     except Exception as e:
         _logger.error("Restore fallito: %s", e)
-        raise HTTPException(status_code=500, detail=f"Restore fallito: {e}")
+        raise HTTPException(status_code=500, detail=f"Restore fallito: {e}") from e
 
 
 @router.get("/backup/status", tags=["Backup"], summary="Stato sistema backup")

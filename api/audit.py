@@ -38,8 +38,8 @@ def _rotate_audit_logs(audit_file: str, retention_days: int = 90) -> int:
     """Archivia gli entry più vecchi di retention_days in un file .archive."""
     if not os.path.exists(audit_file):
         return 0
-    cutoff_naive = datetime.now() - timedelta(days=retention_days)
     cutoff_aware = datetime.now(UTC) - timedelta(days=retention_days)
+    cutoff_naive = cutoff_aware.replace(tzinfo=None)
     kept = []
     archived = []
     with open(audit_file, encoding="utf-8") as f:
@@ -153,8 +153,8 @@ async def audit_export(
     if not os.path.exists(audit_file):
         return {"entries": [], "total": 0}
 
-    cutoff_naive = datetime.now() - timedelta(days=days)
     cutoff_aware = datetime.now(UTC) - timedelta(days=days)
+    cutoff_naive = cutoff_aware.replace(tzinfo=None)
     entries = []
     with open(audit_file, encoding="utf-8") as f:
         for line in f:

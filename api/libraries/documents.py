@@ -521,7 +521,7 @@ def reindex_library_document(
     except Exception:
         source_path = resolve_storage_path(document["storage_path"], cfg.LIBRARY_STORAGE_DIR)
         if not source_path.is_file():
-            raise HTTPException(status_code=409, detail="Originale non disponibile: impossibile reindicizzare")
+            raise HTTPException(status_code=409, detail="Originale non disponibile: impossibile reindicizzare") from None
         content = source_path.read_bytes()
 
     try:
@@ -630,7 +630,7 @@ def restore_document_version(
     except Exception:
         source_path = resolve_storage_path(source["storage_path"], cfg.LIBRARY_STORAGE_DIR)
         if not source_path.is_file():
-            raise HTTPException(status_code=409, detail="Originale della versione non disponibile")
+            raise HTTPException(status_code=409, detail="Originale della versione non disponibile") from None
         content = source_path.read_bytes()
     try:
         source_units = extract_source_units(source["filename"], content)
