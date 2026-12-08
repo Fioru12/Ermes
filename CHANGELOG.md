@@ -2,6 +2,14 @@
 
 Registro leggibile del lavoro su questo progetto. Per i finding tecnici completi, [docs/AUDIT_2026-08-19.md](docs/AUDIT_2026-08-19.md) e [docs/CODE_REVIEW.md](docs/CODE_REVIEW.md). La roadmap per fasi e il registro delle sessioni (`ROADMAP_V2.md`, `WORK_PROGRESS.md`) sono stati tolti dall'albero pubblico il 18 settembre 2026: la cronologia Git li conserva.
 
+## 2026-12-09 — Backup e ripristino
+
+- **Backup con l'app in uso.** Il database e' in modalita' WAL e si copiava solo il file principale: con una lettura in corso l'archivio risultava riuscito ma conteneva 0 documenti su 20 (misurato). Ora ogni database SQLite entra con la funzione di backup di SQLite. Un backup interrotto non lascia piu' un archivio nell'elenco.
+- **Ripristino.** Su Windows falliva con "Accesso negato" se il database era aperto, e il vecchio file `-wal` non veniva considerato. Ora si ripristina attraverso SQLite.
+- **`scripts/backup.py`.** Non salvava ne' la biblioteca (`data/`) ne' i documenti caricati (`storage/`), e metteva `.env` con le password nell'archivio. Ora salva i primi due e non il terzo.
+- **PostgreSQL.** Il backup segnala che il database non e' nell'archivio.
+- Gli archivi fatti prima di oggi possono essere incompleti: farne uno nuovo.
+
 ## 2026-12-08 — Difetti trovati rivedendo il lavoro del 7 dicembre
 
 - **File .msg e memoria.** Molti stream potevano puntare agli stessi settori: un file di 1 MB ne faceva occupare 212 in lettura (misurato con 200 stream). Ora la somma di quello che si legge non puo' superare il file, e il file ostile viene rifiutato. Non ancora provato con .msg veri prodotti da Outlook: i test usano file costruiti a mano.
