@@ -21,7 +21,7 @@ dependencies = [
     "pypdf>=6.21.4",
     "numpy>=2.0",
     "python-dotenv>=1.2.4",
-    "filelock>=4.2.1",
+    "filelock>=4.3.0",
     "prometheus-client>=0.20",
 ]
 
