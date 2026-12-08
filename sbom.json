@@ -1,8 +1,8 @@
 {
   "components": [
     {
-      "bom-ref": "requirements-L57",
-      "description": "requirements line 57: PyJWT[crypto]==2.15.1",
+      "bom-ref": "requirements-L60",
+      "description": "requirements line 60: PyJWT[crypto]==2.15.1",
       "externalReferences": [
         {
           "comment": "implicit dist url",
@@ -22,8 +22,8 @@
       "version": "2.15.1"
     },
     {
-      "bom-ref": "requirements-L69",
-      "description": "requirements line 69: argon2-cffi==25.1.0",
+      "bom-ref": "requirements-L72",
+      "description": "requirements line 72: argon2-cffi==25.1.0",
       "externalReferences": [
         {
           "comment": "implicit dist url",
@@ -37,8 +37,8 @@
       "version": "25.1.0"
     },
     {
-      "bom-ref": "requirements-L41",
-      "description": "requirements line 41: defusedxml==0.7.1",
+      "bom-ref": "requirements-L44",
+      "description": "requirements line 44: defusedxml==0.7.1",
       "externalReferences": [
         {
           "comment": "implicit dist url",
@@ -67,8 +67,8 @@
       "version": "0.162.0"
     },
     {
-      "bom-ref": "requirements-L66",
-      "description": "requirements line 66: filelock==4.2.1",
+      "bom-ref": "requirements-L69",
+      "description": "requirements line 69: filelock==4.2.1",
       "externalReferences": [
         {
           "comment": "implicit dist url",
@@ -82,8 +82,8 @@
       "version": "4.2.1"
     },
     {
-      "bom-ref": "requirements-L52",
-      "description": "requirements line 52: httpx==0.28.1",
+      "bom-ref": "requirements-L55",
+      "description": "requirements line 55: httpx==0.28.1",
       "externalReferences": [
         {
           "comment": "implicit dist url",
@@ -97,8 +97,8 @@
       "version": "0.28.1"
     },
     {
-      "bom-ref": "requirements-L75",
-      "description": "requirements line 75: langfuse==4.18.0",
+      "bom-ref": "requirements-L78",
+      "description": "requirements line 78: langfuse==4.18.0",
       "externalReferences": [
         {
           "comment": "implicit dist url",
@@ -112,8 +112,23 @@
       "version": "4.18.0"
     },
     {
-      "bom-ref": "requirements-L87",
-      "description": "requirements line 87: prometheus-client==0.26.0",
+      "bom-ref": "requirements-L27",
+      "description": "requirements line 27: numpy==2.4.6",
+      "externalReferences": [
+        {
+          "comment": "implicit dist url",
+          "type": "distribution",
+          "url": "https://pypi.org/simple/numpy/"
+        }
+      ],
+      "name": "numpy",
+      "purl": "pkg:pypi/numpy@2.4.6",
+      "type": "library",
+      "version": "2.4.6"
+    },
+    {
+      "bom-ref": "requirements-L90",
+      "description": "requirements line 90: prometheus-client==0.26.0",
       "externalReferences": [
         {
           "comment": "implicit dist url",
@@ -127,8 +142,8 @@
       "version": "0.26.0"
     },
     {
-      "bom-ref": "requirements-L63",
-      "description": "requirements line 63: psycopg[binary]==3.3.6",
+      "bom-ref": "requirements-L66",
+      "description": "requirements line 66: psycopg[binary]==3.3.6",
       "externalReferences": [
         {
           "comment": "implicit dist url",
@@ -164,7 +179,7 @@
     },
     {
       "bom-ref": "requirements-L24",
-      "description": "requirements line 24: pypdf==6.21.2",
+      "description": "requirements line 24: pypdf==6.21.4",
       "externalReferences": [
         {
           "comment": "implicit dist url",
@@ -173,13 +188,13 @@
         }
       ],
       "name": "pypdf",
-      "purl": "pkg:pypi/pypdf@6.21.2",
+      "purl": "pkg:pypi/pypdf@6.21.4",
       "type": "library",
-      "version": "6.21.2"
+      "version": "6.21.4"
     },
     {
-      "bom-ref": "requirements-L30",
-      "description": "requirements line 30: pypdfium2==5.14.0",
+      "bom-ref": "requirements-L33",
+      "description": "requirements line 33: pypdfium2==5.14.0",
       "externalReferences": [
         {
           "comment": "implicit dist url",
@@ -193,8 +208,8 @@
       "version": "5.14.0"
     },
     {
-      "bom-ref": "requirements-L31",
-      "description": "requirements line 31: pytesseract==0.3.13",
+      "bom-ref": "requirements-L34",
+      "description": "requirements line 34: pytesseract==0.3.13",
       "externalReferences": [
         {
           "comment": "implicit dist url",
@@ -208,8 +223,8 @@
       "version": "0.3.13"
     },
     {
-      "bom-ref": "requirements-L78",
-      "description": "requirements line 78: pytest==9.1.1",
+      "bom-ref": "requirements-L81",
+      "description": "requirements line 81: pytest==9.1.1",
       "externalReferences": [
         {
           "comment": "implicit dist url",
@@ -223,8 +238,8 @@
       "version": "9.1.1"
     },
     {
-      "bom-ref": "requirements-L80",
-      "description": "requirements line 80: pytest-asyncio==1.4.1",
+      "bom-ref": "requirements-L83",
+      "description": "requirements line 83: pytest-asyncio==1.4.1",
       "externalReferences": [
         {
           "comment": "implicit dist url",
@@ -238,8 +253,8 @@
       "version": "1.4.1"
     },
     {
-      "bom-ref": "requirements-L86",
-      "description": "requirements line 86: pytest-benchmark==5.3.0",
+      "bom-ref": "requirements-L89",
+      "description": "requirements line 89: pytest-benchmark==5.3.0",
       "externalReferences": [
         {
           "comment": "implicit dist url",
@@ -253,8 +268,8 @@
       "version": "5.3.0"
     },
     {
-      "bom-ref": "requirements-L79",
-      "description": "requirements line 79: pytest-timeout==2.4.0",
+      "bom-ref": "requirements-L82",
+      "description": "requirements line 82: pytest-timeout==2.4.0",
       "externalReferences": [
         {
           "comment": "implicit dist url",
@@ -283,8 +298,8 @@
       "version": "1.2.0"
     },
     {
-      "bom-ref": "requirements-L49",
-      "description": "requirements line 49: python-dotenv==1.2.4",
+      "bom-ref": "requirements-L52",
+      "description": "requirements line 52: python-dotenv==1.2.4",
       "externalReferences": [
         {
           "comment": "implicit dist url",
@@ -313,8 +328,8 @@
       "version": "0.0.32"
     },
     {
-      "bom-ref": "requirements-L46",
-      "description": "requirements line 46: pywin32==311; sys_platform == \"win32\"",
+      "bom-ref": "requirements-L49",
+      "description": "requirements line 49: pywin32==311; sys_platform == \"win32\"",
       "externalReferences": [
         {
           "comment": "implicit dist url",
@@ -328,8 +343,8 @@
       "version": "311"
     },
     {
-      "bom-ref": "requirements-L35",
-      "description": "requirements line 35: striprtf==0.0.35",
+      "bom-ref": "requirements-L38",
+      "description": "requirements line 38: striprtf==0.0.35",
       "externalReferences": [
         {
           "comment": "implicit dist url",
@@ -375,19 +390,19 @@
       "ref": "requirements-L24"
     },
     {
-      "ref": "requirements-L30"
+      "ref": "requirements-L27"
     },
     {
-      "ref": "requirements-L31"
+      "ref": "requirements-L33"
     },
     {
-      "ref": "requirements-L35"
+      "ref": "requirements-L34"
     },
     {
-      "ref": "requirements-L41"
+      "ref": "requirements-L38"
     },
     {
-      "ref": "requirements-L46"
+      "ref": "requirements-L44"
     },
     {
       "ref": "requirements-L49"
@@ -399,13 +414,13 @@
       "ref": "requirements-L52"
     },
     {
-      "ref": "requirements-L57"
+      "ref": "requirements-L55"
     },
     {
       "ref": "requirements-L6"
     },
     {
-      "ref": "requirements-L63"
+      "ref": "requirements-L60"
     },
     {
       "ref": "requirements-L66"
@@ -417,26 +432,29 @@
       "ref": "requirements-L7"
     },
     {
-      "ref": "requirements-L75"
+      "ref": "requirements-L72"
     },
     {
       "ref": "requirements-L78"
     },
     {
-      "ref": "requirements-L79"
+      "ref": "requirements-L81"
     },
     {
-      "ref": "requirements-L80"
+      "ref": "requirements-L82"
     },
     {
-      "ref": "requirements-L86"
+      "ref": "requirements-L83"
     },
     {
-      "ref": "requirements-L87"
+      "ref": "requirements-L89"
+    },
+    {
+      "ref": "requirements-L90"
     }
   ],
   "metadata": {
-    "timestamp": "2026-11-28T02:14:43.059106+00:00",
+    "timestamp": "2026-12-08T16:38:03.534195+00:00",
     "tools": {
       "components": [
         {
@@ -540,7 +558,7 @@
       ]
     }
   },
-  "serialNumber": "urn:uuid:0d933eca-1e53-4cb7-8072-74555f1683b9",
+  "serialNumber": "urn:uuid:6997736b-3b9d-4f69-88bb-4cdf044604b9",
   "version": 1,
   "$schema": "http://cyclonedx.org/schema/bom-1.6.schema.json",
   "bomFormat": "CycloneDX",

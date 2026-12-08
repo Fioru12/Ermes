@@ -29,7 +29,8 @@ _SYSTEM_PROMPT_QUOTES = (
     "presa dal passaggio subito prima del marcatore [n], per esempio: «testo esatto» [1]."
 )
 
-_QUOTE_CITATION_RE = re.compile(r"(?:«([^»]{4,})»|\"([^\"]{4,})\")\s*\[(\d+)\]")
+_QUOTE_RE = re.compile("«([^»]*)»|\u201c([^\u201d]*)\u201d|\"([^\"]*)\"")
+_MARKER_GROUP_RE = re.compile(r"(?:\[\d+\]\s*)+")
 
 
 def _normalize_for_quote_match(text: str) -> str:
@@ -39,31 +40,33 @@ def _normalize_for_quote_match(text: str) -> str:
 
 
 def verify_verbatim_quotes(answer: str, citations: list[dict]) -> tuple[bool, list[dict]]:
-    """Verifica carattere per carattere che ogni citazione testuale esista nel passaggio [n] (C-07).
+    """Verifica che OGNI testo fra virgolette esista nel passaggio citato dopo di lui (C-07).
 
-    Restituisce ``(tutte_valide, dettagli)``. Se non c'e' alcuna citazione
-    testuale o anche una sola citazione non compare nel passaggio indicato,
-    restituisce ``False``.
+    Il passaggio e' quello del primo marcatore [n] che segue la citazione, anche
+    se in mezzo ci sono altre parole (con piu' marcatori vicini ne basta uno).
+    Una citazione senza marcatore dopo non e' verificabile e conta come falsa.
+    Restituisce ``(tutte_valide, dettagli)``; senza citazioni, ``False``.
+    Le frasi fuori dalle virgolette non vengono controllate.
     """
-    matches = list(_QUOTE_CITATION_RE.finditer(answer))
-    if not matches:
-        return False, []
     details: list[dict] = []
-    all_valid = True
-    for m in matches:
-        quote = (m.group(1) or m.group(2) or "").strip()
-        marker = int(m.group(3))
-        if marker < 1 or marker > len(citations):
-            details.append({"marker": marker, "quote": quote, "matched": False})
-            all_valid = False
+    for m in _QUOTE_RE.finditer(answer):
+        quote = (m.group(1) or m.group(2) or m.group(3) or "").strip()
+        quote_norm = _normalize_for_quote_match(quote).strip(" .,;:")
+        if not quote_norm:
             continue
-        excerpt_norm = _normalize_for_quote_match(str(citations[marker - 1].get("excerpt", "")))
-        quote_norm = _normalize_for_quote_match(quote)
-        matched = bool(quote_norm) and quote_norm in excerpt_norm
-        details.append({"marker": marker, "quote": quote, "matched": matched})
-        if not matched:
-            all_valid = False
-    return all_valid, details
+        group = _MARKER_GROUP_RE.search(answer, m.end())
+        markers = [int(n) for n in re.findall(r"\d+", group.group(0))] if group else []
+        # Parole intere: "30 euro" non deve risultare presente in "130 euro".
+        pattern = re.compile(rf"(?<!\w){re.escape(quote_norm)}(?!\w)")
+        found = [
+            n
+            for n in markers
+            if 1 <= n <= len(citations)
+            and pattern.search(_normalize_for_quote_match(str(citations[n - 1].get("excerpt", ""))))
+        ]
+        marker = found[0] if found else (markers[0] if markers else 0)
+        details.append({"marker": marker, "quote": quote, "matched": bool(found)})
+    return bool(details) and all(d["matched"] for d in details), details
 
 
 def _active_system_prompt() -> str:

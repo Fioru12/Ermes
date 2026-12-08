@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 import sqlite3
 import threading
 import uuid
@@ -33,6 +34,9 @@ def default_assistant_mode() -> str:
     if mode == "approved_openrouter" and config.cfg.LIBRARY_CLOUD_CONSENT and config.cfg.OPENROUTER_API_KEY:
         return mode
     return "evidence_only"
+
+
+logger = logging.getLogger(__name__)
 
 
 class StoreBase:
@@ -88,7 +92,7 @@ class StoreBase:
     def _initialize_postgres(self) -> None:
         """Inizializza lo schema PostgreSQL usando il DDL di postgres_backend."""
         from core.library_store.migrations import apply_migrations
-        from core.postgres_backend import POSTGRES_SCHEMA, enable_pgvector
+        from core.postgres_backend import POSTGRES_SCHEMA, enable_pgvector, sync_vector_embeddings
 
         self._backend.execute_script(POSTGRES_SCHEMA)
         with self._connection() as connection:
@@ -98,7 +102,14 @@ class StoreBase:
             with self._connection() as connection:
                 raw_conn = getattr(connection, "_conn", connection)
                 self._pgvector_enabled = enable_pgvector(raw_conn)
+                # I passaggi indicizzati prima di pgvector hanno solo il JSON:
+                # senza copiarli sparirebbero dalla ricerca per significato
+                # appena un documento nuovo ha il suo vettore.
+                while self._pgvector_enabled and sync_vector_embeddings(raw_conn):
+                    pass
         except Exception:
+            # Copia incompleta: meglio il percorso JSON, piu' lento ma intero.
+            logger.warning("pgvector non utilizzabile, ricerca sui vettori JSON", exc_info=True)
             self._pgvector_enabled = False
 
     def schema_version(self) -> int:

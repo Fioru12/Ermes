@@ -22,6 +22,9 @@ python-docx==1.2.0
 # ingresso non fidato per definizione: e' il posto peggiore dove restare
 # indietro di sei versioni correttive.
 pypdf==6.21.4
+# Punteggio dei vettori della ricerca semantica: senza NumPy lo stesso calcolo
+# in Python puro e' circa 25 volte piu' lento (core/library_embeddings.py).
+numpy==2.4.6
 # OCR delle pagine PDF senza livello testo (scansioni): pypdfium2 rasterizza
 # la pagina (pdfium incluso nella wheel, nessuna dipendenza di sistema),
 # pytesseract la passa al binario Tesseract, che sta nel Dockerfile. Senza

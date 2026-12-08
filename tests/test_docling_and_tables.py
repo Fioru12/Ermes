@@ -106,3 +106,20 @@ def test_extract_source_units_uses_docling_and_falls_back_cleanly(monkeypatch):
     fallback_units = extract_source_units("listino.pdf", b"%PDF-1.4")
     assert len(fallback_units) == 1
     assert "Contenuto estratto dal parser interno." in fallback_units[0].text
+
+
+def test_docling_citations_keep_the_page_number():
+    from core.docling_extractor import _PAGE_BREAK, _markdown_to_units
+
+    units = _markdown_to_units(f"# Ferie\n\nPrima pagina.\n\n{_PAGE_BREAK}\n\nSeconda pagina.")
+
+    assert [(u.locator, u.text) for u in units] == [
+        ("Sezione: Ferie (Docling), Pagina 1", "Prima pagina."),
+        ("Sezione: Ferie (Docling), Pagina 2", "Seconda pagina."),
+    ]
+
+
+def test_docling_does_not_invent_a_page_number_without_page_breaks():
+    from core.docling_extractor import _markdown_to_units
+
+    assert _markdown_to_units("# Ferie\n\nTesto.")[0].locator == "Sezione: Ferie (Docling)"

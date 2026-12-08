@@ -9,10 +9,18 @@ services:
       - "127.0.0.1:5001:5001"
     environment:
       - DOCLING_SERVE_ENABLE_UI=0
+    networks:
+      - ermes-network
 
-  ermes:
+  app:
     environment:
       - ERMES_DOCLING_URL=http://docling:5001
       - ERMES_DOCLING_TIMEOUT_SECONDS=60
     depends_on:
       - docling
+
+  # Il worker (profilo "worker") legge i documenti: gli serve lo stesso indirizzo.
+  worker:
+    environment:
+      - ERMES_DOCLING_URL=http://docling:5001
+      - ERMES_DOCLING_TIMEOUT_SECONDS=60

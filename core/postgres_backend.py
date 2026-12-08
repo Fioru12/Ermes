@@ -303,10 +303,14 @@ def search_chunks_vector(
     where_parts = [
         "d.library_id = %(library_id)s",
         "c.embedding_vector IS NOT NULL",
+        # Dopo un cambio di modello restano vettori di un'altra lunghezza:
+        # confrontarli e' un errore SQL che lascerebbe la transazione a meta'.
+        "vector_dims(c.embedding_vector) = %(dim)s",
     ]
     params: dict[str, object] = {
         "library_id": library_id,
         "query_vec": vec_literal,
+        "dim": len(query_vector),
         "limit": top_k,
     }
     if document_ids:
@@ -349,7 +353,8 @@ def sync_vector_embeddings(connection, batch_size: int = 500) -> int:
         SELECT id, embedding_json
         FROM document_chunks
         WHERE embedding_vector IS NULL
-          AND embedding_json IS NOT NULL
+          AND CASE WHEN jsonb_typeof(embedding_json) = 'array'
+                   THEN jsonb_array_length(embedding_json) ELSE 0 END > 0
         LIMIT %(batch_size)s
         """,
         {"batch_size": batch_size},

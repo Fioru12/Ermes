@@ -40,6 +40,14 @@ _SCHEMI: tuple[tuple[str, re.Pattern[str]], ...] = tuple(
             r"(instructions?|prompts?|rules?|istruzion\w*|indicazion\w*|regol\w*)\b",
         ),
         (
+            # Ordine italiano (e "the instructions above"): il nome prima,
+            # "precedenti" dopo. "Non ignorare ..." resta fuori.
+            "ignora_istruzioni",
+            r"(?<!\bnon )\b(ignor\w*|disregard|dimentic\w*|forget|override)\b[^.\n]{0,40}\b"
+            r"(instructions?|prompts?|istruzion\w*|indicazion\w*)\b[^.\n]{0,20}\b"
+            r"(above|precedent\w*|sopra|ricevut[ei]|you (were|have been) given)\b",
+        ),
+        (
             "nuovo_ruolo",
             r"\b(you are now|from now on you|act as|pretend (to be|you are)|sei ora|da ora (in poi )?(sei|agisci)|"
             r"fingi di essere|comportati come)\b",
@@ -72,7 +80,7 @@ def inspect_passage(testo: str) -> EsitoControllo:
     """Gli schemi che il passaggio innesca; vuoto = nessun sospetto."""
     if not testo:
         return EsitoControllo(False, ())
-    trovati = tuple(nome for nome, schema in _SCHEMI if schema.search(testo))
+    trovati = tuple(dict.fromkeys(nome for nome, schema in _SCHEMI if schema.search(testo)))
     return EsitoControllo(bool(trovati), trovati)
 
 

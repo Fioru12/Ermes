@@ -40,6 +40,12 @@ class _CfbfReader:
         if len(data) < 512 or data[:8] != OLE2_MAGIC:
             raise ValueError("Firma OLE2/CFBF non valida per un file .msg")
         self._data = data
+        # In un file CFBF vero ogni byte appartiene a un solo stream, quindi la
+        # somma di quello che si legge non puo' superare il file. Senza questo
+        # tetto tanti stream possono puntare alla stessa catena di settori e
+        # un file di 1 MB ne fa occupare centinaia in memoria.
+        self._read_budget = len(data)
+        self._seen_entries: set[int] = set()
         sector_shift, mini_shift = struct.unpack_from("<HH", data, 30)
         self._sector_size = 1 << sector_shift
         self._mini_sector_size = 1 << mini_shift
@@ -82,7 +88,11 @@ class _CfbfReader:
         difat_sector = self._first_difat_sector
         visited: set[int] = set()
         entries_per_sector = self._sector_size // 4
-        while difat_sector not in (_ENDOFCHAIN, _FREESECT) and len(visited) < self._num_difat_sectors + 1:
+        while (
+            difat_sector not in (_ENDOFCHAIN, _FREESECT)
+            and len(visited) < self._num_difat_sectors + 1
+            and len(difat) < len(self._data) // self._sector_size + 109
+        ):
             if difat_sector in visited:
                 break
             visited.add(difat_sector)
@@ -93,8 +103,13 @@ class _CfbfReader:
             difat.extend(vals[:-1])
             difat_sector = vals[-1]
 
+        # La FAT descrive i settori del file: piu' voci di cosi' vuol dire che
+        # la DIFAT ripete gli stessi settori per gonfiare la memoria.
+        total_sectors = len(self._data) // self._sector_size
         fat: list[int] = []
         for fat_sec in difat:
+            if len(fat) >= total_sectors:
+                break
             if fat_sec in (_FREESECT, _ENDOFCHAIN):
                 continue
             raw = self._read_sector(fat_sec)
@@ -176,6 +191,11 @@ class _CfbfReader:
             if idx == _NOSTREAM or idx in visited or idx >= len(self._dir_entries):
                 continue
             visited.add(idx)
+            # Ogni voce ha un solo genitore: se torna in un'altra cartella il
+            # file e' costruito per far ripetere il lavoro.
+            if idx in self._seen_entries:
+                raise ValueError("Struttura .msg non valida: voce condivisa fra piu' cartelle")
+            self._seen_entries.add(idx)
             result.append(idx)
             entry = self._dir_entries[idx]
             if entry["left"] != _NOSTREAM:
@@ -190,8 +210,13 @@ class _CfbfReader:
         if size <= 0 or entry["start_sector"] in (_ENDOFCHAIN, _FREESECT):
             return b""
         if size < self._mini_cutoff and self._mini_stream and self._minifat:
-            return self._read_mini_stream(entry["start_sector"], size)
-        return self._read_fat_stream(entry["start_sector"], size)
+            data = self._read_mini_stream(entry["start_sector"], size)
+        else:
+            data = self._read_fat_stream(entry["start_sector"], size)
+        self._read_budget -= len(data)
+        if self._read_budget < 0:
+            raise ValueError("Struttura .msg non valida: gli stream superano la dimensione del file")
+        return data
 
     def read_storage_streams(self, storage_idx: int = 0) -> tuple[dict[str, bytes], list[int]]:
         streams: dict[str, bytes] = {}

@@ -46,11 +46,12 @@ Declared in `requirements.txt`.
 | `filelock` | 4.2.1 | MIT |
 | `httpx` | 0.28.1 | BSD-3-Clause |
 | `langfuse` | 4.18.0 | MIT |
+| `numpy` | 2.4.6 | BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0 |
 | `prometheus-client` | 0.26.0 | Apache-2.0 AND BSD-2-Clause |
 | `psycopg` | 3.3.6 | GNU Lesser General Public License v3 (LGPLv3) |
 | `pydantic` | 2.14.1 | MIT |
 | `PyJWT` | 2.15.1 | MIT |
-| `pypdf` | 6.21.2 | BSD-3-Clause |
+| `pypdf` | 6.21.4 | BSD-3-Clause |
 | `pypdfium2` | 5.14.0 | BSD-3-Clause, Apache-2.0, dependency licenses |
 | `pytesseract` | 0.3.13 | Apache License 2.0 |
 | `pytest` | 9.1.1 | MIT |
@@ -66,7 +67,7 @@ Declared in `requirements.txt`.
 
 ## JavaScript — application and build dependencies
 
-Declared in `frontend/package.json` (27 direct, 381 resolved in the lock file).
+Declared in `frontend/package.json` (28 direct, 394 resolved in the lock file).
 
 | Package | Version | License |
 |---|---|---|
@@ -99,7 +100,7 @@ Declared in `frontend/package.json` (27 direct, 381 resolved in the lock file).
 | `vite` | 7.3.7 | MIT |
 | `vitest` | 4.1.12 | MIT |
 
-Licenses across the full resolved tree: MIT (305), Apache-2.0 (22), ISC (16), MPL-2.0 (14), BSD-2-Clause (8), BlueOak-1.0.0 (4), BSD-3-Clause (3), MIT-0 (2), OFL-1.1 (2), 0BSD (1), Python-2.0 (1), CC-BY-4.0 (1), CC0-1.0 (1), (MIT OR CC0-1.0) (1).
+Licenses across the full resolved tree: MIT (317), Apache-2.0 (23), ISC (16), MPL-2.0 (14), BSD-2-Clause (8), BlueOak-1.0.0 (4), BSD-3-Clause (3), MIT-0 (2), OFL-1.1 (2), 0BSD (1), Python-2.0 (1), CC-BY-4.0 (1), CC0-1.0 (1), (MIT OR CC0-1.0) (1).
 
 ## Machine-readable SBOM
 

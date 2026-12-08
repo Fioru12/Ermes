@@ -355,3 +355,42 @@ def test_pg_duplicate_member_is_an_integrity_error_not_a_500(pg_store):
     # del driver che risale fino alla rotta.
     pg_store.set_library_member(lib["id"], "collega", "editor")
     pg_store.delete_library(lib["id"])
+
+
+@requires_pg
+def test_pg_vectors_indexed_before_pgvector_are_still_found(pg_store):
+    """Aggiornamento: i vettori salvati solo in JSON vengono copiati all'avvio."""
+    from core.library_store import LibraryStore
+
+    if not pg_store._pgvector_enabled:
+        # In CI il database ha l'estensione: saltare li' nasconderebbe il difetto.
+        if _os.environ.get("CI"):
+            pytest.fail("pgvector deve essere disponibile in CI")
+        pytest.skip("estensione pgvector non disponibile")
+    lib = pg_store.create_library("Vettori PG", "", "private", owner_id="owner")
+
+    def add(name: str):
+        return pg_store.add_document(
+            library_id=lib["id"],
+            filename=name,
+            media_type="text/plain",
+            content=name.encode(),
+            storage_path=name,
+            status="ready",
+            chunks=[f"contenuto di {name}"],
+        )
+
+    old, new = add("vecchio.txt"), add("nuovo.txt")
+    add("senza-vettore.txt")
+    pg_store._pgvector_enabled = False  # come prima dell'aggiornamento
+    pg_store.store_chunk_embeddings(lib["id"], old["id"], [[1.0, 0.0, 0.0]], "prova")
+    pg_store._pgvector_enabled = True
+    pg_store.store_chunk_embeddings(lib["id"], new["id"], [[0.9, 0.1, 0.0]], "prova")
+
+    restarted = LibraryStore(database_url=_os.environ.get("ERMES_TEST_DATABASE_URL", DEFAULT_PG_DSN))
+
+    with restarted._connection() as connection:
+        found = restarted._semantic_candidates(connection, lib["id"], [1.0, 0.0, 0.0], set(), 0.5)
+        assert len(found) == 2
+        # Una domanda di un modello con vettori di altra lunghezza non rompe niente.
+        assert restarted._semantic_candidates(connection, lib["id"], [1.0, 0.0], set(), 0.5) == {}

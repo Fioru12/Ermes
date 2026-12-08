@@ -20,23 +20,34 @@ if TYPE_CHECKING:
 _logger = logging.getLogger("ermes.docling")
 
 
+_PAGE_BREAK = "<!-- ermes-page-break -->"
+
+
 def _markdown_to_units(markdown_text: str) -> list[SourceUnit]:
+    """Un'unita' per sezione e pagina.
+
+    Il numero di pagina entra nella citazione solo se Docling ha davvero messo
+    il separatore: senza, non si sa dove finisce una pagina e un "Pagina 1"
+    inventato porterebbe l'utente nel punto sbagliato.
+    """
     from core.document_parser import SourceUnit
 
     normalized = markdown_text.replace("\r\n", "\n").strip()
     if not normalized:
         return []
-    sections = re.split(r"(?m)^(#{1,6}\s+.+)$", normalized)
+    pages = normalized.split(_PAGE_BREAK)
     units: list[SourceUnit] = []
     heading = "Documento"
-    for part in sections:
-        part = part.strip()
-        if not part:
-            continue
-        if part.startswith("#"):
-            heading = part.lstrip("#").strip()
-        else:
-            units.append(SourceUnit(part, f"Sezione: {heading} (Docling)"))
+    for number, page in enumerate(pages, start=1):
+        suffix = f", Pagina {number}" if len(pages) > 1 else ""
+        for part in re.split(r"(?m)^(#{1,6}\s+.+)$", page):
+            part = part.strip()
+            if not part:
+                continue
+            if part.startswith("#"):
+                heading = part.lstrip("#").strip()
+            else:
+                units.append(SourceUnit(part, f"Sezione: {heading} (Docling){suffix}"))
     return units or [SourceUnit(normalized, "Documento (Docling)")]
 
 
@@ -56,7 +67,7 @@ def extract_pdf_via_docling(
         response = httpx.post(
             endpoint,
             files={"files": (filename, content, "application/pdf")},
-            data={"to_formats": "md", "do_table_structure": "true"},
+            data={"to_formats": "md", "do_table_structure": "true", "md_page_break_placeholder": _PAGE_BREAK},
             timeout=timeout_seconds,
         )
         response.raise_for_status()

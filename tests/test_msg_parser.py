@@ -191,3 +191,59 @@ def test_extract_source_units_and_validation_for_outlook_msg(tmp_path):
 def test_invalid_msg_raises_document_parse_error():
     with pytest.raises(DocumentParseError):
         extract_source_units("rotto.msg", b"non e' un file ole2")
+
+
+def _msg_with_shared_chain(n_streams: int, data_sectors: int) -> bytes:
+    """Un .msg ostile: tutti gli stream puntano alla stessa catena di settori."""
+    end, free, fat_marker, size_sector = 0xFFFFFFFE, 0xFFFFFFFF, 0xFFFFFFFD, 512
+    dir_sectors = (n_streams + 4) // 4
+    fat_sectors = 1
+    while fat_sectors * 128 < fat_sectors + dir_sectors + data_sectors:
+        fat_sectors += 1
+    first_dir = fat_sectors
+    first_data = first_dir + dir_sectors
+    fat = [fat_marker] * fat_sectors
+    fat += [first_dir + i + 1 for i in range(dir_sectors - 1)] + [end]
+    fat += [first_data + i + 1 for i in range(data_sectors - 1)] + [end]
+    fat += [free] * (fat_sectors * 128 - len(fat))
+
+    def entry(name: str, kind: int, right: int, child: int, start: int, size: int) -> bytes:
+        raw = name.encode("utf-16-le")
+        out = bytearray(128)
+        out[: len(raw)] = raw
+        struct.pack_into("<H", out, 64, len(raw) + 2)
+        out[66] = kind
+        struct.pack_into("<III", out, 68, free, right, child)
+        struct.pack_into("<I", out, 116, start)
+        struct.pack_into("<Q", out, 120, size)
+        return bytes(out)
+
+    entries = [entry("Root Entry", 5, free, 1, end, 0)]
+    for i in range(1, n_streams + 1):
+        right = i + 1 if i < n_streams else free
+        entries.append(entry(f"s{i}", 2, right, free, first_data, data_sectors * size_sector))
+    entries += [bytes(128)] * (dir_sectors * 4 - len(entries))
+
+    header = bytearray(size_sector)
+    header[:8] = OLE2_MAGIC
+    struct.pack_into("<HH", header, 30, 9, 6)
+    struct.pack_into("<I", header, 48, first_dir)
+    struct.pack_into("<I", header, 56, 4096)
+    struct.pack_into("<IIII", header, 60, end, 0, end, 0)
+    struct.pack_into("<109I", header, 76, *(list(range(fat_sectors)) + [free] * (109 - fat_sectors)))
+    table = struct.pack(f"<{len(fat)}I", *fat)
+    return bytes(header) + table + b"".join(entries) + b"A" * (data_sectors * size_sector)
+
+
+def test_streams_sharing_the_same_sectors_are_rejected_without_using_memory():
+    import tracemalloc
+
+    content = _msg_with_shared_chain(n_streams=200, data_sectors=2048)  # 1 MB
+    tracemalloc.start()
+    try:
+        with pytest.raises(DocumentParseError):
+            extract_source_units("bomba.msg", content)
+        _, peak = tracemalloc.get_traced_memory()
+    finally:
+        tracemalloc.stop()
+    assert peak < 10 * len(content)
