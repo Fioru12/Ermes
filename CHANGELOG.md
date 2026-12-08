@@ -2,6 +2,16 @@
 
 Registro leggibile del lavoro su questo progetto. Per i finding tecnici completi, [docs/AUDIT_2026-08-19.md](docs/AUDIT_2026-08-19.md) e [docs/CODE_REVIEW.md](docs/CODE_REVIEW.md). La roadmap per fasi e il registro delle sessioni (`ROADMAP_V2.md`, `WORK_PROGRESS.md`) sono stati tolti dall'albero pubblico il 18 settembre 2026: la cronologia Git li conserva.
 
+## 2026-12-08 — Difetti trovati rivedendo il lavoro del 7 dicembre
+
+- **File .msg e memoria.** Molti stream potevano puntare agli stessi settori: un file di 1 MB ne faceva occupare 212 in lettura (misurato con 200 stream). Ora la somma di quello che si legge non puo' superare il file, e il file ostile viene rifiutato. Non ancora provato con .msg veri prodotti da Outlook: i test usano file costruiti a mano.
+- **Citazioni verificate (C-07).** Il controllo guardava solo il testo fra virgolette seguito subito da `[n]`: una frase inventata con una parola in mezzo passava. Ora ogni testo fra virgolette deve stare nel passaggio del primo marcatore che segue, a parole intere. Le frasi fuori dalle virgolette continuano a non essere controllate.
+- **Istruzioni nei documenti.** "Ignora le istruzioni precedenti" non veniva riconosciuta, perche' "precedenti" era cercato solo prima di "istruzioni". Nessun passaggio del corpus PMI risulta sospetto con la regola nuova.
+- **NumPy fra le dipendenze.** La velocita' dichiarata il 7 dicembre (58,5 volte) valeva solo con NumPy, che non veniva installato. Misura di oggi del solo punteggio su 10.000 vettori da 768: 30 ms con NumPy, 739 ms senza.
+- **PostgreSQL con pgvector.** I passaggi indicizzati prima dell'aggiornamento non venivano copiati nella colonna vettoriale e potevano sparire dalla ricerca per significato. Ora si copiano all'avvio; un cambio di lunghezza dei vettori non manda piu' in errore la query. La CI usa ora un PostgreSQL con pgvector, con un test vero.
+- **Docling.** `docker-compose.docling.yml` nominava un servizio inesistente e non partiva. Le citazioni riprendono il numero di pagina quando Docling restituisce i separatori di pagina. Non provato con un Docling acceso.
+- **.msg dall'interfaccia.** Il pulsante di caricamento ora li accetta.
+
 ## 2026-12-07 — Motore vettoriale, tabelle/Docling, citazioni verificate, migrazioni, .msg e lint
 
 - **Motore vettoriale (PR #136)**: vettori salvati in binario IEEE-754 `float32` (`embedding_blob`) su SQLite con scoring matriciale NumPy BLAS (ripiego trasparente in puro Python e retrocompatibilita' con `embedding_json`) e cablaggio di `pgvector` in ingestione e ricerca su PostgreSQL con filtro ACL `exclude_document_ids` dentro la query SQL. Misura su 10.000 chunk x 768 dimensioni: da `2.893,6 ms` (`150,8 MB`) a `49,5 ms` (`30,7 MB`), **58,5x piu' veloce**.

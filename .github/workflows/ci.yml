@@ -97,7 +97,9 @@ jobs:
     # core/postgres_backend.py: se cambiano la', vanno cambiate anche qui.
     services:
       postgres:
-        image: postgres:16-alpine
+        # Con l'estensione pgvector, come nel docker-compose: senza, la ricerca
+        # vettoriale su PostgreSQL non veniva mai eseguita da nessuna parte.
+        image: pgvector/pgvector:pg16
         env:
           POSTGRES_PASSWORD: ermes_dev
           POSTGRES_DB: ermes_test

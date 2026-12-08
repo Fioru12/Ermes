@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import pytest
+
 import config
 import core.evidence_assistant as ea
 
@@ -89,3 +91,26 @@ def test_answer_from_evidence_keeps_legacy_behavior_when_disabled(monkeypatch):
     assert coverage == "supported"
     assert reason is None
     assert answer == "Gli uffici lavorano dalle 8:30 alle 17:30 [1]."
+
+
+@pytest.mark.parametrize(
+    "answer",
+    [
+        # Parole in mezzo fra la citazione inventata e il marcatore.
+        "«orario ordinario» [1]. Inoltre «spettano 60 giorni pagati» sempre [1].",
+        # Citazione inventata senza nessun marcatore dopo.
+        "«orario ordinario» [1]. Vale anche «il sabato mattina».",
+        # Virgolette tipografiche inglesi.
+        "«orario ordinario» [1] e \u201cfino alle 22:00\u201d [1].",
+        # Un pezzo di numero non e' il numero: nel passaggio c'e' 30, non 0 euro.
+        "Il massimo e' «0 euro» [2].",
+    ],
+)
+def test_a_fabricated_quote_cannot_slip_past_the_check(answer):
+    ok, _ = ea.verify_verbatim_quotes(answer, _sample_citations())
+    assert ok is False
+
+
+def test_a_quote_followed_by_words_before_its_marker_is_still_accepted():
+    ok, _ = ea.verify_verbatim_quotes("Vale «dalle 8:30 alle 17:30» per tutti [1][2].", _sample_citations())
+    assert ok is True
