@@ -53,7 +53,7 @@
     },
     {
       "bom-ref": "requirements-L5",
-      "description": "requirements line 5: fastapi==0.162.0",
+      "description": "requirements line 5: fastapi==0.165.0",
       "externalReferences": [
         {
           "comment": "implicit dist url",
@@ -62,13 +62,13 @@
         }
       ],
       "name": "fastapi",
-      "purl": "pkg:pypi/fastapi@0.162.0",
+      "purl": "pkg:pypi/fastapi@0.165.0",
       "type": "library",
-      "version": "0.162.0"
+      "version": "0.165.0"
     },
     {
       "bom-ref": "requirements-L69",
-      "description": "requirements line 69: filelock==4.2.1",
+      "description": "requirements line 69: filelock==4.3.2",
       "externalReferences": [
         {
           "comment": "implicit dist url",
@@ -77,13 +77,13 @@
         }
       ],
       "name": "filelock",
-      "purl": "pkg:pypi/filelock@4.2.1",
+      "purl": "pkg:pypi/filelock@4.3.2",
       "type": "library",
-      "version": "4.2.1"
+      "version": "4.3.2"
     },
     {
       "bom-ref": "requirements-L55",
-      "description": "requirements line 55: httpx==0.28.1",
+      "description": "requirements line 55: httpx==0.29.0",
       "externalReferences": [
         {
           "comment": "implicit dist url",
@@ -92,9 +92,9 @@
         }
       ],
       "name": "httpx",
-      "purl": "pkg:pypi/httpx@0.28.1",
+      "purl": "pkg:pypi/httpx@0.29.0",
       "type": "library",
-      "version": "0.28.1"
+      "version": "0.29.0"
     },
     {
       "bom-ref": "requirements-L78",
@@ -143,7 +143,7 @@
     },
     {
       "bom-ref": "requirements-L66",
-      "description": "requirements line 66: psycopg[binary]==3.3.6",
+      "description": "requirements line 66: psycopg[binary]==3.3.9",
       "externalReferences": [
         {
           "comment": "implicit dist url",
@@ -158,13 +158,13 @@
           "value": "binary"
         }
       ],
-      "purl": "pkg:pypi/psycopg@3.3.6",
+      "purl": "pkg:pypi/psycopg@3.3.9",
       "type": "library",
-      "version": "3.3.6"
+      "version": "3.3.9"
     },
     {
       "bom-ref": "requirements-L7",
-      "description": "requirements line 7: pydantic==2.14.1",
+      "description": "requirements line 7: pydantic==2.14.4",
       "externalReferences": [
         {
           "comment": "implicit dist url",
@@ -173,9 +173,9 @@
         }
       ],
       "name": "pydantic",
-      "purl": "pkg:pypi/pydantic@2.14.1",
+      "purl": "pkg:pypi/pydantic@2.14.4",
       "type": "library",
-      "version": "2.14.1"
+      "version": "2.14.4"
     },
     {
       "bom-ref": "requirements-L24",
@@ -194,7 +194,7 @@
     },
     {
       "bom-ref": "requirements-L33",
-      "description": "requirements line 33: pypdfium2==5.14.0",
+      "description": "requirements line 33: pypdfium2==5.15.2",
       "externalReferences": [
         {
           "comment": "implicit dist url",
@@ -203,9 +203,9 @@
         }
       ],
       "name": "pypdfium2",
-      "purl": "pkg:pypi/pypdfium2@5.14.0",
+      "purl": "pkg:pypi/pypdfium2@5.15.2",
       "type": "library",
-      "version": "5.14.0"
+      "version": "5.15.2"
     },
     {
       "bom-ref": "requirements-L34",
@@ -224,7 +224,7 @@
     },
     {
       "bom-ref": "requirements-L81",
-      "description": "requirements line 81: pytest==9.1.1",
+      "description": "requirements line 81: pytest==9.2.0",
       "externalReferences": [
         {
           "comment": "implicit dist url",
@@ -233,13 +233,13 @@
         }
       ],
       "name": "pytest",
-      "purl": "pkg:pypi/pytest@9.1.1",
+      "purl": "pkg:pypi/pytest@9.2.0",
       "type": "library",
-      "version": "9.1.1"
+      "version": "9.2.0"
     },
     {
       "bom-ref": "requirements-L83",
-      "description": "requirements line 83: pytest-asyncio==1.4.1",
+      "description": "requirements line 83: pytest-asyncio==1.5.0",
       "externalReferences": [
         {
           "comment": "implicit dist url",
@@ -248,13 +248,13 @@
         }
       ],
       "name": "pytest-asyncio",
-      "purl": "pkg:pypi/pytest-asyncio@1.4.1",
+      "purl": "pkg:pypi/pytest-asyncio@1.5.0",
       "type": "library",
-      "version": "1.4.1"
+      "version": "1.5.0"
     },
     {
       "bom-ref": "requirements-L89",
-      "description": "requirements line 89: pytest-benchmark==5.3.0",
+      "description": "requirements line 89: pytest-benchmark==5.3.1",
       "externalReferences": [
         {
           "comment": "implicit dist url",
@@ -263,9 +263,9 @@
         }
       ],
       "name": "pytest-benchmark",
-      "purl": "pkg:pypi/pytest-benchmark@5.3.0",
+      "purl": "pkg:pypi/pytest-benchmark@5.3.1",
       "type": "library",
-      "version": "5.3.0"
+      "version": "5.3.1"
     },
     {
       "bom-ref": "requirements-L82",
@@ -314,7 +314,7 @@
     },
     {
       "bom-ref": "requirements-L11",
-      "description": "requirements line 11: python-multipart==0.0.32",
+      "description": "requirements line 11: python-multipart==0.0.34",
       "externalReferences": [
         {
           "comment": "implicit dist url",
@@ -323,9 +323,9 @@
         }
       ],
       "name": "python-multipart",
-      "purl": "pkg:pypi/python-multipart@0.0.32",
+      "purl": "pkg:pypi/python-multipart@0.0.34",
       "type": "library",
-      "version": "0.0.32"
+      "version": "0.0.34"
     },
     {
       "bom-ref": "requirements-L49",
@@ -359,7 +359,7 @@
     },
     {
       "bom-ref": "requirements-L6",
-      "description": "requirements line 6: uvicorn[standard]==0.54.0",
+      "description": "requirements line 6: uvicorn[standard]==0.55.0",
       "externalReferences": [
         {
           "comment": "implicit dist url",
@@ -374,9 +374,9 @@
           "value": "standard"
         }
       ],
-      "purl": "pkg:pypi/uvicorn@0.54.0",
+      "purl": "pkg:pypi/uvicorn@0.55.0",
       "type": "library",
-      "version": "0.54.0"
+      "version": "0.55.0"
     }
   ],
   "dependencies": [
@@ -454,7 +454,7 @@
     }
   ],
   "metadata": {
-    "timestamp": "2026-12-08T16:38:03.534195+00:00",
+    "timestamp": "2026-12-08T17:05:02.973566+00:00",
     "tools": {
       "components": [
         {
@@ -558,7 +558,7 @@
       ]
     }
   },
-  "serialNumber": "urn:uuid:6997736b-3b9d-4f69-88bb-4cdf044604b9",
+  "serialNumber": "urn:uuid:8242eb1d-c1e9-417c-897a-1fc182bbca38",
   "version": 1,
   "$schema": "http://cyclonedx.org/schema/bom-1.6.schema.json",
   "bomFormat": "CycloneDX",
