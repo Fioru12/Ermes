@@ -14,6 +14,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from config import cfg
+from core import sqlite_snapshot
 
 _logger = logging.getLogger(__name__)
 
@@ -139,7 +140,8 @@ def create_backup(label: str = "") -> dict:
     - Knowledge Graph (data/winsarp_graph.json)
     - ChromaDB (chroma_db/)
     - Logs (logs/)
-    - Configurazioni (.env, config.py)
+    - Database della biblioteca, documenti originali, sicurezza
+    - config.py e requirements.txt (non `.env`; PostgreSQL va salvato con pg_dump)
     - Gold set (evaluation/)
 
     Returns:
@@ -152,95 +154,115 @@ def create_backup(label: str = "") -> dict:
 
         _logger.info("Creazione backup: %s", backup_name)
 
-        items_backed_up = []
-        esterni: list[str] = []
-
-        with tarfile.open(backup_path, "w:gz") as tar:
-            lib_db_path = getattr(cfg, "LIBRARY_DB_PATH", os.path.join(cfg.BASE_DIR, "data", "ermes_knowledge.sqlite3"))
-            if os.path.exists(lib_db_path):
-                rel_path = _arcname(lib_db_path, esterni)
-                tar.add(lib_db_path, arcname=rel_path)
-                items_backed_up.append("library_db")
-
-            lib_storage = getattr(cfg, "LIBRARY_STORAGE_DIR", os.path.join(cfg.BASE_DIR, "storage", "libraries"))
-            if os.path.exists(lib_storage):
-                rel_path = _arcname(lib_storage, esterni)
-                tar.add(lib_storage, arcname=rel_path)
-                items_backed_up.append("library_storage")
-
-            sec_dir = getattr(cfg, "SECURITY_DIR", os.path.join(cfg.BASE_DIR, "security"))
-            if os.path.exists(sec_dir):
-                rel_path = _arcname(sec_dir, esterni)
-                tar.add(sec_dir, arcname=rel_path)
-                items_backed_up.append("security")
-
-            kg_path = os.path.join(cfg.BASE_DIR, "data", "winsarp_graph.json")
-            if os.path.exists(kg_path):
-                tar.add(kg_path, arcname="data/winsarp_graph.json")
-                items_backed_up.append("knowledge_graph")
-
-            chroma_path = getattr(cfg, "CHROMA_DIR", os.path.join(cfg.BASE_DIR, "chroma_db"))
-            if os.path.exists(chroma_path):
-                tar.add(chroma_path, arcname="chroma_db")
-                items_backed_up.append("chroma_db")
-
-            logs_path = getattr(cfg, "LOGS_DIR", os.path.join(cfg.BASE_DIR, "logs"))
-            if os.path.exists(logs_path):
-                log_files = sorted(
-                    Path(logs_path).glob("*.jsonl"),
-                    key=lambda f: f.stat().st_mtime,
-                    reverse=True,
-                )[:100]
-                for lf in log_files:
-                    tar.add(str(lf), arcname=f"logs/{lf.name}")
-                items_backed_up.append(f"logs ({len(log_files)} files)")
-
-            # `.env` NON entra nell'archivio (lo faceva fino al 18 settembre
-            # 2026): contiene la password amministrativa, le chiavi dei
-            # provider cloud e il client secret OIDC, e l'archivio non e'
-            # cifrato. Chi ripristina lo riscrive in un minuto da
-            # .env.example; chi copia un archivio su una share non deve
-            # portarsi dietro credenziali che il backup non serve a
-            # proteggere. `security/` invece resta: senza la chiave di firma
-            # il registro di audit ripristinato non e' piu' verificabile.
-            for cfg_file in ["config.py", "requirements.txt"]:
-                cfg_path = os.path.join(cfg.BASE_DIR, cfg_file)
-                if os.path.exists(cfg_path):
-                    tar.add(cfg_path, arcname=cfg_file)
-                    items_backed_up.append(cfg_file)
-
-            eval_path = os.path.join(cfg.BASE_DIR, "evaluation", "gold_set.json")
-            if os.path.exists(eval_path):
-                tar.add(eval_path, arcname="evaluation/gold_set.json")
-                items_backed_up.append("gold_set")
-
-            metadata = {
-                "timestamp": datetime.now(UTC).isoformat(),
-                "label": label,
-                "items": items_backed_up,
-                "external": esterni,
-                "version": "1.0.0",
-            }
-            meta_json = json.dumps(metadata, indent=2)
-            import io
-
-            meta_bytes = meta_json.encode("utf-8")
-            info = tarfile.TarInfo(name="backup_metadata.json")
-            info.size = len(meta_bytes)
-            tar.addfile(info, io.BytesIO(meta_bytes))
+        # Si scrive in un file `.part` e si rinomina alla fine: un backup
+        # interrotto non deve comparire nell'elenco come se fosse buono.
+        partial_path = backup_path + ".part"
+        try:
+            items_backed_up, esterni = _write_archive(partial_path, label)
+            os.replace(partial_path, backup_path)
+        finally:
+            if os.path.exists(partial_path):
+                os.unlink(partial_path)
 
         size_mb = os.path.getsize(backup_path) / (1024 * 1024)
         _cleanup_old_backups()
+
+        warnings = []
+        if str(getattr(cfg, "DATABASE_URL", "") or "").strip():
+            warnings.append("Il database PostgreSQL NON e' in questo archivio: salvarlo a parte con pg_dump.")
+            _logger.warning("Backup %s: %s", backup_name, warnings[0])
 
         result = {
             "path": backup_path,
             "name": backup_name,
             "size_mb": round(size_mb, 2),
             "items": items_backed_up,
+            "warnings": warnings,
             "timestamp": datetime.now(UTC).isoformat(),
         }
         _logger.info("Backup completato: %s (%.2f MB)", backup_name, size_mb)
         return result
+
+
+def _write_archive(archive_path: str, label: str) -> tuple[list[str], list[str]]:
+    items_backed_up: list[str] = []
+    esterni: list[str] = []
+
+    with tarfile.open(archive_path, "w:gz") as tar:
+        lib_db_path = getattr(cfg, "LIBRARY_DB_PATH", os.path.join(cfg.BASE_DIR, "data", "ermes_knowledge.sqlite3"))
+        if os.path.exists(lib_db_path):
+            rel_path = _arcname(lib_db_path, esterni)
+            sqlite_snapshot.add_to_tar(tar, lib_db_path, rel_path)
+            items_backed_up.append("library_db")
+
+        lib_storage = getattr(cfg, "LIBRARY_STORAGE_DIR", os.path.join(cfg.BASE_DIR, "storage", "libraries"))
+        if os.path.exists(lib_storage):
+            rel_path = _arcname(lib_storage, esterni)
+            sqlite_snapshot.add_to_tar(tar, lib_storage, rel_path)
+            items_backed_up.append("library_storage")
+
+        sec_dir = getattr(cfg, "SECURITY_DIR", os.path.join(cfg.BASE_DIR, "security"))
+        if os.path.exists(sec_dir):
+            rel_path = _arcname(sec_dir, esterni)
+            sqlite_snapshot.add_to_tar(tar, sec_dir, rel_path)
+            items_backed_up.append("security")
+
+        kg_path = os.path.join(cfg.BASE_DIR, "data", "winsarp_graph.json")
+        if os.path.exists(kg_path):
+            sqlite_snapshot.add_to_tar(tar, kg_path, "data/winsarp_graph.json")
+            items_backed_up.append("knowledge_graph")
+
+        chroma_path = getattr(cfg, "CHROMA_DIR", os.path.join(cfg.BASE_DIR, "chroma_db"))
+        if os.path.exists(chroma_path):
+            sqlite_snapshot.add_to_tar(tar, chroma_path, "chroma_db")
+            items_backed_up.append("chroma_db")
+
+        logs_path = getattr(cfg, "LOGS_DIR", os.path.join(cfg.BASE_DIR, "logs"))
+        if os.path.exists(logs_path):
+            log_files = sorted(
+                Path(logs_path).glob("*.jsonl"),
+                key=lambda f: f.stat().st_mtime,
+                reverse=True,
+            )[:100]
+            for lf in log_files:
+                sqlite_snapshot.add_to_tar(tar, str(lf), f"logs/{lf.name}")
+            items_backed_up.append(f"logs ({len(log_files)} files)")
+
+        # `.env` NON entra nell'archivio (lo faceva fino al 18 settembre
+        # 2026): contiene la password amministrativa, le chiavi dei
+        # provider cloud e il client secret OIDC, e l'archivio non e'
+        # cifrato. Chi ripristina lo riscrive in un minuto da
+        # .env.example; chi copia un archivio su una share non deve
+        # portarsi dietro credenziali che il backup non serve a
+        # proteggere. `security/` invece resta: senza la chiave di firma
+        # il registro di audit ripristinato non e' piu' verificabile.
+        for cfg_file in ["config.py", "requirements.txt"]:
+            cfg_path = os.path.join(cfg.BASE_DIR, cfg_file)
+            if os.path.exists(cfg_path):
+                sqlite_snapshot.add_to_tar(tar, cfg_path, cfg_file)
+                items_backed_up.append(cfg_file)
+
+        eval_path = os.path.join(cfg.BASE_DIR, "evaluation", "gold_set.json")
+        if os.path.exists(eval_path):
+            sqlite_snapshot.add_to_tar(tar, eval_path, "evaluation/gold_set.json")
+            items_backed_up.append("gold_set")
+
+        metadata = {
+            "timestamp": datetime.now(UTC).isoformat(),
+            "label": label,
+            "items": items_backed_up,
+            "external": esterni,
+            "version": "1.0.0",
+        }
+        meta_json = json.dumps(metadata, indent=2)
+        import io
+
+        meta_bytes = meta_json.encode("utf-8")
+        info = tarfile.TarInfo(name="backup_metadata.json")
+        info.size = len(meta_bytes)
+        tar.addfile(info, io.BytesIO(meta_bytes))
+
+    return items_backed_up, esterni
 
 
 def list_backups() -> list[dict]:
@@ -284,6 +306,7 @@ def restore_backup(backup_name: str, dry_run: bool = False) -> dict:
 
         restored = []
         with tarfile.open(backup_path, "r:gz") as tar:
+            names = {member.name for member in tar.getmembers()}
             for member in tar.getmembers():
                 if member.name == "backup_metadata.json":
                     continue
@@ -295,6 +318,12 @@ def restore_backup(backup_name: str, dry_run: bool = False) -> dict:
 
                 if dry_run:
                     restored.append(member.name)
+                    continue
+
+                # Un vecchio archivio puo' contenere il `-wal` accanto al suo
+                # database: rimetterlo al suo posto mescolerebbe le due copie.
+                owner = sqlite_snapshot.sidecar_of(member.name)
+                if owner in names:
                     continue
 
                 if member.isdir():
@@ -316,7 +345,7 @@ def restore_backup(backup_name: str, dry_run: bool = False) -> dict:
                     try:
                         tmp.write(data)
                         tmp.close()
-                        os.replace(tmp.name, target)
+                        sqlite_snapshot.put_in_place(tmp.name, target)
                     except Exception:
                         if os.path.exists(tmp.name):
                             os.unlink(tmp.name)
@@ -330,6 +359,12 @@ def restore_backup(backup_name: str, dry_run: bool = False) -> dict:
                     _logger.warning("Restore: membro %s non e' un file o una directory, saltato", member.name)
                     continue
                 restored.append(member.name)
+
+        if not dry_run:
+            # Le ricerche in memoria si riferiscono ai dati di prima.
+            from core.search_cache import get_search_cache
+
+            get_search_cache().invalidate_all()
 
         _logger.info("Restore completato: %d items", len(restored))
         return {"restored": restored, "dry_run": dry_run, "backup": backup_name}

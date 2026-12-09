@@ -162,7 +162,13 @@ reads it, from actual tampering.
 
 With PostgreSQL, replace the first row with your usual `pg_dump`.
 
-Stop the application before copying the SQLite file, or use `sqlite3 .backup`.
+Stop the application before copying the SQLite file by hand, or use `sqlite3 .backup`: recent writes live in the `-wal` file next to it.
+
+The built-in backup and `scripts/backup.py` take consistent SQLite snapshots, so
+they can run while the application is in use. Neither includes `.env` nor a
+PostgreSQL database. Archives made before 9 December 2026 may miss the latest
+writes, and those made by `scripts/backup.py` before that date contain no
+library database or `storage/` at all: take a new one.
 
 ### The built-in automatic backup
 

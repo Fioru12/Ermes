@@ -1,14 +1,25 @@
 """
 backup.py
 Script per backup automatizzato di Ermes - Enterprise Knowledge Hub.
-Backup periodico di ChromaDB, documenti, configurazione e utenti.
+Backup della biblioteca, dei documenti originali, della sicurezza e dei log.
+
+Salva le cartelle standard sotto la cartella dell'applicazione. Non salva `.env`
+(contiene password e chiavi, e l'archivio non e' cifrato) ne' un database
+PostgreSQL (usare pg_dump). Con percorsi personalizzati usare il backup
+dell'applicazione, che legge la configurazione.
 """
 
 import json
 import logging
+import sys
 import tarfile
+import tempfile
 from datetime import UTC, datetime
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from core import sqlite_snapshot  # noqa: E402
 
 # Configurazione logging
 logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(name)s - %(levelname)s - %(message)s")
@@ -31,10 +42,10 @@ class BackupManager:
         self.backup_dir.mkdir(parents=True, exist_ok=True)
 
         # Directory da backuppare
-        self.dirs_to_backup = ["chroma_db", "documenti", "security", "logs"]
+        self.dirs_to_backup = ["data", "storage", "chroma_db", "documenti", "security", "logs"]
 
         # File da backuppare
-        self.files_to_backup = [".env", "config.py"]
+        self.files_to_backup = ["config.py"]
 
     def create_backup_name(self) -> str:
         """
@@ -65,7 +76,7 @@ class BackupManager:
                     dir_path = self.base_dir / dir_name
                     if dir_path.exists() and dir_path.is_dir():
                         logger.info(f"Backup directory: {dir_name}")
-                        tar.add(dir_path, arcname=dir_name)
+                        sqlite_snapshot.add_to_tar(tar, dir_path, dir_name)
                     else:
                         logger.warning(f"Directory non trovata: {dir_name}")
 
@@ -151,29 +162,23 @@ class BackupManager:
         logger.info(f"Inizio ripristino backup: {backup_file}")
 
         try:
-            with tarfile.open(backup_path, "r:gz") as tar:
+            # Si estrae in una cartella a parte e poi si mette a posto un file
+            # per volta, cosi' i database passano dalla funzione di SQLite.
+            with tarfile.open(backup_path, "r:gz") as tar, tempfile.TemporaryDirectory(dir=self.base_dir) as folder:
                 # `extractall` senza filtro scrive dove dice l'archivio: un
-                # nome di membro assoluto o con `../..` esce dalla directory
-                # base. E' lo stesso difetto corretto in
-                # core/backup_manager.py, in questo secondo percorso di
-                # ripristino — quello da riga di comando — dove e' rimasto
-                # perche' il gate bandit copriva api/, core/ e config/ ma non
-                # scripts/.
-                #
+                # nome assoluto o con `../..` uscirebbe dalla cartella.
                 # `filter="data"` rifiuta percorsi assoluti, traversal, link
-                # simbolici e file speciali (Python 3.11.4+, verificato qui:
-                # tarfile.data_filter esiste).
-                if hasattr(tarfile, "data_filter"):
-                    tar.extractall(path=self.base_dir, filter="data")
-                else:  # pragma: no cover - interprete piu' vecchio del filtro
-                    base = Path(self.base_dir).resolve()
-                    for membro in tar.getmembers():
-                        destinazione = (base / membro.name).resolve()
-                        if destinazione != base and base not in destinazione.parents:
-                            raise ValueError(f"Membro del backup fuori dalla directory base: {membro.name!r}")
-                        if not (membro.isfile() or membro.isdir()):
-                            raise ValueError(f"Membro del backup non regolare: {membro.name!r}")
-                    tar.extractall(path=self.base_dir)  # nosec B202: membri validati sopra
+                # e file speciali.
+                tar.extractall(path=folder, filter="data")  # nosec B202
+                extracted = sorted(p for p in Path(folder).rglob("*") if p.is_file())
+                names = {p.relative_to(folder).as_posix() for p in extracted}
+                for source in extracted:
+                    relative = source.relative_to(folder).as_posix()
+                    if sqlite_snapshot.sidecar_of(relative) in names:
+                        continue
+                    target = self.base_dir / relative
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    sqlite_snapshot.put_in_place(source, target)
 
             logger.info(f"Ripristino completato: {backup_file}")
 
