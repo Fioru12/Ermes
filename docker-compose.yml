@@ -3,7 +3,9 @@ services:
     image: ollama/ollama:latest
     container_name: ermes-ollama
     ports:
-      - "11434:11434"
+      # Solo da questo computer: Ollama non chiede password. Ermes lo raggiunge
+      # dalla rete interna di Docker. Per aprirlo di proposito: OLLAMA_BIND=0.0.0.0
+      - "${OLLAMA_BIND:-127.0.0.1}:11434:11434"
     volumes:
       - ollama_data:/root/.ollama
     restart: unless-stopped
@@ -197,8 +199,9 @@ services:
     container_name: ermes-minio
     command: ["server", "/data", "--console-address", ":9001"]
     ports:
-      - "${MINIO_PORT:-9000}:9000"
-      - "${MINIO_CONSOLE_PORT:-9001}:9001"
+      # Solo da questo computer (la password predefinita e' nota). MINIO_BIND=0.0.0.0 per aprirlo.
+      - "${MINIO_BIND:-127.0.0.1}:${MINIO_PORT:-9000}:9000"
+      - "${MINIO_BIND:-127.0.0.1}:${MINIO_CONSOLE_PORT:-9001}:9001"
     environment:
       - MINIO_ROOT_USER=${S3_ACCESS_KEY_ID:-minioadmin}
       - MINIO_ROOT_PASSWORD=${S3_SECRET_ACCESS_KEY:-minioadmin}
