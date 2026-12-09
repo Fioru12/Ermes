@@ -15,7 +15,8 @@ services:
     image: langfuse/langfuse:latest
     container_name: ermes-langfuse
     ports:
-      - "3000:3000"
+      # Solo da questo computer (la password iniziale e' nota). LANGFUSE_BIND=0.0.0.0 per aprirlo.
+      - "${LANGFUSE_BIND:-127.0.0.1}:3000:3000"
     environment:
       - NODE_ENV=production
       - LANGFUSE_ENABLE_EXPERIMENTAL_FEATURES=false

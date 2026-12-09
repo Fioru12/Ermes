@@ -2,6 +2,10 @@
 
 Registro leggibile del lavoro su questo progetto. Per i finding tecnici completi, [docs/AUDIT_2026-08-19.md](docs/AUDIT_2026-08-19.md) e [docs/CODE_REVIEW.md](docs/CODE_REVIEW.md). La roadmap per fasi e il registro delle sessioni (`ROADMAP_V2.md`, `WORK_PROGRESS.md`) sono stati tolti dall'albero pubblico il 18 settembre 2026: la cronologia Git li conserva.
 
+## 2026-12-09 (2) — Porte dei servizi interni
+
+- Ollama (11434), MinIO (9000, 9001) e Langfuse (3000) erano pubblicati su tutta la rete: Ollama non chiede password, gli altri due ne hanno una predefinita. Ora sono raggiungibili solo dal computer che li ospita; Ermes continua a usarli dalla rete interna di Docker. Chi li usava da un altro computer imposta `OLLAMA_BIND`, `MINIO_BIND` o `LANGFUSE_BIND` a `0.0.0.0`. L'applicazione (8502) resta raggiungibile dalla rete.
+
 ## 2026-12-09 — Backup e ripristino
 
 - **Backup con l'app in uso.** Il database e' in modalita' WAL e si copiava solo il file principale: con una lettura in corso l'archivio risultava riuscito ma conteneva 0 documenti su 20 (misurato). Ora ogni database SQLite entra con la funzione di backup di SQLite. Un backup interrotto non lascia piu' un archivio nell'elenco.
