@@ -5,7 +5,7 @@ build-backend = "setuptools.backends._legacy:_Backend"
 
 [project]
 name = "ermes"
-version = "2.5.0"
+version = "2.6.0"
 license = "PolyForm-Noncommercial-1.0.0"
 license-files = ["LICENSE", "NOTICE"]
 description = "Enterprise Knowledge Hub — RAG locale per documentazione aziendale"

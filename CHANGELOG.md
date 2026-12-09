@@ -2,6 +2,10 @@
 
 Registro leggibile del lavoro su questo progetto. Per i finding tecnici completi, [docs/AUDIT_2026-08-19.md](docs/AUDIT_2026-08-19.md) e [docs/CODE_REVIEW.md](docs/CODE_REVIEW.md). La roadmap per fasi e il registro delle sessioni (`ROADMAP_V2.md`, `WORK_PROGRESS.md`) sono stati tolti dall'albero pubblico il 18 settembre 2026: la cronologia Git li conserva.
 
+## v2.6.0 — Correzione di sicurezza, backup affidabile
+
+Note di versione in [docs/RELEASE_NOTES_2.6.0.md](docs/RELEASE_NOTES_2.6.0.md). Comprende tutto cio' che segue fino alla v2.5.0.
+
 ## 2026-12-09 (3) — Sicurezza: i documenti riservati uscivano da alcune strade
 
 **Chi usa le restrizioni sui singoli documenti aggiorni.** Presente dalla versione 2.3.0 (fogli di calcolo). Sfruttabile da chi ha gia' accesso alla biblioteca.
