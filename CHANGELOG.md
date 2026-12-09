@@ -2,6 +2,18 @@
 
 Registro leggibile del lavoro su questo progetto. Per i finding tecnici completi, [docs/AUDIT_2026-08-19.md](docs/AUDIT_2026-08-19.md) e [docs/CODE_REVIEW.md](docs/CODE_REVIEW.md). La roadmap per fasi e il registro delle sessioni (`ROADMAP_V2.md`, `WORK_PROGRESS.md`) sono stati tolti dall'albero pubblico il 18 settembre 2026: la cronologia Git li conserva.
 
+## 2026-12-09 (3) — Sicurezza: i documenti riservati uscivano da alcune strade
+
+**Chi usa le restrizioni sui singoli documenti aggiorni.** Presente dalla versione 2.3.0 (fogli di calcolo). Sfruttabile da chi ha gia' accesso alla biblioteca.
+
+- Una domanda con parole come "quanto", "totale" o "elenca" mostrava le prime righe dei fogli CSV/XLSX riservati (anche da n8n/Zapier e MCP, che usano la stessa risposta).
+- `query-table` e `schema` permettevano di leggere per intero un foglio riservato.
+- L'elenco e lo stato dei caricamenti mostravano nome e identificativo dei documenti riservati.
+- Le risposte nei canali Slack, Teams e Telegram usavano l'identita' di chi aveva collegato il canale: se era il proprietario, chiunque nel canale poteva ricevere i documenti riservati. Ora nei canali si usano solo i documenti senza restrizioni (**cambio di comportamento**).
+- Il rilancio di un caricamento fallito non controllava la biblioteca del lavoro.
+
+Nuovo `tests/test_document_acl_every_route.py`: prova come utente escluso tutte le rotte GET delle biblioteche, comprese quelle future, e le principali POST.
+
 ## 2026-12-09 (2) — Porte dei servizi interni
 
 - Ollama (11434), MinIO (9000, 9001) e Langfuse (3000) erano pubblicati su tutta la rete: Ollama non chiede password, gli altri due ne hanno una predefinita. Ora sono raggiungibili solo dal computer che li ospita; Ermes continua a usarli dalla rete interna di Docker. Chi li usava da un altro computer imposta `OLLAMA_BIND`, `MINIO_BIND` o `LANGFUSE_BIND` a `0.0.0.0`. L'applicazione (8502) resta raggiungibile dalla rete.

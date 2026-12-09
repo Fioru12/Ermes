@@ -42,14 +42,14 @@ def test_is_tabular_filename():
 def test_enrich_with_tabular_evidence_not_tabular_question():
     mock_store = MagicMock()
     mock_store.list_documents.return_value = [{"id": "doc1", "filename": "bilancio.csv"}]
-    res = enrich_with_tabular_evidence("lib1", "Come richiedere un permesso?", store=mock_store)
+    res = enrich_with_tabular_evidence("lib1", "Come richiedere un permesso?", store=mock_store, actor=None)
     assert res == []
 
 
 def test_enrich_with_tabular_evidence_no_tabular_documents():
     mock_store = MagicMock()
     mock_store.list_documents.return_value = [{"id": "doc1", "filename": "procedura.pdf"}]
-    res = enrich_with_tabular_evidence("lib1", "Qual è la somma totale?", store=mock_store)
+    res = enrich_with_tabular_evidence("lib1", "Qual è la somma totale?", store=mock_store, actor=None)
     assert res == []
 
 
@@ -72,7 +72,9 @@ def test_enrich_with_tabular_evidence_success():
             "lib1",
             "Qual è la somma totale degli stipendi?",
             store=mock_store,
+            actor={"username": "mario", "role": "viewer"},
         )
+        mock_store.list_documents.assert_called_once_with("lib1", {"username": "mario", "role": "viewer"})
 
         assert len(citations) == 1
         cit = citations[0]

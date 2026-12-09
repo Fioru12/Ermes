@@ -195,6 +195,9 @@ class SearchMixin(StoreBase):
         cache = get_search_cache()
         doc_count = library.get("document_count", 0)
         scope = actor.get("username", "") if actor else ""
+        if actor and actor.get("public_audience"):
+            # Stesso nome utente, visibilita' diversa: non deve condividere la cache.
+            scope += "\x00public"
         # Letta da get_library, quindi prima della ricerca: vedi
         # SemanticSearchCache.put().
         generation = library.get("cache_generation", 0)

@@ -13,7 +13,7 @@ from api.auth import _verify_api_key, rate_limited
 from api.libraries import get_library_store
 from config import cfg
 from core.governance import append_audit
-from core.library_store import LibraryStore
+from core.library_store import LibraryAccessError, LibraryNotFoundError, LibraryStore
 from core.storage_provider import get_storage_provider
 from core.tabular_engine import (
     TabularQueryError,
@@ -30,6 +30,15 @@ class TabularQueryRequest(BaseModel):
     query: str = Field(min_length=1, max_length=2000, description="Query SQL in sola lettura (es. SELECT ... FROM data)")
 
 
+def _readable_document(store: LibraryStore, library_id: str, document_id: str, actor: dict) -> dict:
+    """Il documento, con lo stesso controllo del download: biblioteca e allow-list."""
+    try:
+        store.get_library(library_id, actor)
+        return store.get_document(library_id, document_id, actor)
+    except (LibraryNotFoundError, LibraryAccessError) as error:
+        raise HTTPException(status_code=404, detail="Documento non trovato") from error
+
+
 @router.get(
     "/{library_id}/documents/{document_id}/schema",
     summary="Restituisce lo schema e il campione dati di un documento tabulare (CSV/XLSX)",
@@ -42,11 +51,7 @@ def get_document_tabular_schema(
     store: LibraryStore = Depends(get_library_store),
 ):
     actor = auth
-    store.get_library(library_id, actor)
-
-    doc = store.get_document(library_id, document_id)
-    if not doc:
-        raise HTTPException(status_code=404, detail="Documento non trovato")
+    doc = _readable_document(store, library_id, document_id, actor)
 
     filename = str(doc.get("filename", ""))
     suffix = filename.split(".")[-1].lower() if "." in filename else ""
@@ -92,11 +97,7 @@ def execute_document_tabular_query(
     store: LibraryStore = Depends(get_library_store),
 ):
     actor = auth
-    store.get_library(library_id, actor)
-
-    doc = store.get_document(library_id, document_id)
-    if not doc:
-        raise HTTPException(status_code=404, detail="Documento non trovato")
+    doc = _readable_document(store, library_id, document_id, actor)
 
     filename = str(doc.get("filename", ""))
     suffix = filename.split(".")[-1].lower() if "." in filename else ""

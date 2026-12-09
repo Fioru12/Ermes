@@ -57,6 +57,18 @@ class DocumentsMixin(StoreBase):
             ).fetchall()
         return [self._row(row) for row in rows if row["id"] not in hidden]
 
+    def visible_jobs(self, library_id: str, actor: dict, jobs: list[dict]) -> list[dict]:
+        """Le righe di indicizzazione che l'utente puo' vedere.
+
+        Un lavoro porta nome e identificativo del documento. Chi non e'
+        proprietario o amministratore vede solo quelli di documenti che puo'
+        aprire; un lavoro senza documento resta nascosto, nel dubbio.
+        """
+        if self._actor_bypasses_document_acl(self.get_library(library_id, actor), actor):
+            return jobs
+        visible = {document["id"] for document in self.list_documents(library_id, actor)}
+        return [job for job in jobs if job.get("document_id") in visible]
+
     def set_review_due(self, library_id: str, document_id: str, review_due: str) -> dict:
         """Imposta (o toglie, con "") la data entro cui il documento va rivisto."""
         from datetime import date
@@ -112,7 +124,7 @@ class DocumentsMixin(StoreBase):
             with self._connection() as connection:
                 allowed = connection.execute(
                     "SELECT 1 FROM document_acls WHERE document_id = ? AND username = ?",
-                    (document_id, actor["username"] if actor else ""),
+                    (document_id, self._acl_username(actor)),
                 ).fetchone()
                 restricted = connection.execute(
                     "SELECT 1 FROM document_acls WHERE document_id = ?",

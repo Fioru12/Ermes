@@ -56,6 +56,7 @@ def enrich_with_tabular_evidence(
     library_id: str,
     question: str,
     store: Any,
+    actor: dict | None,
     limit: int = 2,
 ) -> list[dict[str, Any]]:
     """Identifica documenti tabulari pertinenti nella biblioteca ed estrae evidenze analitiche e schemi.
@@ -67,7 +68,9 @@ def enrich_with_tabular_evidence(
 
     try:
         # Recupera l'elenco dei documenti della biblioteca
-        docs = store.list_documents(library_id)
+        # Solo cio' che chi chiede puo' aprire. `actor` non ha un default:
+        # dimenticarlo mostrava i fogli riservati a chiunque.
+        docs = store.list_documents(library_id, actor)
     except Exception as e:
         _logger.warning("Impossibile elencare i documenti della biblioteca %s per routing tabulare: %s", library_id, e)
         return []

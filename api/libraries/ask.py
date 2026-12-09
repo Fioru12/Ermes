@@ -368,10 +368,12 @@ def _library_search(store: LibraryStore, library_id: str, top_k: int, actor: dic
     return lambda query: store.search_with_profile(library_id, query, limit=top_k, actor=actor)
 
 
-def _with_tabular_evidence(store: LibraryStore, library_id: str, question: str, citations: list[dict]) -> list[dict]:
+def _with_tabular_evidence(
+    store: LibraryStore, library_id: str, question: str, citations: list[dict], actor: dict
+) -> list[dict]:
     from core.tabular_router import enrich_with_tabular_evidence
 
-    tabular_citations = enrich_with_tabular_evidence(library_id, question, store=store, limit=2)
+    tabular_citations = enrich_with_tabular_evidence(library_id, question, store=store, actor=actor, limit=2)
     return tabular_citations + list(citations) if tabular_citations else citations
 
 
@@ -463,7 +465,7 @@ def _answer_question(
             s_ver.set_metadata("citations_out", len(citations))
             s_ver.set_metadata("evidence_verified", evidence_verified)
 
-        citations = _with_tabular_evidence(store, library_id, question, citations)
+        citations = _with_tabular_evidence(store, library_id, question, citations, actor)
 
     scope = _Scope.for_library(library)
     if not citations:
@@ -530,7 +532,7 @@ def _answer_question_stream(
         _Scope.for_library(library),
         _library_search(store, library_id, top_k, actor),
         hyde_mode=library.get("assistant_mode"),
-        tabular=lambda question, citations: _with_tabular_evidence(store, library_id, question, citations),
+        tabular=lambda question, citations: _with_tabular_evidence(store, library_id, question, citations, actor),
     )
 
 
