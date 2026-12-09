@@ -431,8 +431,20 @@ class StoreBase:
 
     @staticmethod
     def _actor_bypasses_document_acl(library: dict, actor: dict | None) -> bool:
-        """Admin e proprietario vedono sempre tutto; None e' il sistema."""
+        """Admin e proprietario vedono sempre tutto; None e' il sistema.
+
+        `public_audience` e' chi risponde a un pubblico che Ermes non conosce
+        (un canale di chat): non vede mai i documenti riservati, di chiunque
+        sia l'identita' con cui accede alla biblioteca.
+        """
+        if actor and actor.get("public_audience"):
+            return False
         return actor is None or actor.get("role") == "admin" or library.get("owner_id") == actor.get("username")
+
+    @staticmethod
+    def _acl_username(actor: dict | None) -> str:
+        """Il nome da cercare nelle allow-list; "" non compare in nessuna."""
+        return "" if not actor or actor.get("public_audience") else actor["username"]
 
     def _hidden_document_ids(self, connection: sqlite3.Connection, library: dict, actor: dict | None) -> set[str]:
         if self._actor_bypasses_document_acl(library, actor):
@@ -445,7 +457,7 @@ class StoreBase:
             WHERE d.library_id = ?
               AND d.id NOT IN (SELECT document_id FROM document_acls WHERE username = ?)
             """,
-            (library["id"], actor["username"] if actor else ""),
+            (library["id"], self._acl_username(actor)),
         ).fetchall()
         return {row["id"] for row in rows}
 

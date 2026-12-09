@@ -191,7 +191,7 @@ def list_ingestion_jobs(
 ):
     try:
         store.get_library(library_id, _auth)
-        return {"items": store.list_ingestion_jobs(library_id)}
+        return {"items": store.visible_jobs(library_id, _auth, store.list_ingestion_jobs(library_id))}
     except (LibraryNotFoundError, LibraryAccessError) as error:
         raise HTTPException(status_code=404, detail="Biblioteca non trovata") from error
 
@@ -206,7 +206,13 @@ def get_ingestion_job_progress(
     try:
         store.get_library(library_id, _auth)
         progress = store.get_job_progress(job_id)
-        if not progress or progress["library_id"] != library_id:
+        job = store.get_ingestion_job(job_id)
+        if (
+            not progress
+            or not job
+            or progress["library_id"] != library_id
+            or not store.visible_jobs(library_id, _auth, [job])
+        ):
             raise HTTPException(status_code=404, detail="Job di indicizzazione non trovato")
         return progress
     except (LibraryNotFoundError, LibraryAccessError) as error:
@@ -221,7 +227,7 @@ def list_dead_letter_jobs(
 ):
     try:
         store.get_library(library_id, _auth)
-        return {"items": store.list_dead_letter_jobs(library_id)}
+        return {"items": store.visible_jobs(library_id, _auth, store.list_dead_letter_jobs(library_id))}
     except (LibraryNotFoundError, LibraryAccessError) as error:
         raise HTTPException(status_code=404, detail="Biblioteca non trovata") from error
 
@@ -236,6 +242,10 @@ def reprocess_dead_letter_job(
 ):
     try:
         store.get_library(library_id, _auth, write=True)
+        # Il lavoro deve essere di questa biblioteca e di un documento visibile.
+        job = store.get_ingestion_job(job_id)
+        if not job or job["library_id"] != library_id or not store.visible_jobs(library_id, _auth, [job]):
+            raise HTTPException(status_code=404, detail="Job non trovato nella Dead-Letter Queue")
         reprocessed = store.reprocess_dead_letter_job(job_id)
         if not reprocessed:
             raise HTTPException(status_code=404, detail="Job non trovato nella Dead-Letter Queue")

@@ -103,7 +103,9 @@ async def _resolve_answer_text(store: LibraryStore, platform: str, external_chan
     )
     if not consentito:
         raise HTTPException(429, motivo)
-    actor = {"username": integration["created_by"], "role": "editor"}
+    # Chi scrive nel canale non e' un utente Ermes: si accede alla biblioteca
+    # con l'identita' di chi l'ha collegato, ma senza i documenti riservati.
+    actor = {"username": integration["created_by"], "role": "editor", "public_audience": True}
     result = await asyncio.to_thread(_answer_question, store, integration["library_id"], question, 3, actor)
     answer = str(result["answer"])
     filenames = sorted({item["filename"] for item in result["citations"]})
