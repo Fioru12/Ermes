@@ -15,7 +15,7 @@ services:
     image: langfuse/langfuse:latest
     container_name: ermes-langfuse
     ports:
-      # Solo da questo computer (la password iniziale e' nota). LANGFUSE_BIND=0.0.0.0 per aprirlo.
+      # Solo da questo computer. LANGFUSE_BIND=0.0.0.0 per aprirlo.
       - "${LANGFUSE_BIND:-127.0.0.1}:3000:3000"
     environment:
       - NODE_ENV=production
@@ -23,14 +23,14 @@ services:
       # Database SQLite (tutto locale, zero dipendenze)
       - LANGFUSE_DATABASE_URL=file:./data/langfuse.db
       - DIRECT_URL=file:./data/langfuse.db
-      # Chiavi di default per primo accesso (cambiarle dopo login)
+      # Password dell'amministratore: nessun valore predefinito, la scegli nel .env
       - LANGFUSE_INIT_ORG_ID=ermes
       - LANGFUSE_INIT_ORG_NAME=Ermes AI
       - LANGFUSE_INIT_PROJECT_ID=ermes-rag
       - LANGFUSE_INIT_PROJECT_NAME=Ermes RAG
       - LANGFUSE_INIT_USER_EMAIL=admin@ermes.local
       - LANGFUSE_INIT_USER_NAME=Admin
-      - LANGFUSE_INIT_USER_PASSWORD=admin123
+      - LANGFUSE_INIT_USER_PASSWORD=${LANGFUSE_ADMIN_PASSWORD:?imposta LANGFUSE_ADMIN_PASSWORD nel .env}
     volumes:
       - langfuse_data:/app/data
     restart: unless-stopped
