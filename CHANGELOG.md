@@ -2,6 +2,10 @@
 
 Registro leggibile del lavoro su questo progetto. Per i finding tecnici completi, [docs/AUDIT_2026-08-19.md](docs/AUDIT_2026-08-19.md) e [docs/CODE_REVIEW.md](docs/CODE_REVIEW.md). La roadmap per fasi e il registro delle sessioni (`ROADMAP_V2.md`, `WORK_PROGRESS.md`) sono stati tolti dall'albero pubblico il 18 settembre 2026: la cronologia Git li conserva.
 
+## 2026-12-10 — Niente password predefinite in MinIO e Langfuse
+
+MinIO partiva con `minioadmin`/`minioadmin` e Langfuse con `admin123` se non si impostava nulla. Ora non c'e' piu' nessun valore predefinito: se `S3_ACCESS_KEY_ID`/`S3_SECRET_ACCESS_KEY` mancano MinIO non parte, e Langfuse chiede `LANGFUSE_ADMIN_PASSWORD`. **Chi ha gia' un MinIO o un Langfuse avviati con le password vecchie le cambi.** Un test (`tests/test_compose_no_default_passwords.py`) impedisce di rimetterle.
+
 ## v2.6.0 — Correzione di sicurezza, backup affidabile
 
 Note di versione in [docs/RELEASE_NOTES_2.6.0.md](docs/RELEASE_NOTES_2.6.0.md). Comprende tutto cio' che segue fino alla v2.5.0.

@@ -176,8 +176,8 @@ services:
       - ERMES_STORAGE_ENCRYPTION_KEY=${ERMES_STORAGE_ENCRYPTION_KEY:-}
       - S3_BUCKET_NAME=${S3_BUCKET_NAME:-ermes-documents}
       - S3_ENDPOINT_URL=${S3_ENDPOINT_URL:-http://minio:9000}
-      - S3_ACCESS_KEY_ID=${S3_ACCESS_KEY_ID:-minioadmin}
-      - S3_SECRET_ACCESS_KEY=${S3_SECRET_ACCESS_KEY:-minioadmin}
+      - S3_ACCESS_KEY_ID=${S3_ACCESS_KEY_ID:-}
+      - S3_SECRET_ACCESS_KEY=${S3_SECRET_ACCESS_KEY:-}
       - S3_REGION=${S3_REGION:-us-east-1}
       - ERMES_LOG_FORMAT=${ERMES_LOG_FORMAT:-json}
       - ERMES_LOG_LEVEL=${ERMES_LOG_LEVEL:-INFO}
@@ -199,12 +199,14 @@ services:
     container_name: ermes-minio
     command: ["server", "/data", "--console-address", ":9001"]
     ports:
-      # Solo da questo computer (la password predefinita e' nota). MINIO_BIND=0.0.0.0 per aprirlo.
+      # Solo da questo computer. MINIO_BIND=0.0.0.0 per aprirlo.
+      # Nessuna password predefinita: imposta S3_ACCESS_KEY_ID e S3_SECRET_ACCESS_KEY (min. 8 caratteri) nel .env,
+      # altrimenti MinIO non parte.
       - "${MINIO_BIND:-127.0.0.1}:${MINIO_PORT:-9000}:9000"
       - "${MINIO_BIND:-127.0.0.1}:${MINIO_CONSOLE_PORT:-9001}:9001"
     environment:
-      - MINIO_ROOT_USER=${S3_ACCESS_KEY_ID:-minioadmin}
-      - MINIO_ROOT_PASSWORD=${S3_SECRET_ACCESS_KEY:-minioadmin}
+      - MINIO_ROOT_USER=${S3_ACCESS_KEY_ID:-}
+      - MINIO_ROOT_PASSWORD=${S3_SECRET_ACCESS_KEY:-}
     volumes:
       - minio_data:/data
     restart: unless-stopped
