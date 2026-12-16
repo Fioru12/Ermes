@@ -7,7 +7,7 @@
 ### Ask your company's documents. Get answers that cite the source — or an honest "I don't know".
 
 [![License: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/License-PolyForm%20Noncommercial%201.0.0-orange.svg)](LICENSE)
-[![CI](https://github.com/Fioru12/Ermes-Librarian/actions/workflows/ci.yml/badge.svg)](https://github.com/Fioru12/Ermes-Librarian/actions/workflows/ci.yml)
+[![CI](https://github.com/Fioru12/Ermes/actions/workflows/ci.yml/badge.svg)](https://github.com/Fioru12/Ermes/actions/workflows/ci.yml)
 [![Python](https://img.shields.io/badge/Python-3.11%20%7C%203.12-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 [![React](https://img.shields.io/badge/React%20%2B%20TypeScript-61DAFB?logo=react&logoColor=black)](https://react.dev/)
@@ -145,7 +145,7 @@ is measured on realistic questions. The graphical setup (`SETUP_WIZARD.bat`)
 and `INSTALLA_ERMES.bat` ask the same question; run the script again to change
 the answer. It applies to new libraries; existing ones are changed per library.
 
-> **Avvio rapido con un click (Desktop)**: esegui `CREA_COLLEGAMENTO_DESKTOP.bat`: crea sul Desktop un'icona di Ermes che avvia tutti i componenti e apre l'interfaccia in una finestra propria (Edge o Chrome in modalita' app), senza finestre di terminale. In alternativa, `.\scriptsuild_exe.ps1` compila un lanciatore `Ermes.exe` dai sorgenti in `scripts/launcher/` (il binario non e' nel repository: lo compili tu e sai cosa esegui).
+> **Avvio rapido con un click (Desktop)**: esegui `CREA_COLLEGAMENTO_DESKTOP.bat`: crea sul Desktop un'icona di Ermes che avvia tutti i componenti e apre l'interfaccia in una finestra propria (Edge o Chrome in modalita' app), senza finestre di terminale. In alternativa, `.\scripts\build_exe.ps1` compila un lanciatore `Ermes.exe` dai sorgenti in `scripts/launcher/` (il binario non e' nel repository: lo compili tu e sai cosa esegui).
 
 Open [http://127.0.0.1:3000](http://127.0.0.1:3000) (dev) or [http://127.0.0.1:8502](http://127.0.0.1:8502) (standalone). The API health endpoint is [http://127.0.0.1:8502/health](http://127.0.0.1:8502/health).
 
