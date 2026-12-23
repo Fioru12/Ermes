@@ -11,9 +11,9 @@ license-files = ["LICENSE", "NOTICE"]
 description = "Enterprise Knowledge Hub — RAG locale per documentazione aziendale"
 requires-python = ">=3.11"
 dependencies = [
-    "fastapi>=0.165.2",
-    "python-multipart>=0.0.34",
-    "uvicorn[standard]>=0.55.0",
+    "fastapi>=0.168.3",
+    "python-multipart>=0.0.37",
+    "uvicorn[standard]>=0.58.0",
     "pydantic>=2.14.4",
     "python-docx>=1.1",
     # Il pavimento sale a 6.16.1: le versioni precedenti hanno vulnerabilita'
@@ -21,8 +21,8 @@ dependencies = [
     "pypdf>=6.21.4",
     "numpy>=2.0",
     "python-dotenv>=1.2.4",
-    "filelock>=4.3.3",
-    "prometheus-client>=0.20",
+    "filelock>=4.7.0",
+    "prometheus-client>=0.27.0",
 ]
 
 [project.optional-dependencies]
@@ -35,7 +35,7 @@ neural = [
 # Backend PostgreSQL multi-utente (ERMES_DATABASE_URL). Vedi
 # docs/POSTGRES_MIGRATION_PLAN.md per lo stato della migrazione.
 postgres = [
-    "psycopg[binary]>=3.3.9",
+    "psycopg[binary]>=3.3.10",
 ]
 # Metriche Prometheus native (/metrics). L'extra resta per compatibilita' con
 # chi lo installava, ma prometheus-client e' una dipendenza obbligatoria sopra:
@@ -43,7 +43,7 @@ postgres = [
 # implementata — `api/__init__.py` importa `core.metrics` all'avvio, quindi
 # senza il pacchetto il container non partiva affatto.
 metrics = [
-    "prometheus-client>=0.20",
+    "prometheus-client>=0.27.0",
 ]
 # Benchmark di performance (pytest per i test in tests/test_performance.py).
 benchmark = [
