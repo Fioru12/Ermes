@@ -18,3 +18,15 @@ worker:
 
 config:
   storageEncryptionEnabled: true
+
+# Se possibile le istanze stanno su nodi diversi: un nodo fermo non ferma Ermes.
+affinity:
+  podAntiAffinity:
+    preferredDuringSchedulingIgnoredDuringExecution:
+      - weight: 100
+        podAffinityTerm:
+          topologyKey: kubernetes.io/hostname
+          labelSelector:
+            matchLabels:
+              app.kubernetes.io/name: ermes-knowledge
+              app.kubernetes.io/component: api
