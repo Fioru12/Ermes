@@ -101,7 +101,7 @@ def main() -> int:
         # Il worker prende un lavoro da solo, senza passare dall'app.
         sql(
             "INSERT INTO ingestion_jobs (id, library_id, document_id, filename, status, created_at) "
-            f"SELECT 'prova-worker', library_id, id, filename, 'queued', created_at FROM documents WHERE id = '{document['id']}'"
+            "SELECT 'prova-worker', library_id, id, filename, 'queued', created_at FROM documents ORDER BY id LIMIT 1"
         )
         for _ in range(30):
             status = sql("SELECT status FROM ingestion_jobs WHERE id = 'prova-worker'")

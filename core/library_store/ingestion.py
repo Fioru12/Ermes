@@ -239,7 +239,7 @@ class IngestionMixin(StoreBase):
                        SUM(CASE WHEN {has_vector} THEN 1 ELSE 0 END) AS embedded_count
                 FROM documents d LEFT JOIN document_chunks c ON c.document_id = d.id
                 GROUP BY d.id
-                """
+                """  # nosec B608: has_vector e' una delle due costanti qui sopra
             ).fetchall()
             models = connection.execute(
                 """
