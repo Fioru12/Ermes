@@ -62,8 +62,9 @@ Ermes Knowledge è una piattaforma documentale enterprise progettata secondo il 
    # Avvio standard con SQLite locale:
    docker compose up -d
 
-   # Oppure con cluster PostgreSQL dedicato:
-   docker compose --profile postgres up -d
+   # Oppure con PostgreSQL, SeaweedFS (S3) e worker (prima impostare il .env come in
+   # docs/DELIVERY_AND_OPERATIONS_PLAYBOOK.md):
+   docker compose --profile enterprise up -d
    ```
 
 5. L'interfaccia sarà raggiungibile su `http://IP_SERVER:8502`.
@@ -171,7 +172,7 @@ Il sistema include uno scheduler di backup automatico configurato in `.env`:
 ERMES_BACKUP_ENABLED=1
 ERMES_BACKUP_INTERVAL_HOURS=24
 ```
-Gli archivi compressi cifrabili vengono salvati in `data/backups/` e contengono il database SQLite, i metadati, il glossario e la configurazione utenti.
+Gli archivi (`.tar.gz`, **non cifrati**) vengono salvati in `backups/` o in `ERMES_BACKUP_DIR` e contengono il database (SQLite o PostgreSQL), i file su disco locale, le impostazioni, gli utenti e la chiave di firma dell'audit. Vanno protetti e copiati su un'altra macchina. Non contengono `.env`, la chiave di cifratura e gli originali su S3.
 
 ### Monitoraggio Prometheus
 Ermes espone metriche native per Prometheus su `/metrics`:
@@ -192,4 +193,4 @@ ERMES_METRICS_TOKEN=tuo_token_segreto_prometheus
 - [ ] Eseguita una query di test verificando la presenza delle citazioni e l'assenza di allucinazioni.
 - [ ] Testata l'astensione (domanda fuori contesto: l'assistente deve dichiarare l'assenza di evidenza).
 - [ ] Account utenti/editor configurati o SSO OIDC abilitato.
-- [ ] Backup schedulato e verificato nella directory `data/backups/`.
+- [ ] Backup schedulato e verificato copiandolo su un'altra macchina e provando un ripristino.

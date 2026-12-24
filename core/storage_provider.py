@@ -120,6 +120,10 @@ class LocalStorageProvider(StorageProvider):
             return False, f"Errore storage locale: {e}"
 
 
+def _error_code(error: Exception) -> str:
+    return str(getattr(error, "response", {}).get("Error", {}).get("Code", ""))
+
+
 class S3StorageProvider(StorageProvider):
     """Implementazione per storage compatibile S3 (MinIO, AWS S3, Cloudflare R2, Ceph)."""
 
@@ -147,9 +151,10 @@ class S3StorageProvider(StorageProvider):
                 session = boto3.session.Session()
                 self._client = session.client(
                     "s3",
-                    endpoint_url=self.endpoint_url,
-                    aws_access_key_id=self.access_key,
-                    aws_secret_access_key=self.secret_key,
+                    endpoint_url=self.endpoint_url or None,
+                    # Vuote = catena standard di boto3 (ruolo IAM, profilo).
+                    aws_access_key_id=self.access_key or None,
+                    aws_secret_access_key=self.secret_key or None,
                     region_name=self.region_name,
                     config=Config(signature_version="s3v4"),
                 )
@@ -159,14 +164,32 @@ class S3StorageProvider(StorageProvider):
                 ) from e
         return self._client
 
+    def ensure_bucket(self) -> None:
+        """Crea il bucket se manca: un servizio appena installato non ne ha nessuno."""
+        client = self._get_client()
+        try:
+            client.head_bucket(Bucket=self.bucket_name)
+            return
+        except Exception as error:
+            if _error_code(error) not in {"404", "NoSuchBucket", "NotFound"}:
+                raise
+        options: dict[str, Any] = {}
+        if self.region_name != "us-east-1":
+            options["CreateBucketConfiguration"] = {"LocationConstraint": self.region_name}
+        client.create_bucket(Bucket=self.bucket_name, **options)
+        _logger.info("Creato il bucket S3 %s", self.bucket_name)
+
     def save(self, storage_path: str, content: bytes) -> str:
         key = storage_path.replace("\\", "/").strip("/")
         client = self._get_client()
-        client.put_object(
-            Bucket=self.bucket_name,
-            Key=key,
-            Body=content,
-        )
+        try:
+            client.put_object(Bucket=self.bucket_name, Key=key, Body=content)
+        except Exception as error:
+            if _error_code(error) != "NoSuchBucket":
+                raise
+            # All'avvio di Ermes lo storage poteva non rispondere ancora.
+            self.ensure_bucket()
+            client.put_object(Bucket=self.bucket_name, Key=key, Body=content)
         return key
 
     def get(self, storage_path: str) -> bytes:
@@ -184,7 +207,8 @@ class S3StorageProvider(StorageProvider):
         try:
             client.delete_object(Bucket=self.bucket_name, Key=key)
             return True
-        except Exception:
+        except Exception as e:
+            _logger.warning("Cancellazione S3 fallita per %s: %s", key, e)
             return False
 
     def exists(self, storage_path: str) -> bool:
@@ -253,8 +277,8 @@ class EncryptedStorageProvider(StorageProvider):
         return self.underlying.check_health()
 
 
-def get_storage_provider(encrypted: bool | None = None) -> StorageProvider:
-    """Restituisce il provider configurato per l'ambiente."""
+def get_storage_provider(encrypted: bool | None = None, root: str | Path | None = None) -> StorageProvider:
+    """Il provider configurato. `root` cambia la cartella solo per lo storage locale."""
     backend_type = getattr(cfg, "STORAGE_BACKEND", "local").lower()
     base_provider: StorageProvider
     if backend_type == "s3":
@@ -271,10 +295,19 @@ def get_storage_provider(encrypted: bool | None = None) -> StorageProvider:
             region_name=region,
         )
     else:
-        base_provider = LocalStorageProvider(getattr(cfg, "LIBRARY_STORAGE_DIR", None))
+        base_provider = LocalStorageProvider(root or getattr(cfg, "LIBRARY_STORAGE_DIR", None))
 
     is_encrypted = encrypted if encrypted is not None else bool(getattr(cfg, "STORAGE_ENCRYPTION_ENABLED", False))
     if is_encrypted:
         return EncryptedStorageProvider(base_provider)
     return base_provider
 
+
+def ensure_storage_ready() -> None:
+    """Prepara lo storage all'avvio. Se non risponde lo dice `/health`, non si blocca."""
+    provider = get_storage_provider(encrypted=False)
+    if isinstance(provider, S3StorageProvider):
+        try:
+            provider.ensure_bucket()
+        except Exception as error:
+            _logger.error("Storage S3 non pronto (bucket %s): %s", provider.bucket_name, error)

@@ -14,6 +14,7 @@ from api.libraries.common import _require_library_member_manager, _unlink_storag
 from config import cfg
 from core.governance import append_audit
 from core.library_store import (
+    LegalHoldError,
     LibraryAccessError,
     LibraryNotFoundError,
     LibraryStore,
@@ -216,7 +217,10 @@ def delete_library(
         raise HTTPException(status_code=404, detail="Biblioteca non trovata") from error
     if library["access_role"] != "owner" and _auth.get("role") != "admin":
         raise HTTPException(status_code=403, detail="Solo il proprietario puo' eliminare la biblioteca")
-    paths = store.delete_library(library_id)
+    try:
+        paths = store.delete_library(library_id)
+    except LegalHoldError as error:
+        raise HTTPException(status_code=409, detail="La biblioteca contiene documenti sotto blocco legale") from error
     _unlink_storage_paths(paths)
     append_audit(
         cfg.AUDIT_FILE, "library_deleted", _auth["username"], {"library_id": library_id, "name": library["name"]}

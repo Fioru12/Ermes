@@ -28,6 +28,7 @@ from pathlib import Path
 
 from core.connectors.ntfs_permissions import ntfs_acl_to_principals, read_ntfs_acl
 from core.library_store import storage_relative_path
+from core.storage_provider import get_storage_provider
 
 SUPPORTED_EXTENSIONS = {".txt", ".md", ".markdown", ".pdf", ".docx", ".xlsx", ".pptx", ".csv", ".rtf", ".eml", ".msg"}
 
@@ -50,22 +51,6 @@ MAX_IMPORT_FILE_BYTES = 50 * 1024 * 1024  # allineato a un limite prudenziale
 
 def _source_key(source: dict) -> str:
     return f"import_source:{source['id']}"
-
-
-class _StorageFiles:
-    """Toglie le copie degli originali scritte da questo modulo nello storage."""
-
-    def __init__(self, storage_dir: str) -> None:
-        self.root = Path(storage_dir).resolve()
-
-    def delete(self, storage_path: str) -> bool:
-        target = (self.root / storage_path).resolve()
-        try:
-            target.relative_to(self.root)  # mai fuori dallo storage
-        except ValueError:
-            return False
-        target.unlink(missing_ok=True)
-        return True
 
 
 def scan_import_source(
@@ -107,7 +92,8 @@ def scan_import_source(
 
     inherit = bool(getattr(cfg, "FOLDER_SOURCES_INHERIT_PERMISSIONS", True))
     source_key = _source_key(source)
-    storage_files = _StorageFiles(storage_dir)
+    # Lo stesso storage dei caricamenti: cifratura e S3 valgono anche qui.
+    storage_files = get_storage_provider(root=storage_dir)
     try:
         all_files = sorted((p for p in root.rglob("*") if p.is_file()), key=lambda p: str(p).lower())
         complete = True
@@ -184,9 +170,7 @@ def scan_import_source(
             extension = file_path.suffix.lower()
             linked_before = store.remote_document(library_id, source_key, remote_id)
             stored_filename = f"{digest[:12]}_{file_path.name}"
-            destination = Path(storage_dir) / library_id / stored_filename
-            destination.parent.mkdir(parents=True, exist_ok=True)
-            destination.write_bytes(content)
+            storage_files.save(storage_relative_path(library_id, stored_filename), content)
             document = store.add_document(
                 library_id=library_id,
                 filename=file_path.name,

@@ -13,3 +13,5 @@ spec:
       name: http
   selector:
     {{- include "ermes-knowledge.selectorLabels" . | nindent 4 }}
+    # Senza, il servizio mandava richieste anche ai pod del worker.
+    app.kubernetes.io/component: api

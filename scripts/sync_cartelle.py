@@ -20,7 +20,7 @@ sys.path.insert(0, str(ROOT))
 
 from config import cfg
 from core.folder_watcher import sync_all_sources
-from core.library_store import LibraryStore
+from core.library_store import open_library_store
 
 
 def main():
@@ -29,9 +29,9 @@ def main():
     parser.add_argument("--interval", type=int, default=15, help="Intervallo in secondi tra le scansioni (default: 15)")
     args = parser.parse_args()
 
-    store = LibraryStore(cfg.LIBRARY_DB_PATH)
+    store = open_library_store(cfg)
     print("=== Ermes Knowledge — Sincronizzazione Cartelle ===")
-    print(f"Database: {cfg.LIBRARY_DB_PATH}")
+    print("Database: PostgreSQL" if cfg.DATABASE_URL else f"Database: {cfg.LIBRARY_DB_PATH}")
 
     if not args.watch:
         print("Scansione di tutte le cartelle collegate...")

@@ -3,6 +3,8 @@ name: CI
 on:
   push:
     branches: [main, master, develop]
+    # Pubblica l'immagine con il numero di versione, che la chart Helm richiede.
+    tags: ["v*"]
   pull_request:
     branches: [main, master]
   workflow_dispatch:
@@ -135,6 +137,11 @@ jobs:
           pip install pytest-cov pyyaml
           python -m pytest tests/ -v --timeout=30 \
             --cov=api --cov=core --cov=config --cov-report=term --cov-report=xml --cov-fail-under=75
+      # Fallisce se una sola richiesta va in errore; i tempi si leggono nel log.
+      - name: Load test on PostgreSQL
+        env:
+          ERMES_DATABASE_URL: postgresql://postgres:ermes_dev@127.0.0.1:5433/ermes_test
+        run: python evaluation/load_test.py --users 10 25 50 --documents 200 --seconds 15
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -261,15 +268,101 @@ jobs:
           name: playwright-traces
           path: frontend/test-results/
           retention-days: 7
+      # Il profilo che un'azienda accende: PostgreSQL, SeaweedFS, cifratura e
+      # worker. Fino al 24 dicembre 2026 nessuno lo avviava, e per mesi l'app
+      # ha ignorato ERMES_DATABASE_URL usando SQLite senza dirlo.
+      - name: Enterprise profile (PostgreSQL, S3, encryption, worker)
+        run: |
+          docker compose down -v
+          sudo rm -rf documenti chroma_db data storage logs security backups
+          mkdir -p documenti chroma_db data storage/libraries logs security backups
+          sudo chown -R 10001:10001 documenti chroma_db data storage logs security backups
+          # Valori casuali, validi per questa sola esecuzione.
+          PG="$(openssl rand -hex 16)"
+          {
+            echo "POSTGRES_PASSWORD=$PG"
+            echo "ERMES_DATABASE_URL=postgresql://ermes:$PG@postgres:5432/ermes"
+            echo "ERMES_STORAGE_BACKEND=s3"
+            echo "S3_ACCESS_KEY_ID=$(openssl rand -hex 8)"
+            echo "S3_SECRET_ACCESS_KEY=$(openssl rand -hex 16)"
+            echo "ERMES_STORAGE_ENCRYPTION_ENABLED=1"
+            echo "ERMES_STORAGE_ENCRYPTION_KEY=$(openssl rand -hex 32)"
+          } > .env
+          docker compose --profile enterprise up -d --no-deps --no-build --wait postgres seaweedfs
+          docker compose --profile enterprise up -d --no-deps --no-build app worker
+          for i in $(seq 1 30); do
+            curl -fsS http://127.0.0.1:8502/health | grep -q '"status":"healthy"' && break
+            sleep 3
+          done
+          ERMES_DEMO_URL=http://127.0.0.1:8502 python3 scripts/run_demo_validation.py
+          ERMES_DEMO_URL=http://127.0.0.1:8502 python3 scripts/run_enterprise_validation.py --istanza-di-prova
       - name: Container logs on failure
         if: failure()
-        run: docker compose logs app
+        run: docker compose --profile enterprise logs --tail 200
       - name: Stop
         if: always()
-        run: docker compose down -v
+        run: docker compose --profile enterprise down -v
+      # La chart installata su un Kubernetes vero, con la stessa immagine: il
+      # pod deve partire e ritrovare i dati dopo essere stato cancellato.
+      - name: Helm chart on kind
+        run: |
+          kind create cluster --wait 120s
+          kind load docker-image ermes-knowledge:local
+          helm install ermes deploy/helm/ermes-knowledge \
+            --set image.repository=ermes-knowledge --set image.tag=local \
+            --set secrets.adminPassword="$ERMES_ADMIN_PASSWORD" --set persistence.size=1Gi \
+            --wait --timeout 180s
+          app() { kubectl exec deploy/ermes-ermes-knowledge -- "$@"; }
+          app python -c "from config import cfg; from core.library_store import open_library_store as o; o(cfg).create_library('Prova disco')"
+          kubectl delete pod -l app.kubernetes.io/component=api --wait
+          kubectl rollout status deploy/ermes-ermes-knowledge --timeout 180s
+          app python -c "from config import cfg; from core.library_store import open_library_store as o; assert [l['name'] for l in o(cfg).list_libraries()] == ['Prova disco']"
+      # values-enterprise.yaml: due istanze, worker, cifratura e PostgreSQL.
+      # kind ha un nodo solo, quindi il disco condiviso e' una sua cartella.
+      - name: Helm chart with two replicas on kind
+        run: |
+          helm uninstall ermes --wait
+          PG="$(openssl rand -hex 16)"
+          kubectl create deployment postgres --image=pgvector/pgvector:pg16
+          kubectl set env deployment/postgres POSTGRES_USER=ermes POSTGRES_DB=ermes POSTGRES_PASSWORD="$PG" > /dev/null
+          kubectl expose deployment postgres --port=5432
+          kubectl rollout status deployment/postgres --timeout 180s
+          docker exec kind-control-plane sh -c 'mkdir -p /srv/ermes && chmod 777 /srv/ermes'
+          kubectl apply -f - <<'YAML'
+          apiVersion: v1
+          kind: PersistentVolume
+          metadata:
+            name: condiviso
+          spec:
+            capacity: {storage: 1Gi}
+            accessModes: [ReadWriteMany]
+            storageClassName: manuale
+            hostPath: {path: /srv/ermes}
+          YAML
+          helm install due deploy/helm/ermes-knowledge \
+            -f deploy/helm/ermes-knowledge/values-enterprise.yaml \
+            --set image.repository=ermes-knowledge --set image.tag=local \
+            --set persistence.size=1Gi --set persistence.storageClass=manuale \
+            --set resources.requests.cpu=100m --set worker.resources.requests.cpu=100m \
+            --set config.databaseUrl="postgresql://ermes:$PG@postgres:5432/ermes" \
+            --set secrets.adminPassword="$ERMES_ADMIN_PASSWORD" \
+            --set secrets.storageEncryptionKey="$(openssl rand -hex 32)" \
+            --wait --timeout 240s
+          test "$(kubectl get deploy due-ermes-knowledge -o jsonpath='{.status.readyReplicas}')" = 2
+          kubectl rollout status deploy/due-ermes-knowledge-worker --timeout 60s
+          kubectl port-forward service/due-ermes-knowledge 8504:8502 > /dev/null &
+          sleep 5
+          ERMES_DEMO_URL=http://127.0.0.1:8504 python3 scripts/run_demo_validation.py
+          test "$(kubectl exec deploy/postgres -- psql -U ermes -d ermes -tAc 'SELECT COUNT(*) FROM documents')" = 5
+      - name: Kubernetes state on failure
+        if: failure()
+        run: |
+          kubectl get pods,pvc || true
+          kubectl describe pods | tail -60 || true
+          kubectl logs -l app.kubernetes.io/name=ermes-knowledge --tail 80 --prefix || true
 
   pre-deploy-backup:
-    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master'
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master' || startsWith(github.ref, 'refs/tags/v')
     needs: [lint, test, frontend, compose-smoke, secrets]
     runs-on: ubuntu-latest
     steps:
@@ -294,7 +387,7 @@ jobs:
           retention-days: 30
 
   docker:
-    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master'
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master' || startsWith(github.ref, 'refs/tags/v')
     needs: [lint, test, frontend, compose-smoke, pre-deploy-backup]
     runs-on: ubuntu-latest
     permissions:
@@ -316,6 +409,7 @@ jobs:
           tags: |
             type=sha,prefix=,format=short
             type=ref,event=branch
+            type=semver,pattern={{version}}
             type=raw,value=latest,enable=${{ github.ref == 'refs/heads/main' }}
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3

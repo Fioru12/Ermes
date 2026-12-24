@@ -39,6 +39,10 @@ def default_assistant_mode() -> str:
 logger = logging.getLogger(__name__)
 
 
+# Numero qualsiasi, purche' uguale in tutte le istanze.
+_SCHEMA_LOCK = 73_310_001
+
+
 class StoreBase:
     """Infrastructure, library access rules and library/member management."""
 
@@ -90,6 +94,18 @@ class StoreBase:
             self._initialize_sqlite()
 
     def _initialize_postgres(self) -> None:
+        """Prepara lo schema, un'istanza alla volta.
+
+        Due istanze avviate insieme su un database vuoto creavano le stesse
+        tabelle: una falliva, o restava senza pgvector con un solo avviso.
+        """
+        self._backend.execute("SELECT pg_advisory_lock(?)", (_SCHEMA_LOCK,))
+        try:
+            self._prepare_postgres_schema()
+        finally:
+            self._backend.execute("SELECT pg_advisory_unlock(?)", (_SCHEMA_LOCK,))
+
+    def _prepare_postgres_schema(self) -> None:
         """Inizializza lo schema PostgreSQL usando il DDL di postgres_backend."""
         from core.library_store.migrations import apply_migrations
         from core.postgres_backend import POSTGRES_SCHEMA, enable_pgvector, sync_vector_embeddings
@@ -446,6 +462,14 @@ class StoreBase:
         """Il nome da cercare nelle allow-list; "" non compare in nessuna."""
         return "" if not actor or actor.get("public_audience") else actor["username"]
 
+    @staticmethod
+    def _soft_deleted_ids(connection: Any, library_id: str) -> set[str]:
+        """Tolti dalla conservazione (`soft_delete`): esistono ancora, ma non rispondono piu'."""
+        rows = connection.execute(
+            "SELECT id FROM documents WHERE library_id = ? AND status = 'soft_deleted'", (library_id,)
+        ).fetchall()
+        return {row["id"] for row in rows}
+
     def _hidden_document_ids(self, connection: sqlite3.Connection, library: dict, actor: dict | None) -> set[str]:
         if self._actor_bypasses_document_acl(library, actor):
             return set()
@@ -459,8 +483,7 @@ class StoreBase:
             """,
             (library["id"], self._acl_username(actor)),
         ).fetchall()
-        return {row["id"] for row in rows}
-
+        return {row["id"] for row in rows} | self._soft_deleted_ids(connection, library["id"])
 
     def _library_owner(self, library_id: str) -> str:
         with self._connection() as connection:

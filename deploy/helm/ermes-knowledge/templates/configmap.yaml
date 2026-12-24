@@ -7,6 +7,8 @@ metadata:
 data:
   ERMES_HOST: "0.0.0.0"
   ERMES_PORT: "{{ .Values.service.port }}"
+  ERMES_BASE_DIR: "/app"
+  ERMES_SYNONYMS_FILE: "/app/data/synonyms.json"
   ERMES_LOG_LEVEL: {{ .Values.config.logLevel | quote }}
   ERMES_LOG_FORMAT: {{ .Values.config.logFormat | quote }}
   ERMES_LIBRARY_ASSISTANT_MODE: {{ .Values.config.assistantMode | quote }}
@@ -20,7 +22,6 @@ data:
   S3_ENDPOINT_URL: {{ .Values.config.s3EndpointUrl | quote }}
   S3_REGION: {{ .Values.config.s3Region | quote }}
   ERMES_STORAGE_ENCRYPTION_ENABLED: {{ .Values.config.storageEncryptionEnabled | quote }}
-  ERMES_DATABASE_URL: {{ .Values.config.databaseUrl | quote }}
   OLLAMA_HOST: {{ .Values.config.ollamaHost | quote }}
   {{- if .Values.config.auditRemoteUrl }}
   ERMES_AUDIT_REMOTE_URL: {{ .Values.config.auditRemoteUrl | quote }}

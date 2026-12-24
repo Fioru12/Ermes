@@ -5,10 +5,12 @@ from __future__ import annotations
 import uuid
 from pathlib import Path
 
+from config import cfg
 from core.library_store.base import StoreBase
 from core.library_store.common import (
     resolve_storage_path,
 )
+from core.storage_provider import get_storage_provider
 
 
 class IngestionMixin(StoreBase):
@@ -222,19 +224,22 @@ class IngestionMixin(StoreBase):
         safe to log or expose.
         """
         root = Path(storage_root)
+        # JSONB su PostgreSQL, testo su SQLite: il confronto con '' li' e' un errore.
+        has_vector = "c.embedding_json::text <> 'null'" if self._is_postgres else "c.embedding_json <> ''"
+        storage = get_storage_provider() if cfg.STORAGE_BACKEND == "s3" else None
         with self._connection() as connection:
             documents = connection.execute("SELECT id, filename, storage_path FROM documents").fetchall()
             # Le versioni precedenti restano nello storage, referenziate solo da `document_versions`:
             # non sono orfane (prima la verifica le segnalava, e la pulizia le avrebbe cancellate).
             version_paths = connection.execute("SELECT storage_path FROM document_versions").fetchall()
             chunk_stats = connection.execute(
-                """
+                f"""
                 SELECT d.id AS document_id, d.status,
                        COUNT(c.id) AS chunk_count,
-                       SUM(CASE WHEN c.embedding_json <> '' THEN 1 ELSE 0 END) AS embedded_count
+                       SUM(CASE WHEN {has_vector} THEN 1 ELSE 0 END) AS embedded_count
                 FROM documents d LEFT JOIN document_chunks c ON c.document_id = d.id
                 GROUP BY d.id
-                """
+                """  # nosec B608: has_vector e' una delle due costanti qui sopra
             ).fetchall()
             models = connection.execute(
                 """
@@ -247,6 +252,10 @@ class IngestionMixin(StoreBase):
         missing_originals: list[dict] = []
         expected_files: set[Path] = set()
         for row in documents:
+            if storage is not None:
+                if not storage.exists(row["storage_path"]):
+                    missing_originals.append({"document_id": row["id"], "filename": row["filename"]})
+                continue
             path = resolve_storage_path(row["storage_path"], root)
             expected_files.add(path)
             try:
@@ -260,7 +269,7 @@ class IngestionMixin(StoreBase):
             expected_files.add(resolve_storage_path(row["storage_path"], root))
 
         orphan_files: list[str] = []
-        if root.is_dir():
+        if storage is None and root.is_dir():
             for path in root.rglob("*"):
                 if path.is_file() and path not in expected_files:
                     orphan_files.append(path.relative_to(root).as_posix())

@@ -199,6 +199,7 @@ EXPECTED_TABLES = {
     "document_chunks",
     "document_versions",
     "document_acls",
+    "library_notes",
     "connector_documents",
     "ingestion_jobs",
     "import_sources",

@@ -31,6 +31,14 @@ def _require_library_access(store: LibraryStore, library_id: str, actor: dict[st
         raise HTTPException(status_code=404, detail="Biblioteca non trovata") from error
 
 
+def _require_document_access(store: LibraryStore, library_id: str, document_id: str, actor: dict[str, Any]) -> None:
+    """Il motivo di un blocco legale e' riservato quanto il documento."""
+    try:
+        store.get_document(library_id, document_id, actor)
+    except (LibraryNotFoundError, LibraryAccessError) as error:
+        raise HTTPException(status_code=404, detail="Documento non trovato") from error
+
+
 class SetRetentionPolicyRequest(BaseModel):
     retention_days: int = Field(ge=0, le=3650, description="Giorni di conservazione prima dell'azione (0 = indefinito)")
     action: RetentionAction = Field(default="archive", description="Azione: archive, soft_delete o purge")
@@ -112,6 +120,7 @@ def set_legal_hold(
 ) -> dict[str, Any]:
     """Applica o rimuove un Legal Hold su un documento per impedire la cancellazione."""
     _require_library_access(store, request.library_id, actor, write=True)
+    _require_document_access(store, request.library_id, request.document_id, actor)
     engine = get_retention_engine()
     res = engine.set_document_legal_hold(
         library_id=request.library_id,
@@ -132,6 +141,7 @@ def get_document_status(
 ) -> dict[str, Any]:
     """Recupera lo stato di retention e eventuale legal hold del documento."""
     _require_library_access(store, library_id, actor, write=False)
+    _require_document_access(store, library_id, document_id, actor)
     engine = get_retention_engine()
     return engine.get_document_retention_status(library_id, document_id)
 

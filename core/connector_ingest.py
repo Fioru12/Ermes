@@ -53,7 +53,7 @@ from typing import Any
 
 from core.connectors.base import ListingReport, RemoteDocument
 from core.document_parser import extract_source_units
-from core.library_store import LibraryNotFoundError, LibraryStore, storage_relative_path
+from core.library_store import LegalHoldError, LibraryNotFoundError, LibraryStore, storage_relative_path
 
 _logger = logging.getLogger(__name__)
 
@@ -189,6 +189,9 @@ def _delete_if_orphan(store: LibraryStore, library_id: str, document_id: str, st
         paths = store.delete_document(library_id, document_id)
     except LibraryNotFoundError:
         return False  # gia' tolto, per esempio a mano
+    except LegalHoldError:
+        _logger.warning("Documento %s sotto blocco legale: resta anche se e' sparito dall'origine", document_id)
+        return False
     for path in paths:
         try:
             storage_provider.delete(path)

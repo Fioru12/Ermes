@@ -14,7 +14,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from config import cfg
-from core import sqlite_snapshot
+from core import postgres_snapshot, sqlite_snapshot
 
 _logger = logging.getLogger(__name__)
 
@@ -61,6 +61,10 @@ def _conservazione() -> int:
     except (TypeError, ValueError):
         return MAX_BACKUPS
     return valore if valore > 0 else MAX_BACKUPS
+
+
+def _database_url() -> str:
+    return str(getattr(cfg, "DATABASE_URL", "") or "").strip()
 
 
 def _cleanup_old_backups(keep: int | None = None):
@@ -141,7 +145,9 @@ def create_backup(label: str = "") -> dict:
     - ChromaDB (chroma_db/)
     - Logs (logs/)
     - Database della biblioteca, documenti originali, sicurezza
-    - config.py e requirements.txt (non `.env`; PostgreSQL va salvato con pg_dump)
+    - Con ERMES_DATABASE_URL, il database PostgreSQL (core/postgres_snapshot.py)
+    - Le impostazioni in data/ (gruppi SSO, conservazione, connettori)
+    - config.py e requirements.txt (non `.env`)
     - Gold set (evaluation/)
 
     Returns:
@@ -168,9 +174,14 @@ def create_backup(label: str = "") -> dict:
         _cleanup_old_backups()
 
         warnings = []
-        if str(getattr(cfg, "DATABASE_URL", "") or "").strip():
-            warnings.append("Il database PostgreSQL NON e' in questo archivio: salvarlo a parte con pg_dump.")
-            _logger.warning("Backup %s: %s", backup_name, warnings[0])
+        if str(getattr(cfg, "STORAGE_BACKEND", "local")).lower() == "s3":
+            warnings.append("I file originali sono su S3 e NON in questo archivio: salvare a parte il bucket.")
+        if getattr(cfg, "STORAGE_ENCRYPTION_ENABLED", False):
+            warnings.append(
+                "Gli originali sono cifrati: senza ERMES_STORAGE_ENCRYPTION_KEY, che non e' nell'archivio, sono persi."
+            )
+        for warning in warnings:
+            _logger.warning("Backup %s: %s", backup_name, warning)
 
         result = {
             "path": backup_path,
@@ -194,6 +205,26 @@ def _write_archive(archive_path: str, label: str) -> tuple[list[str], list[str]]
             rel_path = _arcname(lib_db_path, esterni)
             sqlite_snapshot.add_to_tar(tar, lib_db_path, rel_path)
             items_backed_up.append("library_db")
+
+        if _database_url():
+            postgres_snapshot.add_to_tar(tar, _database_url())
+            items_backed_up.append("postgres_db")
+
+        # Regole di accesso dei gruppi SSO, conservazione e blocchi legali,
+        # connettori pianificati, filtri: fino al 24 dicembre 2026 mancavano.
+        saved_apart = {Path(lib_db_path).name, "winsarp_graph.json"}
+        data_dir = Path(cfg.BASE_DIR) / "data"
+        settings = [
+            item
+            for item in (sorted(data_dir.iterdir()) if data_dir.is_dir() else [])
+            if item.is_file()
+            and item.name not in saved_apart
+            and sqlite_snapshot.sidecar_of(item.name) not in saved_apart
+        ]
+        for item in settings:
+            sqlite_snapshot.add_to_tar(tar, item, f"data/{item.name}")
+        if settings:
+            items_backed_up.append(f"data ({len(settings)} files)")
 
         lib_storage = getattr(cfg, "LIBRARY_STORAGE_DIR", os.path.join(cfg.BASE_DIR, "storage", "libraries"))
         if os.path.exists(lib_storage):
@@ -307,8 +338,26 @@ def restore_backup(backup_name: str, dry_run: bool = False) -> dict:
         restored = []
         with tarfile.open(backup_path, "r:gz") as tar:
             names = {member.name for member in tar.getmembers()}
+            has_postgres = postgres_snapshot.MANIFEST in names
+            if has_postgres and not _database_url():
+                raise ValueError(
+                    "Questo archivio contiene un database PostgreSQL, ma l'istanza usa SQLite: imposta ERMES_DATABASE_URL"
+                )
+            if _database_url() and not has_postgres:
+                raise ValueError(
+                    "Questo archivio non contiene il database PostgreSQL usato dall'istanza: ripristinarlo "
+                    "rimetterebbe solo i file. Gli archivi creati prima della 2.7.0 vanno ripristinati con pg_restore."
+                )
+            if has_postgres and not dry_run:
+                # Prima del resto: se fallisce non si e' ancora toccato niente.
+                postgres_snapshot.restore_from_tar(tar, _database_url())
+                restored.append("postgres_db")
             for member in tar.getmembers():
                 if member.name == "backup_metadata.json":
+                    continue
+                if member.name.startswith(postgres_snapshot.PREFIX):
+                    if dry_run:
+                        restored.append(member.name)
                     continue
 
                 # Validato prima del ramo dry_run: il dry run serve a

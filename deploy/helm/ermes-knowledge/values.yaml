@@ -1,12 +1,26 @@
 # Default values for ermes-knowledge Helm chart.
 # Declare variables to be passed into templates.
 
-replicaCount: 2
+# Una sola istanza: utenti, audit e impostazioni sono file sul disco del pod.
+# Per averne di piu' servono config.databaseUrl e un disco ReadWriteMany; la
+# chart rifiuta le combinazioni che perderebbero dati.
+replicaCount: 1
+
+# Documenti, database SQLite, utenti, registro di audit e backup. Fino alla
+# 2.6.0 la chart non aveva nessun disco: al riavvio del pod si perdeva tutto.
+persistence:
+  enabled: true
+  size: 20Gi
+  accessMode: ReadWriteOnce
+  storageClass: ""
+  # Usa un disco che esiste gia', invece di crearne uno.
+  existingClaim: ""
 
 image:
-  repository: ghcr.io/fioru12/ermes-knowledge
+  repository: ghcr.io/fioru12/ermes
   pullPolicy: IfNotPresent
-  tag: "2.3.0"
+  # Vuoto = la versione della chart (appVersion).
+  tag: ""
 
 imagePullSecrets: []
 nameOverride: ""
@@ -63,7 +77,8 @@ resources:
     memory: 512Mi
 
 autoscaling:
-  enabled: true
+  # Richiede le stesse condizioni di replicaCount > 1.
+  enabled: false
   minReplicas: 2
   maxReplicas: 5
   targetCPUUtilizationPercentage: 75
@@ -115,18 +130,22 @@ config:
   clamavEnabled: false
   clamavHost: "ermes-clamav"
   clamavPort: 3310
-  # Database Backend: PostgreSQL connection string
-  databaseUrl: "postgresql://ermes:secret@ermes-postgres:5432/ermes"
+  # PostgreSQL, es. postgresql://ermes:PASSWORD@ermes-postgres:5432/ermes.
+  # Vuoto = SQLite sul disco del pod. Contiene la password, quindi finisce nel
+  # Secret e non nella ConfigMap.
+  databaseUrl: ""
   # Ollama service endpoint if internal in cluster
   ollamaHost: "http://ermes-ollama:11434"
 
 secrets:
   adminUsername: "admin"
+  # Obbligatoria.
   adminPassword: ""
   auditSecret: ""
   auditRemoteToken: ""
   s3AccessKeyId: ""
   s3SecretAccessKey: ""
+  # Obbligatoria con config.storageEncryptionEnabled. Va conservata fuori dal cluster.
   storageEncryptionKey: ""
   openrouterApiKey: ""
 

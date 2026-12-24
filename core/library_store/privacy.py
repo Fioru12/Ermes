@@ -52,6 +52,16 @@ class PrivacyMixin(StoreBase):
         sono invece diritti personali, e vengono rimossi.
         """
         with self._lock:
+            # Una lista vuota vuol dire "aperto a tutta la biblioteca": se la
+            # persona era l'unica ammessa, il posto passa a chi subentra.
+            self._exec_write(
+                """
+                INSERT INTO document_acls (document_id, username, created_at)
+                SELECT document_id, ?, MIN(created_at) FROM document_acls
+                GROUP BY document_id HAVING COUNT(*) = 1 AND MIN(username) = ?
+                """,
+                (reassign_to, username),
+            )
             return {
                 "libraries_reassigned": self._exec_write(
                     "UPDATE libraries SET owner_id = ? WHERE owner_id = ?", (reassign_to, username)

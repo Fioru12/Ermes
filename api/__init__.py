@@ -120,6 +120,18 @@ async def lifespan(app: FastAPI):
         environment=getattr(cfg, "ENVIRONMENT", "production"),
     )
 
+    # Il database scelto deve rispondere: un'istanza configurata per
+    # PostgreSQL che non lo trova si ferma qui e lo dice, invece di partire e
+    # rispondere errore a ogni richiesta.
+    if cfg.DATABASE_URL:
+        from api.libraries import get_library_store as open_configured_store
+
+        open_configured_store()
+    if cfg.STORAGE_BACKEND == "s3":
+        from core.storage_provider import ensure_storage_ready
+
+        ensure_storage_ready()
+
     # Recover uploads accepted before a local restart. Jobs are persisted in
     # SQLite and claimed atomically, so this also remains safe when a worker is
     # introduced later. Fino al 18 settembre 2026 venivano ripresi solo i job
@@ -222,7 +234,7 @@ async def lifespan(app: FastAPI):
 app = FastAPI(
     title="Ermes - Enterprise Knowledge Hub API",
     description="API REST per query RAG su documentazione aziendale",
-    version="2.6.0",
+    version="2.7.0",
     lifespan=lifespan,
 )
 

@@ -1,3 +1,4 @@
+{{- include "ermes-knowledge.checkReplicas" . }}
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -7,6 +8,11 @@ metadata:
 spec:
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
+  {{- end }}
+  {{- if ne .Values.persistence.accessMode "ReadWriteMany" }}
+  # Un disco ReadWriteOnce non si aggancia al pod nuovo finche' il vecchio lo tiene.
+  strategy:
+    type: Recreate
   {{- end }}
   selector:
     matchLabels:
@@ -21,6 +27,7 @@ spec:
         {{- end }}
       labels:
         {{- include "ermes-knowledge.selectorLabels" . | nindent 8 }}
+        app.kubernetes.io/component: api
     spec:
       {{- with .Values.imagePullSecrets }}
       imagePullSecrets:
@@ -47,8 +54,10 @@ spec:
             {{- toYaml .Values.probes.liveness | nindent 12 }}
           readinessProbe:
             {{- toYaml .Values.probes.readiness | nindent 12 }}
+          {{- include "ermes-knowledge.volumeMounts" . | nindent 10 }}
           resources:
             {{- toYaml .Values.resources | nindent 12 }}
+      {{- include "ermes-knowledge.volumes" . | nindent 6 }}
       {{- with .Values.nodeSelector }}
       nodeSelector:
         {{- toYaml . | nindent 8 }}

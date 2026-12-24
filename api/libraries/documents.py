@@ -23,6 +23,8 @@ from core.input_validator import (
 )
 from core.library_embeddings import embed_texts, format_chunk_for_embedding
 from core.library_store import (
+    DocumentNameTakenError,
+    LegalHoldError,
     LibraryAccessError,
     LibraryNotFoundError,
     LibraryStore,
@@ -318,7 +320,11 @@ async def upload_document(
             storage_path=rel_path,
             status="queued",
             chunks=[],
+            actor=_auth,
         )
+    except DocumentNameTakenError as error:
+        storage_provider.delete(rel_path)
+        raise HTTPException(status_code=409, detail=str(error)) from error
     except Exception as error:
         storage_provider.delete(rel_path)
         raise HTTPException(status_code=500, detail="Impossibile registrare il documento") from error
@@ -339,7 +345,11 @@ def delete_library_document(
     """Rimuove un documento con chunk, versioni, ACL e file originali."""
     try:
         store.get_library(library_id, _auth, write=True)
+        # Chi e' escluso dal documento non lo puo' nemmeno cancellare.
+        store.get_document(library_id, document_id, _auth)
         paths = store.delete_document(library_id, document_id)
+    except LegalHoldError as error:
+        raise HTTPException(status_code=409, detail=str(error)) from error
     except (LibraryNotFoundError, LibraryAccessError) as error:
         raise HTTPException(status_code=404, detail="Documento non trovato") from error
     _unlink_storage_paths(paths)

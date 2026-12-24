@@ -15,7 +15,10 @@ from pathlib import Path
 from typing import Any, Literal
 
 from config import cfg
+from core import sqlite_snapshot
 from core.governance import append_audit
+from core.library_store.common import resolve_storage_path
+from core.storage_provider import get_storage_provider
 
 _logger = logging.getLogger(__name__)
 
@@ -52,7 +55,14 @@ class RetentionEngine:
 
     def __init__(self, db_path: str | Path | None = None) -> None:
         if db_path is None:
-            self._db_path = Path(cfg.BASE_DIR) / "retention_policies.db"
+            # In data/, che sta su un volume ed entra nel backup. Fino al 24
+            # dicembre 2026 era nella cartella del programma: aggiornare il
+            # container cancellava regole e blocchi legali.
+            self._db_path = Path(cfg.BASE_DIR) / "data" / "retention_policies.db"
+            previous = Path(cfg.BASE_DIR) / "retention_policies.db"
+            if previous.is_file() and not self._db_path.exists():
+                self._db_path.parent.mkdir(parents=True, exist_ok=True)
+                sqlite_snapshot.snapshot(previous, self._db_path)
         else:
             self._db_path = Path(db_path)
         self._db_path.parent.mkdir(parents=True, exist_ok=True)
@@ -226,6 +236,15 @@ class RetentionEngine:
                 "purged_at": row["purged_at"],
             }
 
+    def held_documents(self, library_id: str) -> set[str]:
+        """I documenti della biblioteca sotto blocco legale."""
+        with self._connection() as conn:
+            rows = conn.execute(
+                "SELECT document_id FROM document_retention_overrides WHERE library_id = ? AND legal_hold = 1",
+                (library_id,),
+            ).fetchall()
+        return {row["document_id"] for row in rows}
+
     def evaluate_retention(
         self,
         library_id: str | None = None,
@@ -238,9 +257,9 @@ class RetentionEngine:
         Respects legal_hold protections unconditionally.
         """
         if store is None:
-            from core.library_store import LibraryStore
+            from core.library_store import open_library_store
 
-            store = LibraryStore(cfg.LIBRARY_DB_PATH)
+            store = open_library_store(cfg)
 
         now = datetime.now(UTC)
         results: dict[str, Any] = {
@@ -352,7 +371,9 @@ class RetentionEngine:
                         results["purged"].append(item_info)
                         if not dry_run:
                             try:
-                                store.delete_document(lib_id, doc_id)
+                                # I file originali vanno tolti anche loro: prima
+                                # l'eliminazione li lasciava nello storage.
+                                _delete_originals(store.delete_document(lib_id, doc_id))
                                 conn.execute(
                                     """
                                     INSERT INTO document_retention_overrides (document_id, library_id, status, purged_at, updated_at)
@@ -372,6 +393,18 @@ class RetentionEngine:
                                 _logger.error("Errore purge doc %s: %s", doc_id, err)
 
         return results
+
+
+def _delete_originals(paths: list[str]) -> None:
+    storage = get_storage_provider()
+    root = Path(cfg.LIBRARY_STORAGE_DIR).resolve()
+    for path in paths:
+        if storage.delete(path):
+            continue
+        # Percorso assoluto scritto da una vecchia versione.
+        legacy = resolve_storage_path(path, root).resolve()
+        if legacy.is_relative_to(root):
+            legacy.unlink(missing_ok=True)
 
 
 _retention_engine: RetentionEngine | None = None

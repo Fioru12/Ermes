@@ -160,13 +160,13 @@ installation, and every audit entry is signed with it. Restore the audit log
 without it and every entry reports as tampered — indistinguishable, to whoever
 reads it, from actual tampering.
 
-With PostgreSQL, replace the first row with your usual `pg_dump`.
+With PostgreSQL the first row lives in the database: the built-in backup includes it (since 2.7.0), `pg_dump` works too. With `ERMES_STORAGE_BACKEND=s3` the originals live in the bucket and need their own backup. With storage encryption on, keep `ERMES_STORAGE_ENCRYPTION_KEY` somewhere else: it is in no archive, and without it the originals cannot be opened.
 
 Stop the application before copying the SQLite file by hand, or use `sqlite3 .backup`: recent writes live in the `-wal` file next to it.
 
 The built-in backup and `scripts/backup.py` take consistent SQLite snapshots, so
-they can run while the application is in use. Neither includes `.env` nor a
-PostgreSQL database. Archives made before 9 December 2026 may miss the latest
+they can run while the application is in use. Neither includes `.env`. Only the
+built-in one includes a PostgreSQL database; `scripts/backup.py` does not. Archives made before 9 December 2026 may miss the latest
 writes, and those made by `scripts/backup.py` before that date contain no
 library database or `storage/` at all: take a new one.
 
@@ -203,8 +203,12 @@ The first archive after the timer starts is written one interval later, not at
 startup: a container restarted more often than the interval never takes one.
 Use `/backup/create` after a deployment rather than assuming.
 
-**Restoring over a running instance is not supported.** The endpoint replaces
-the SQLite file under the open connection. Use the dry run
+**A PostgreSQL archive restores only onto PostgreSQL, and a SQLite one only onto
+SQLite**: the endpoint refuses the mix. The PostgreSQL part is one transaction,
+so a damaged archive leaves the database as it was.
+
+**With SQLite, restoring over a running instance is not supported.** The
+endpoint replaces the data under the open connection. Use the dry run
 (`?dry_run=true`) to see the contents, then stop the application, restore, and
 start it again.
 

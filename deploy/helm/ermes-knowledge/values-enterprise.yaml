@@ -1,0 +1,20 @@
+# Piu' istanze con PostgreSQL, worker separato e originali cifrati.
+#
+# I segreti non vanno scritti qui: si passano a parte, per esempio
+#   --set secrets.adminPassword=... --set secrets.storageEncryptionKey=...
+#   --set config.databaseUrl=postgresql://ermes:PASSWORD@ermes-postgres:5432/ermes
+#
+# PostgreSQL non e' compreso nella chart: serve un server gia' attivo, meglio se
+# con l'estensione pgvector.
+replicaCount: 2
+
+persistence:
+  size: 100Gi
+  # Il cluster deve offrire un disco condiviso (NFS, CephFS, Azure Files, EFS).
+  accessMode: ReadWriteMany
+
+worker:
+  enabled: true
+
+config:
+  storageEncryptionEnabled: true

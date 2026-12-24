@@ -12,7 +12,7 @@ import pytest
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
-KNOWN_DEFAULTS = {"minioadmin", "admin123", "admin", "password", "changeme", "secret"}
+KNOWN_DEFAULTS = {"minioadmin", "admin123", "admin", "password", "changeme", "secret", "ermes_change_me"}
 SECRET_NAME = re.compile(r"(PASSWORD|SECRET)", re.IGNORECASE)
 
 
