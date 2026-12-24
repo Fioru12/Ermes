@@ -2,6 +2,13 @@
 
 Registro leggibile del lavoro su questo progetto. Per i finding tecnici completi, [docs/AUDIT_2026-08-19.md](docs/AUDIT_2026-08-19.md) e [docs/CODE_REVIEW.md](docs/CODE_REVIEW.md). La roadmap per fasi e il registro delle sessioni (`ROADMAP_V2.md`, `WORK_PROGRESS.md`) sono stati tolti dall'albero pubblico il 18 settembre 2026: la cronologia Git li conserva.
 
+## 2026-12-24 (3) — Installer Windows senza prerequisiti
+
+- **`Ermes-Setup.exe`** contiene Python 3.11, le librerie, l'interfaccia e Tesseract con italiano e inglese. Si installa per il singolo utente, senza amministratore. Chi compila prepara il contenuto con `scripts/installer/prepara_pacchetto.py`, che si ferma se trova segreti, dati o componenti GPL/LGPL.
+- **La CI lo costruisce e lo prova** su un'altra macchina, dove Python, Node.js e Tesseract non sono nel PATH: installazione, lettura di un PDF scansionato con risposta citata, reinstallazione sopra, disinstallazione che conserva i dati.
+- **Lanciatore**: scrive l'avvio del server in `logs/lanciatore-backend.log`, si ferma subito se il server si chiude e non aspetta Ollama quando non c'e'.
+- Limiti: l'installer non e' firmato e non e' ancora in una versione pubblicata.
+
 ## v2.7.1 — L'installazione su Windows funziona
 
 Note di versione in [docs/RELEASE_NOTES_2.7.1.md](docs/RELEASE_NOTES_2.7.1.md).

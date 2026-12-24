@@ -148,6 +148,7 @@ namespace Ermes
                 "ollama.exe"
             };
 
+            bool started = false;
             foreach (string exe in candidatePaths)
             {
                 if (File.Exists(exe) || exe == "ollama.exe")
@@ -161,11 +162,14 @@ namespace Ermes
                         psi.UseShellExecute = false;
                         psi.WindowStyle = ProcessWindowStyle.Hidden;
                         Process.Start(psi);
+                        started = true;
                         break;
                     }
                     catch { }
                 }
             }
+
+            if (!started) return; // Ollama non e' installato: non c'e' nulla da attendere
 
             // Wait up to 6 seconds for Ollama
             for (int i = 0; i < 6; i++)
@@ -226,10 +230,28 @@ namespace Ermes
             psi.CreateNoWindow = true;
             psi.UseShellExecute = false;
             psi.WindowStyle = ProcessWindowStyle.Hidden;
+            psi.RedirectStandardOutput = true;
+            psi.RedirectStandardError = true;
 
+            // Senza finestra, un errore di avvio non lascerebbe traccia da nessuna parte.
+            string logPath = Path.Combine(baseDir, @"logs\lanciatore-backend.log");
             try
             {
-                backendProcess = Process.Start(psi);
+                Directory.CreateDirectory(Path.GetDirectoryName(logPath));
+                StreamWriter log = new StreamWriter(logPath, false);
+                log.AutoFlush = true;
+                DataReceivedEventHandler scrivi = delegate(object sender, DataReceivedEventArgs e)
+                {
+                    if (e.Data == null) return;
+                    lock (log) { try { log.WriteLine(e.Data); } catch (IOException) { } }
+                };
+                backendProcess = new Process();
+                backendProcess.StartInfo = psi;
+                backendProcess.OutputDataReceived += scrivi;
+                backendProcess.ErrorDataReceived += scrivi;
+                backendProcess.Start();
+                backendProcess.BeginOutputReadLine();
+                backendProcess.BeginErrorReadLine();
             }
             catch (Exception ex)
             {
@@ -248,11 +270,15 @@ namespace Ermes
                     ready = true;
                     break;
                 }
+                if (backendProcess.HasExited)
+                {
+                    throw new Exception("Il server Ermes si e' chiuso durante l'avvio.\nIl motivo e' in " + logPath);
+                }
             }
 
             if (!ready)
             {
-                throw new Exception("Il server Ermes non ha risposto entro 90 secondi sulla porta " + BackendPort + ".\nControlla che la porta non sia gia' usata da un altro programma e i log nella cartella 'logs'.");
+                throw new Exception("Il server Ermes non ha risposto entro 90 secondi sulla porta " + BackendPort + ".\nControlla che la porta non sia gia' usata da un altro programma e il file " + logPath);
             }
         }
 

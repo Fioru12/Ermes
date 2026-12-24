@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import importlib.metadata
 import io
 import re
 import shutil
@@ -105,6 +106,14 @@ def licenza_vietata(espressione: str) -> bool:
     return bool(re.search(r"GPL", espressione, re.IGNORECASE))
 
 
+def licenza_dichiarata(pacchetto: importlib.metadata.Distribution) -> str:
+    dati = pacchetto.metadata
+    categorie = [c for c in dati.get_all("Classifier") or [] if c.startswith("License")]
+    # Il campo License a volte contiene il testo intero: il nome sta all'inizio.
+    testi = [*(dati.get_all("License-Expression") or []), *(dati.get_all("License") or [])]
+    return " ".join([t[:200] for t in testi] + categorie)
+
+
 def _scarica(url: str) -> bytes:
     with urllib.request.urlopen(url, timeout=120) as risposta:  # nosec B310 - indirizzi costanti https
         contenuto: bytes = risposta.read()
@@ -152,6 +161,13 @@ def prepara_python(cartella: Path) -> None:
         + ["--target", str(librerie), "-r", str(requisiti)],
         check=True,
     )
+    copyleft = [
+        f"{d.metadata['Name']} {d.version}"
+        for d in importlib.metadata.distributions(path=[str(librerie)])
+        if licenza_vietata(licenza_dichiarata(d))
+    ]
+    if copyleft:
+        raise SystemExit("Librerie GPL/LGPL da togliere o valutare: " + ", ".join(copyleft))
     shutil.rmtree(librerie / "bin", ignore_errors=True)
     for prove in list(librerie.glob("*/tests")):
         shutil.rmtree(prove)

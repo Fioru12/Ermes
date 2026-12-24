@@ -541,6 +541,7 @@ jobs:
           Write-Host "Pronto dopo $([int]$orologio.Elapsed.TotalSeconds) s"
           & $python scripts\installer\prova_installazione.py $env:ERMES_APP
           if ($LASTEXITCODE -ne 0) { throw "Prova d'uso non riuscita" }
+          if (-not (Select-String -Quiet "Uvicorn running" "$env:ERMES_APP\logs\lanciatore-backend.log")) { throw "Il registro di avvio e' vuoto" }
           Stop-Ermes
 
           # Reinstallare sopra e' un aggiornamento: dati e password restano.
