@@ -173,16 +173,18 @@ def main() -> int:
                 description="Procedure di controllo qualità e non conformità",
                 folder=MERIDIAN_DIR,
             )
-            print(f"[OK] Biblioteca 'Meridian Precision Works Demo' pronta ({mer_count} documenti, ID: {mer_id[:8]}...).")
+            print(
+                f"[OK] Biblioteca 'Meridian Precision Works Demo' pronta ({mer_count} documenti, ID: {mer_id[:8]}...)."
+            )
 
             print("\n========================================================")
             print("  ✨ SEEDING COMPLETATO CON SUCCESSO!")
             print("========================================================")
             print("\nDomande pronte da provare in Chat:")
-            print("  • \"Quanti giorni di preavviso servono per le ferie annuali?\" (Northstar)")
-            print("  • \"Entro quando va inviata la nota spese?\" (Northstar)")
-            print("  • \"Chi approva la disposizione di un lotto non conforme?\" (Meridian)")
-            print("  • \"Qual è la procedura di garanzia per l'hardware fornito?\" (Test di astensione/rifiuto)")
+            print('  • "Quanti giorni di preavviso servono per le ferie annuali?" (Northstar)')
+            print('  • "Entro quando va inviata la nota spese?" (Northstar)')
+            print('  • "Chi approva la disposizione di un lotto non conforme?" (Meridian)')
+            print('  • "Qual è la procedura di garanzia per l\'hardware fornito?" (Test di astensione/rifiuto)')
             print("\nApri il browser su: http://127.0.0.1:3000\n")
             return 0
 

@@ -214,6 +214,15 @@ namespace Ermes
             psi.FileName = pythonExe;
             psi.Arguments = "-m uvicorn api:app --host 127.0.0.1 --port " + BackendPort;
             psi.WorkingDirectory = baseDir;
+
+            // L'installer include Tesseract in questa cartella: il backend lo cerca nel PATH.
+            string tesseract = Path.Combine(baseDir, "tesseract");
+            if (File.Exists(Path.Combine(tesseract, "tesseract.exe")))
+            {
+                psi.EnvironmentVariables["PATH"] = tesseract + ";" + Environment.GetEnvironmentVariable("PATH");
+                psi.EnvironmentVariables["TESSDATA_PREFIX"] = Path.Combine(tesseract, "tessdata");
+            }
+
             psi.CreateNoWindow = true;
             psi.UseShellExecute = false;
             psi.WindowStyle = ProcessWindowStyle.Hidden;

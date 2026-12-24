@@ -76,9 +76,7 @@ def check_every_get_route(client: httpx.Client, library_id: str) -> None:
 def check_second_instance(client: httpx.Client, library_id: str, document_id: str) -> None:
     """Due istanze sullo stesso database: cio' che si toglie su una sparisce subito sull'altra."""
     # La porta alternativa resta sul solo computer locale.
-    compose(
-        "--profile", "enterprise", "run", "-d", "--no-deps", "--name", SECOND, "-p", "127.0.0.1:8503:8502", "app"
-    )
+    compose("--profile", "enterprise", "run", "-d", "--no-deps", "--name", SECOND, "-p", "127.0.0.1:8503:8502", "app")
     try:
         with httpx.Client(base_url="http://127.0.0.1:8503", timeout=60.0, cookies=client.cookies) as second:
             deadline = time.monotonic() + 90
@@ -102,9 +100,14 @@ def check_second_instance(client: httpx.Client, library_id: str, document_id: st
                 url = f"/api/libraries/{library_id}/documents/{document_id}/download"
                 before = reader.get(url).status_code
                 acl = f"/api/libraries/{library_id}/documents/{document_id}/acl"
-                client.put(acl, json={"usernames": [os.environ.get("ERMES_ADMIN_USERNAME", "admin")]}).raise_for_status()
+                client.put(
+                    acl, json={"usernames": [os.environ.get("ERMES_ADMIN_USERNAME", "admin")]}
+                ).raise_for_status()
                 after = reader.get(url).status_code
-                check((before, after) == (200, 404), f"permesso tolto sulla prima, negato sulla seconda ({before}, {after})")
+                check(
+                    (before, after) == (200, 404),
+                    f"permesso tolto sulla prima, negato sulla seconda ({before}, {after})",
+                )
                 client.put(acl, json={"usernames": []}).raise_for_status()
     finally:
         subprocess.run(["docker", "rm", "-f", SECOND], capture_output=True, timeout=60)

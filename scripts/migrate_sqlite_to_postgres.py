@@ -81,9 +81,7 @@ def migrate_table(
     sqlite_cur = sqlite_conn.cursor()
 
     # Verifica se la tabella esiste in SQLite
-    sqlite_cur.execute(
-        "SELECT name FROM sqlite_master WHERE type='table' AND name=?", (table_name,)
-    )
+    sqlite_cur.execute("SELECT name FROM sqlite_master WHERE type='table' AND name=?", (table_name,))
     if not sqlite_cur.fetchone():
         logger.warning("Tabella '%s' non presente nel database SQLite di origine. Saltata.", table_name)
         return 0, 0
@@ -147,17 +145,13 @@ def migrate_table(
     return total_migrated, total_skipped
 
 
-def verify_migration(
-    sqlite_conn: sqlite3.Connection, pg_conn: Any
-) -> dict[str, dict[str, Any]]:
+def verify_migration(sqlite_conn: sqlite3.Connection, pg_conn: Any) -> dict[str, dict[str, Any]]:
     """Verifica e confronta i record tra SQLite e PostgreSQL."""
     stats: dict[str, dict[str, Any]] = {}
     sqlite_cur = sqlite_conn.cursor()
 
     for table in TABLES_ORDER:
-        sqlite_cur.execute(
-            "SELECT name FROM sqlite_master WHERE type='table' AND name=?", (table,)
-        )
+        sqlite_cur.execute("SELECT name FROM sqlite_master WHERE type='table' AND name=?", (table,))
         if not sqlite_cur.fetchone():
             continue
 
@@ -267,9 +261,7 @@ def run_migration(
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(
-        description="Migrazione dati Ermes da SQLite locale a PostgreSQL aziendale."
-    )
+    parser = argparse.ArgumentParser(description="Migrazione dati Ermes da SQLite locale a PostgreSQL aziendale.")
     parser.add_argument(
         "--sqlite-path",
         default=os.environ.get("ERMES_SQLITE_PATH", cfg.LIBRARY_DB_PATH),
@@ -300,9 +292,7 @@ def main() -> int:
     args = parser.parse_args()
 
     if not args.pg_url:
-        logger.error(
-            "Specificare --pg-url oppure valorizzare la variabile d'ambiente ERMES_DATABASE_URL."
-        )
+        logger.error("Specificare --pg-url oppure valorizzare la variabile d'ambiente ERMES_DATABASE_URL.")
         return 1
 
     success = run_migration(
