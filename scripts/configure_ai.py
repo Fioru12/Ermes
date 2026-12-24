@@ -292,6 +292,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--consenso-cloud", action="store_true", help="Consenso a inviare passaggi al provider cloud.")
     parser.add_argument("--modello", default="", help="Modello Ollama (locale) o ID OpenRouter (cloud).")
     parser.add_argument("--senza-download", action="store_true", help="Non scaricare i modelli locali (es. Docker).")
+    parser.add_argument("--file-avvisi", type=Path, help="Scrive qui gli avvisi, se ce ne sono (per l'installer).")
     parser.add_argument("--env", type=Path, default=ENV_FILE, help=argparse.SUPPRESS)
     args = parser.parse_args(argv)
     if args.modo is None:
@@ -326,6 +327,9 @@ def main(argv: list[str] | None = None) -> int:
             )
     for avviso in avvisi:
         print(f"AVVISO: {avviso}")
+    if avvisi and args.file_avvisi:
+        # Con BOM: Inno Setup altrimenti lo legge nella codifica del computer.
+        args.file_avvisi.write_text("\n\n".join(avvisi), encoding="utf-8-sig")
     print(f"Modalita' '{args.modo}' salvata in {args.env.name}. Riavvia Ermes per applicarla.")
     print("Vale per le biblioteche nuove; quelle esistenti si cambiano dalla pagina della biblioteca.")
     esito = {

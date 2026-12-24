@@ -153,7 +153,9 @@ end;
 
 procedure CurStepChanged(CurStep: TSetupStep);
 var
-  Env, Scelta: String;
+  Env, Scelta, Avvisi, Testo: String;
+  Righe: TArrayOfString;
+  I: Integer;
 begin
   if CurStep = ssInstall then
     Nuova := not FileExists(ExpandConstant('{app}\.env'));
@@ -168,6 +170,8 @@ begin
   else
     Scelta := '--modo estratti';
   end;
+  Avvisi := ExpandConstant('{tmp}\avvisi.txt');
+  Scelta := Scelta + ' "--file-avvisi=' + Avvisi + '"';
   { La chiave passa dall'ambiente, non dalla riga di comando visibile agli altri utenti. }
   if PaginaModello.SelectedValueIndex = 2 then
     SetEnvironmentVariable('ERMES_SETUP_OPENROUTER_KEY', Trim(PaginaCloud.Values[0]));
@@ -177,6 +181,14 @@ begin
   else
     Esegui('Configurazione del modello', 'scripts\configure_ai.py ' + Scelta, SW_HIDE);
   SetEnvironmentVariable('ERMES_SETUP_OPENROUTER_KEY', '');
+  { Per esempio: Ollama manca, o il modello non si e' scaricato. }
+  if not Fallita and FileExists(Avvisi) and LoadStringsFromFile(Avvisi, Righe) then begin
+    Testo := '';
+    for I := 0 to GetArrayLength(Righe) - 1 do
+      Testo := Testo + Righe[I] + #13#10;
+    Log('Ermes, avvisi: ' + Testo);
+    SuppressibleMsgBox(Testo, mbInformation, MB_OK, IDOK);
+  end;
   { Senza .env la prossima esecuzione riparte da capo invece di credersi un aggiornamento. }
   if Fallita then DeleteFile(Env);
 end;

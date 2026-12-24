@@ -82,3 +82,16 @@ def test_the_installer_has_the_same_version_as_the_application():
     versione = re.search(r'^version = "([^"]+)"', (ROOT / "pyproject.toml").read_text(encoding="utf-8"), re.MULTILINE)
     assert versione
     assert f'#define MyAppVersion "{versione.group(1)}"' in ISS.read_text(encoding="utf-8")
+
+
+def test_warnings_of_the_model_choice_reach_the_installer(tmp_path, monkeypatch):
+    """La finestra di configure_ai si chiude da sola: gli avvisi devono restare leggibili."""
+    from scripts import configure_ai
+
+    monkeypatch.setattr(configure_ai, "ollama_installato", lambda: False)
+    avvisi = tmp_path / "avvisi.txt"
+    comune = ["--env", str(tmp_path / ".env"), "--file-avvisi", str(avvisi)]
+    assert configure_ai.main(["--modo", "estratti", *comune]) == 0
+    assert not avvisi.exists()
+    assert configure_ai.main(["--modo", "locale", *comune]) == 0
+    assert "Ollama non e' installato" in avvisi.read_text(encoding="utf-8-sig")

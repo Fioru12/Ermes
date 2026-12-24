@@ -544,8 +544,11 @@ jobs:
           if (-not (Select-String -Quiet "Uvicorn running" "$env:ERMES_APP\logs\lanciatore-backend.log")) { throw "Il registro di avvio e' vuoto" }
           Stop-Ermes
 
-          # Reinstallare sopra e' un aggiornamento: dati e password restano.
+          # Reinstallare sopra e' un aggiornamento: dati e password restano,
+          # il codice della versione precedente no.
+          Set-Content "$env:ERMES_APP\core\modulo_vecchio.py" "x = 1"
           Install-Ermes
+          if (Test-Path "$env:ERMES_APP\core\modulo_vecchio.py") { throw "E' rimasto codice della versione precedente" }
           Start-Ermes
           & $python scripts\installer\prova_installazione.py $env:ERMES_APP --verifica-dati
           if ($LASTEXITCODE -ne 0) { throw "Dati persi con l'aggiornamento" }
@@ -558,6 +561,27 @@ jobs:
             if (-not (Test-Path "$env:ERMES_APP\$f")) { throw "La disinstallazione ha cancellato $f senza chiederlo" }
           }
           Write-Host "Disinstallato: programma tolto, dati conservati"
+
+          # Modello locale senza Ollama, in una cartella con spazi: si installa,
+          # avvisa e lascia una configurazione valida.
+          $p = Start-Process $setup '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /AI=locale "/DIR=C:\Prova con spazi\Ermes" /LOG=setup-locale.log' -PassThru -Wait
+          if ($p.ExitCode -ne 0) { throw "Installazione con modello locale: codice $($p.ExitCode)" }
+          if (-not (Select-String -Quiet "^ERMES_LIBRARY_ASSISTANT_MODE=local_ollama" "C:\Prova con spazi\Ermes\.env")) { throw "Scelta locale non salvata" }
+          if (-not (Select-String -Quiet "Ollama non e' installato" setup-locale.log)) { throw "Manca l'avviso su Ollama" }
+          Start-Process "C:\Prova con spazi\Ermes\unins000.exe" "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART" -Wait
+          Write-Host "Modello locale senza Ollama: installato con avviso"
+      - name: Use the setup windows
+        shell: powershell
+        run: |
+          Remove-Item $env:ERMES_APP -Recurse -Force
+          .\scripts\installer\prova_finestre.ps1 -Setup (Get-ChildItem setup\*.exe).FullName -Cartella $env:ERMES_APP
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: finestre-installer
+          path: finestre/*.png
+          if-no-files-found: ignore
+          retention-days: 7
       - name: Logs on failure
         if: failure()
         run: |
