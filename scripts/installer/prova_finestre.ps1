@@ -32,7 +32,7 @@ public static class Finestre {
     var l = new List<Controllo>();
     EnumWindows((h, p) => {
       var c = new StringBuilder(256); GetClassName(h, c, 256); string n = c.ToString();
-      if (IsWindowVisible(h) && (n == "TWizardForm" || n == "#32770" || n == "TUninstallProgressForm")) l.Add(Leggi(h));
+      if (IsWindowVisible(h) && (n == "TWizardForm" || n == "#32770" || n == "TUninstallProgressForm" || n == "Chrome_WidgetWin_1")) l.Add(Leggi(h));
       return true; }, IntPtr.Zero);
     return l;
   }
@@ -65,6 +65,7 @@ function Find-Controllo([string]$Classe, [string]$Testo, [int]$Secondi = 30) {
         Start-Sleep -Milliseconds 300
     } while ((Get-Date) -lt $fine)
     Save-Immagine "errore"
+    Get-Process msedge, chrome, Ermes -ErrorAction SilentlyContinue | Format-Table Name, Id, MainWindowTitle | Out-String | Write-Host
     Get-Controlli | Format-Table Classe, Attivo, Testo -AutoSize | Out-String -Width 200 | Write-Host
     throw "Non trovo '$Testo' ($Classe)"
 }
@@ -121,7 +122,11 @@ if ($LASTEXITCODE -ne 0) { throw "Ermes non e' partito dalla pagina finale" }
 if (-not (Get-Process notepad -ErrorAction SilentlyContinue)) { throw "Le credenziali non sono state mostrate" }
 # Chiuso prima dell'immagine: mostra la password, e l'immagine e' pubblica.
 Get-Process notepad | Stop-Process -Force
-Start-Sleep 8; Save-Immagine "ermes"
+# La finestra di Ermes e' Edge o Chrome senza barra degli indirizzi.
+$orologio = [Diagnostics.Stopwatch]::StartNew()
+[void](Find-Controllo "^Chrome_WidgetWin_1$" "Ermes" 90)
+Write-Host "Finestra di Ermes aperta $([int]$orologio.Elapsed.TotalSeconds) s dopo che il server risponde"
+Start-Sleep 5; Save-Immagine "ermes"
 
 Get-Process Ermes, notepad -ErrorAction SilentlyContinue | Stop-Process -Force
 Get-NetTCPConnection -LocalPort 8502 -State Listen -ErrorAction SilentlyContinue | ForEach-Object { Stop-Process -Id $_.OwningProcess -Force }
