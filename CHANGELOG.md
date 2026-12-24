@@ -2,6 +2,10 @@
 
 Registro leggibile del lavoro su questo progetto. Per i finding tecnici completi, [docs/AUDIT_2026-08-19.md](docs/AUDIT_2026-08-19.md) e [docs/CODE_REVIEW.md](docs/CODE_REVIEW.md). La roadmap per fasi e il registro delle sessioni (`ROADMAP_V2.md`, `WORK_PROGRESS.md`) sono stati tolti dall'albero pubblico il 18 settembre 2026: la cronologia Git li conserva.
 
+## v2.7.1 — L'installazione su Windows funziona
+
+Note di versione in [docs/RELEASE_NOTES_2.7.1.md](docs/RELEASE_NOTES_2.7.1.md).
+
 ## 2026-12-24 (2) — L'installazione su Windows non riusciva
 
 - **`SETUP_WIZARD.bat` non installava nulla** e mostrava comunque "completata con successo". Ora il lavoro sta in `scripts/installa_componenti.ps1`; se un passo fallisce la finestra dice quale e perche'.
