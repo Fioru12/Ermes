@@ -7,6 +7,7 @@ Registro leggibile del lavoro su questo progetto. Per i finding tecnici completi
 - **`Ermes-Setup.exe`** contiene Python 3.11, le librerie, l'interfaccia e Tesseract con italiano e inglese. Si installa per il singolo utente, senza amministratore. Chi compila prepara il contenuto con `scripts/installer/prepara_pacchetto.py`, che si ferma se trova segreti, dati o componenti GPL/LGPL.
 - **La CI lo costruisce e lo prova** su un'altra macchina, dove Python, Node.js e Tesseract non sono nel PATH: installazione, lettura di un PDF scansionato con risposta citata, reinstallazione sopra, disinstallazione che conserva i dati.
 - **Lanciatore**: scrive l'avvio del server in `logs/lanciatore-backend.log`, si ferma subito se il server si chiude e non aspetta Ollama quando non c'e'.
+- **La finestra di Ermes non si apriva su un PC senza Ollama**: `/health` impiega oltre 2 secondi quando Ollama manca e il lanciatore ne aspettava 1,5. Ora ne aspetta 10, e la CI controlla che la finestra si apra.
 - Limiti: l'installer non e' firmato e non e' ancora in una versione pubblicata.
 
 ## v2.7.1 — L'installazione su Windows funziona

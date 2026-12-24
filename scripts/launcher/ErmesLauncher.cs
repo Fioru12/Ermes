@@ -17,6 +17,10 @@ namespace Ermes
         private const string AppMutexName = "Global\\ErmesKnowledgeAppMutex_8502";
         private const int BackendPort = 8502;
         private const string AppUrl = "http://127.0.0.1:8502/";
+        // Senza Ollama /health impiega oltre 2 secondi: Windows riprova la connessione prima di
+        // rinunciare. Con 1,5 secondi il lanciatore non lo vedeva mai pronto e, dopo minuti,
+        // mostrava un errore con Ermes funzionante.
+        private const int HealthTimeoutMs = 10000;
 
         [STAThread]
         static void Main()
@@ -119,6 +123,7 @@ namespace Ermes
                 HttpWebRequest request = (HttpWebRequest)WebRequest.Create(url);
                 request.Timeout = timeoutMs;
                 request.Method = "GET";
+                request.Proxy = null; // indirizzi locali: il proxy aziendale non c'entra
                 using (HttpWebResponse response = (HttpWebResponse)request.GetResponse())
                 {
                     return response.StatusCode == HttpStatusCode.OK;
@@ -182,7 +187,7 @@ namespace Ermes
 
         private static void EnsureBackend()
         {
-            if (CheckUrl(AppUrl + "health", 2500))
+            if (CheckUrl(AppUrl + "health", HealthTimeoutMs))
             {
                 return; // Backend is already running
             }
@@ -262,10 +267,11 @@ namespace Ermes
             // librerie supera spesso i 30 secondi (misurato), e con 15 l'utente vedeva un errore
             // mentre il server stava ancora partendo.
             bool ready = false;
-            for (int i = 0; i < 90; i++)
+            DateTime scadenza = DateTime.UtcNow.AddSeconds(90);
+            while (DateTime.UtcNow < scadenza)
             {
                 Thread.Sleep(1000);
-                if (CheckUrl(AppUrl + "health", 1500))
+                if (CheckUrl(AppUrl + "health", HealthTimeoutMs))
                 {
                     ready = true;
                     break;
@@ -324,7 +330,7 @@ namespace Ermes
 
         private static void CheckStatusAndNotify()
         {
-            bool backendOk = CheckUrl(AppUrl + "health", 2000);
+            bool backendOk = CheckUrl(AppUrl + "health", HealthTimeoutMs);
             bool ollamaOk = CheckUrl("http://127.0.0.1:11434/api/tags", 2000);
 
             string msg = "Backend Ermes: " + (backendOk ? "Attivo" : "Non raggiungibile") + "\n" +
