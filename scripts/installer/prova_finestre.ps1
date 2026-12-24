@@ -46,7 +46,7 @@ public static class Finestre {
 New-Item -ItemType Directory -Force finestre | Out-Null
 $script:numero = 0
 
-function Get-Controlli { foreach ($f in [Finestre]::Principali()) { $f; [Finestre]::Figli($f.H) } }
+function Get-Controlli { foreach ($f in [Finestre]::Principali() | Where-Object { $_.Testo -match "Ermes" }) { $f; [Finestre]::Figli($f.H) } }
 
 function Save-Immagine([string]$Nome) {
     $script:numero++
@@ -126,9 +126,9 @@ Get-NetTCPConnection -LocalPort 8502 -State Listen -ErrorAction SilentlyContinue
 Start-Sleep 3
 
 Start-Process "$Cartella\unins000.exe"
-Invoke-Clic "^S.$"
+Invoke-Clic "^(S.|Yes)$"
 [void](Find-Controllo "Static|#32770|Text" "Vuoi cancellare anche" 120); Save-Immagine "cancellare-i-dati"
-Invoke-Clic "^S.$"
+Invoke-Clic "^(S.|Yes)$"
 Start-Sleep 5; Save-Immagine "rimosso"; Invoke-Clic "^OK$"
 Start-Sleep 3
 if (Test-Path $Cartella) { Get-ChildItem $Cartella -Recurse | Select-Object -First 20 FullName | Out-Host; throw "Con la conferma i dati andavano cancellati" }
