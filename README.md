@@ -82,7 +82,7 @@ October 2026; check them for the current state. It states where Ermes is differe
 | Tamper-evident audit log | Yes (hash chain + HMAC) | — | — | Enterprise features | — |
 | Data connectors | 3 (network folders, web, Microsoft 365) | Via integrations | Many | **50+** | — |
 | Agents / deep research | **No** | Yes | Yes | **Yes** | **Yes (8 built in)** |
-| Native desktop app | **Partly**: opens in its own window and installs as an app (Edge/Chrome); no native installer | No | **Yes** | **Yes** | **Yes** |
+| Native desktop app | **Partly**: opens in its own window and installs as an app (Edge/Chrome); Windows installer built and tested in CI, not code-signed | No | **Yes** | **Yes** | **Yes** |
 | Interface language | Italian | Many | Many | Many | English |
 | Community size | Small | **Very large** | **Large** | **Large** | Growing |
 
@@ -249,7 +249,7 @@ With the local application running and an administrator password or API key conf
 - ✅ **Real-time SSE Streaming**: Direct token-by-token streaming on `/api/libraries/{id}/ask/stream` with live UI feedback.
 - ✅ **UI & Governance Polish**: Tamper-evident SHA-256 audit log, Markdown chat export, instant chat reset, and citation modal.
 - ✅ **Native Desktop Launcher**: Single-instance Windows launcher (`Ermes.exe`, built from source with `scripts/build_exe.ps1`; no binary is committed) with silent background service management and system tray integration.
-- 📋 **Next (revised 27 October 2026)**: target is small businesses and professionals installing locally. First measure evidence verification on the realistic PMI suite and decide the default, then an installer with no prerequisites plus one-click updates, email/PEC ingestion, and turning negative feedback into gold-set candidates. Priorities, what is already done and what is deliberately postponed: [docs/PIANO_EVOLUZIONE_E_BENCHMARK.md](docs/PIANO_EVOLUZIONE_E_BENCHMARK.md).
+- 📋 **Next (revised 27 October 2026)**: target is small businesses and professionals installing locally. First measure evidence verification on the realistic PMI suite and decide the default, then one-click updates for the Windows installer, email/PEC ingestion, and turning negative feedback into gold-set candidates. Priorities, what is already done and what is deliberately postponed: [docs/PIANO_EVOLUZIONE_E_BENCHMARK.md](docs/PIANO_EVOLUZIONE_E_BENCHMARK.md).
 
 The historical WinSarp formula engine, kept frozen under `legacy_winsarp/` behind a dev-only flag since August 2026, was removed from the repository on 18 September 2026: its flag path imported routers that no longer existed, so it could not have been switched on. Git history keeps it. `tests/test_legacy_packages_stay_out.py` still fails the build if LlamaIndex, ChromaDB or the Ollama client come back into the product requirements — the reason they were removed in the first place (150 packages instead of 56) has not changed.
 

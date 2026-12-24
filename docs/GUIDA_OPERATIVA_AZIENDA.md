@@ -99,8 +99,9 @@ Ermes Knowledge è una piattaforma documentale enterprise progettata secondo il 
 ### Opzione C: Distribuzione Desktop Standalone Windows (Ermes.exe)
 
 Per postazioni workstation o singoli professionisti/reparti:
-1. Compilare il lanciatore con `scripts/build_exe.ps1` (il binario non e' nel repository; serve l'ambiente `.venv-ermes` nella stessa cartella). L'installer (`scripts/installer/ermes_setup.iss`) e' **sperimentale e mai provato su un PC pulito**: non include Python, quindi per ora non e' una via supportata. Per un'installazione vera usare `CREA_COLLEGAMENTO_DESKTOP.bat` dal repository.
-2. L'utente avvia l'applicazione direttamente facendo doppio clic su `Ermes.exe` (oppure tramite icona sul Desktop generata da `CREA_COLLEGAMENTO_DESKTOP.bat`).
+1. Eseguire `Ermes-Setup.exe`: contiene Python, l'interfaccia e Tesseract (italiano e inglese), non chiede privilegi di amministratore e fa scegliere come rispondere (solo estratti, Ollama gia' installato, API pubblica). La CI lo costruisce a ogni modifica e lo prova: installazione, PDF scansionato, reinstallazione sopra, disinstallazione. **Non e' firmato digitalmente**: Windows SmartScreen puo' mostrare un avviso. Per piu' PC: `Ermes-Setup.exe /VERYSILENT`.
+2. L'utente avvia l'applicazione dall'icona sul Desktop o dal menu Start. Le credenziali del primo accesso sono in `LOCAL_LOGIN.txt`, nella cartella di installazione (`%LOCALAPPDATA%\Programs\Ermes`).
+   La disinstallazione chiede se cancellare documenti, utenti e backup; se non si risponde, restano.
 3. L'eseguibile gestisce l'intero ciclo di vita in background (motore AI locale e API di retrieval) e apre l'interfaccia in una finestra propria (Edge o Chrome in modalita' app, senza barra degli indirizzi) e resta nell'area di notifica; non mostra finestre di terminale.
 
 ---

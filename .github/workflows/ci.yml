@@ -443,6 +443,152 @@ jobs:
         if: failure()
         run: Get-Content "Ermes di prova\logs\setup.log", "Ermes di prova\logs\backend-avvio*.log" -Tail 60 -ErrorAction SilentlyContinue
 
+  # Ermes-Setup.exe: Python, librerie, interfaccia e Tesseract inclusi.
+  installer:
+    runs-on: windows-latest
+    needs: [lint]
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "20"
+      - uses: actions/cache@v4
+        id: tesseract
+        with:
+          path: scripts/installer/tesseract/vcpkg_installed/x64-windows-static
+          key: tesseract-static-${{ hashFiles('scripts/installer/tesseract/vcpkg.json') }}
+      - name: Build Tesseract
+        if: steps.tesseract.outputs.cache-hit != 'true'
+        working-directory: scripts/installer/tesseract
+        run: |
+          $versione = (Get-Content vcpkg.json | ConvertFrom-Json).'builtin-baseline'
+          git -C $env:VCPKG_INSTALLATION_ROOT fetch -q --depth 1 origin $versione
+          git -C $env:VCPKG_INSTALLATION_ROOT checkout -q --force $versione
+          & "$env:VCPKG_INSTALLATION_ROOT\vcpkg.exe" install --triplet x64-windows-static
+          exit $LASTEXITCODE
+      - name: Build package and installer
+        run: |
+          $ErrorActionPreference = "Stop"
+          $PSNativeCommandUseErrorActionPreference = $true
+          Push-Location frontend; npm.cmd ci; npm.cmd run build; Pop-Location
+          powershell.exe -ExecutionPolicy Bypass -File scripts\build_exe.ps1
+          python scripts\installer\prepara_pacchetto.py --tesseract scripts\installer\tesseract\vcpkg_installed\x64-windows-static
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" /Qp scripts\installer\ermes_setup.iss
+          Get-ChildItem dist-installer | Format-Table Name, Length
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Ermes-Setup
+          path: dist-installer/Ermes-Setup-*.exe
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 14
+
+  # Su una macchina diversa da quella che lo compila, con un PATH che non vede
+  # ne' Python ne' Node.js ne' Tesseract.
+  installer-test:
+    runs-on: windows-latest
+    needs: [installer]
+    timeout-minutes: 30
+    env:
+      ERMES_APP: C:\Users\runneradmin\AppData\Local\Programs\Ermes
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v4
+        with:
+          name: Ermes-Setup
+          path: setup
+      - name: Install, use, upgrade, uninstall
+        run: |
+          $ErrorActionPreference = "Stop"
+          $env:PATH = "C:\Windows\System32;C:\Windows;C:\Windows\System32\WindowsPowerShell\v1.0"
+          foreach ($c in "python", "node", "tesseract") { if (Get-Command $c -ErrorAction SilentlyContinue) { throw "$c e' visibile: la prova non vale" } }
+          $setup = (Get-ChildItem setup\*.exe).FullName
+          $python = "$env:ERMES_APP\python\python.exe"
+
+          function Install-Ermes {
+            $p = Start-Process $setup "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /LOG=setup.log" -PassThru -Wait
+            if ($p.ExitCode -ne 0) { throw "Installazione: codice $($p.ExitCode)" }
+          }
+          function Start-Ermes {
+            $script:app = Start-Process "$env:ERMES_APP\Ermes.exe" -PassThru
+            foreach ($i in 1..90) {
+              curl.exe -fs -o NUL http://127.0.0.1:8502/health
+              if ($LASTEXITCODE -eq 0) { return }
+              Start-Sleep 1
+            }
+            throw "Ermes non risponde"
+          }
+          function Stop-Ermes {
+            Stop-Process -Id $script:app.Id -Force
+            Get-NetTCPConnection -LocalPort 8502 -State Listen -ErrorAction SilentlyContinue | ForEach-Object { Stop-Process -Id $_.OwningProcess -Force }
+            Start-Sleep 3
+          }
+
+          $orologio = [Diagnostics.Stopwatch]::StartNew()
+          Install-Ermes
+          Write-Host "Installato in $([int]$orologio.Elapsed.TotalSeconds) s"
+          Start-Ermes
+          Write-Host "Pronto dopo $([int]$orologio.Elapsed.TotalSeconds) s"
+          & $python scripts\installer\prova_installazione.py $env:ERMES_APP
+          if ($LASTEXITCODE -ne 0) { throw "Prova d'uso non riuscita" }
+          if (-not (Select-String -Quiet "Uvicorn running" "$env:ERMES_APP\logs\lanciatore-backend.log")) { throw "Il registro di avvio e' vuoto" }
+          Stop-Ermes
+
+          # Reinstallare sopra e' un aggiornamento: dati e password restano,
+          # il codice della versione precedente no.
+          Set-Content "$env:ERMES_APP\core\modulo_vecchio.py" "x = 1"
+          Install-Ermes
+          if (Test-Path "$env:ERMES_APP\core\modulo_vecchio.py") { throw "E' rimasto codice della versione precedente" }
+          Start-Ermes
+          & $python scripts\installer\prova_installazione.py $env:ERMES_APP --verifica-dati
+          if ($LASTEXITCODE -ne 0) { throw "Dati persi con l'aggiornamento" }
+          Stop-Ermes
+
+          Start-Process "$env:ERMES_APP\unins000.exe" "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART" -Wait
+          Start-Sleep 5
+          if (Test-Path "$env:ERMES_APP\Ermes.exe") { throw "Il programma non e' stato tolto" }
+          foreach ($f in "data\ermes_knowledge.sqlite3", ".env") {
+            if (-not (Test-Path "$env:ERMES_APP\$f")) { throw "La disinstallazione ha cancellato $f senza chiederlo" }
+          }
+          Write-Host "Disinstallato: programma tolto, dati conservati"
+
+          # Modello locale senza Ollama, in una cartella con spazi: si installa,
+          # avvisa e lascia una configurazione valida.
+          $p = Start-Process $setup '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /AI=locale "/DIR=C:\Prova con spazi\Ermes" /LOG=setup-locale.log' -PassThru -Wait
+          if ($p.ExitCode -ne 0) { throw "Installazione con modello locale: codice $($p.ExitCode)" }
+          if (-not (Select-String -Quiet "^ERMES_LIBRARY_ASSISTANT_MODE=local_ollama" "C:\Prova con spazi\Ermes\.env")) { throw "Scelta locale non salvata" }
+          if (-not (Select-String -Quiet "Ollama non e' installato" setup-locale.log)) { throw "Manca l'avviso su Ollama" }
+          Start-Process "C:\Prova con spazi\Ermes\unins000.exe" "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART" -Wait
+          Write-Host "Modello locale senza Ollama: installato con avviso"
+      - name: Use the setup windows
+        shell: powershell
+        run: |
+          Remove-Item $env:ERMES_APP -Recurse -Force
+          .\scripts\installer\prova_finestre.ps1 -Setup (Get-ChildItem setup\*.exe).FullName -Cartella $env:ERMES_APP
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: finestre-installer
+          path: finestre/*.png
+          if-no-files-found: ignore
+          retention-days: 7
+      - name: Logs on failure
+        if: failure()
+        run: |
+          Get-Content setup.log -Tail 60 -ErrorAction SilentlyContinue
+          Get-ChildItem "$env:ERMES_APP" -ErrorAction SilentlyContinue | Format-Table Name
+          Get-Content "$env:ERMES_APP\logs\*.log" -Tail 60 -ErrorAction SilentlyContinue
+
   pre-deploy-backup:
     if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master' || startsWith(github.ref, 'refs/tags/v')
     needs: [lint, test, frontend, compose-smoke, secrets]

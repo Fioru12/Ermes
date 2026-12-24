@@ -122,7 +122,7 @@ cd frontend; npm run lint; npm run build; npm test
 |---|---|---|
 | 0 | Misurare ibrida + verifica sulla suite PMI | misurato il 29 nov (0.1–0.4) e il 7 dic (prompt `v2`, PR #141): su `qwen3.5:9b`, `v2` migliora precisione (0.912), specificita' (0.887) e `states_missing` (9/10); `4b` resta limitato sulle parafrasi (0.632). Default invariati fino a decisione di Nicolò |
 | 1 | Permessi NTFS nel connettore cartelle | fatto il 28 novembre 2026 per connettore cartelle (PR #117) e fonti (1.7). Fatte anche le cancellazioni delle fonti (1.8). Mancano: prova su una condivisione vera (1.4), Confluence |
-| 2 | Installer senza prerequisiti | bloccato (attende decisione di Nicolò su Tesseract OCR e prova in Windows Sandbox) |
+| 2 | Installer senza prerequisiti | fatto il 24 dicembre 2026: `Ermes-Setup.exe` con Python, interfaccia e Tesseract inclusi (decisione di Nicolò), provato in CI su un Windows senza prerequisiti visibili. Mancano: firma digitale, prova delle finestre da parte di una persona, aggiornamento in un clic (1.3) |
 | 3 | Utenti pilota e domande vere nel gold set | da fare (lavoro con utenti pilota reali; `GET /api/analytics/gold-set-candidates` gia' pronto) |
 | 4 | Qualità del recupero (motore vettoriale, C-03, C-04, C-05, C-07, C-08, C-17, C-19) | fatto (7 dicembre 2026): motore vettoriale `float32` BLOB + `pgvector` (PR #136, 58,5x piu' veloce), tabelle Markdown C-08 + Docling C-17 (PR #137), contextual embeddings C-03 (PR #138, misurato: resta spento), citazioni testuali C-07 (PR #139), prompt `v2` C-02 (in PR #141) |
 | 5 | Email: file `.msg` e connettore IMAP | Passo 5.1 (`.msg` puro Python senza GPL) in PR #143; Passo 5.2 (IMAP) bloccato (attende decisione privacy di Nicolò) |
@@ -356,7 +356,7 @@ senza Python, Node.js o Tesseract installati, in meno di 10 minuti, senza mai
 aprire un terminale.
 
 **Leggi prima.**
-- `scripts/installer/ermes_setup.iss`: oggi dichiara che non include Python.
+- `scripts/installer/`: preparazione del pacchetto, script Inno Setup, prova.
 - `INSTALLA_ERMES.bat`, `SETUP_WIZARD.bat`, `AVVIA_ERMES.bat`,
   `scripts/configure_ai.py`, `scripts/build_exe.ps1`.
 - La voce del 23 ottobre 2026 nel `CHANGELOG.md` (revisione di lanciatore e

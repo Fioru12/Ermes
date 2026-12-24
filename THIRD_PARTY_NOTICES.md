@@ -103,6 +103,21 @@ Declared in `frontend/package.json` (28 direct, 396 resolved in the lock file).
 
 Licenses across the full resolved tree: MIT (318), Apache-2.0 (23), ISC (15), MPL-2.0 (14), BSD-2-Clause (8), BlueOak-1.0.0 (6), BSD-3-Clause (3), MIT-0 (2), OFL-1.1 (2), 0BSD (1), Python-2.0 (1), CC-BY-4.0 (1), CC0-1.0 (1), (MIT OR CC0-1.0) (1).
 
+## Included in the Windows installer
+
+`Ermes-Setup.exe` redistributes the Python packages above, except `psycopg` and
+the test tools, together with:
+
+- **Python 3.11** (PSF-2.0), the official embeddable build; licence in
+  `python\LICENSE.txt`.
+- **Tesseract OCR** and its `ita` and `eng` data (Apache-2.0), linked with
+  Leptonica (BSD-2-Clause), libjpeg-turbo, libpng, libtiff, libwebp, OpenJPEG,
+  giflib and zlib, all permissive; licences in `tesseract\licenze`.
+- Microsoft Visual C++ runtime files, redistributed under Microsoft's terms.
+
+`certifi`, `tqdm` and `orjson` are MPL-2.0 in whole or in part and are included
+unmodified. The build stops if a GPL or LGPL component appears.
+
 ## Machine-readable SBOM
 
 `sbom.json` is a CycloneDX 1.6 software bill of materials for the Python

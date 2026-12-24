@@ -2,35 +2,96 @@
 
 Una revisione ha trovato che lo script impacchettava il `.env` vero (chiavi e password), la cartella
 `data/` (database e utenti) e `.venv-ermes`. Chi installava l'app riceveva i segreti di chi l'aveva
-compilata. Questo test legge lo script e impedisce che torni.
+compilata. Ora il contenuto lo sceglie `prepara_pacchetto.py`: si provano le sue regole.
 """
 
 import re
+import sys
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parent.parent
-ISS = ROOT / "scripts" / "installer" / "ermes_setup.iss"
-# Si producono compilando (build_exe.ps1, vite build): in un checkout pulito non esistono.
-PRODOTTI_DI_BUILD = {"Ermes.exe"}
+INSTALLER = ROOT / "scripts" / "installer"
+ISS = INSTALLER / "ermes_setup.iss"
+sys.path.insert(0, str(INSTALLER))
+import prepara_pacchetto as pacchetto  # noqa: E402
 
 
-def _sources() -> list[str]:
-    righe = [r for r in ISS.read_text(encoding="utf-8").splitlines() if r.strip().startswith("Source:")]
-    return [re.search(r'Source:\s*"([^"]+)"', r).group(1).replace("\\", "/") for r in righe]  # type: ignore[union-attr]
+def test_the_setup_script_packs_only_the_checked_folder():
+    """Una seconda riga Source aggirerebbe il controllo sui file vietati."""
+    fonti = re.findall(r'^Source:\s*"([^"]+)"', ISS.read_text(encoding="utf-8"), re.MULTILINE)
+    assert fonti == [r"{#Pacchetto}\*"]
+    assert r'#define Pacchetto "..\..\build\installer"' in ISS.read_text(encoding="utf-8")
 
 
-def test_the_installer_never_ships_secrets_data_or_a_virtualenv():
-    vietati = ("/.env", "/data", ".venv", "/security", "/storage", "/backups", "/logs", ".sqlite")
-    for src in _sources():
-        if src.endswith("/.env.example") or src.endswith(".env.example"):
-            continue  # il modello senza segreti va bene
-        assert not any(v in src for v in vietati), f"l'installer include un percorso sensibile: {src}"
+@pytest.mark.parametrize(
+    "relativo",
+    [
+        ".env",
+        ".env.monitoring",
+        "LOCAL_LOGIN.txt",
+        "data/users.json",
+        "storage/libraries/a.pdf",
+        "security/token.txt",
+        "logs/app.txt",
+        "backups/b.tar.gz",
+        ".venv-ermes/Scripts/python.exe",
+        "core/copia.sqlite3",
+        "config/chiave.pem",
+    ],
+)
+def test_secrets_and_data_stop_the_build(tmp_path, relativo):
+    percorso = tmp_path / relativo
+    percorso.parent.mkdir(parents=True, exist_ok=True)
+    percorso.write_text("x", encoding="utf-8")
+    assert relativo in pacchetto.percorsi_vietati(tmp_path)
 
 
-def test_every_folder_the_installer_copies_exists_and_the_app_code_is_complete():
-    for src in _sources():
-        base = src.replace("../../", "").split("/*")[0]
-        assert (ROOT / base).exists() or base in PRODOTTI_DI_BUILD or base.startswith("frontend/dist"), f"percorso inesistente: {src}"
-    cartelle = {s.replace("../../", "").split("/*")[0] for s in _sources()}
+def test_ordinary_files_do_not_stop_the_build(tmp_path):
+    for relativo in (".env.example", "api/security/x.py", "python/Lib/site-packages/certifi/cacert.pem"):
+        percorso = tmp_path / relativo
+        percorso.parent.mkdir(parents=True, exist_ok=True)
+        percorso.write_text("x", encoding="utf-8")
+    assert pacchetto.percorsi_vietati(tmp_path) == []
+
+
+def test_the_application_code_is_complete_and_only_tracked_files_are_copied():
+    file = pacchetto.file_tracciati()
+    cartelle = {f.split("/")[0] for f in file}
     # `core` e `config` sono importati dall'API: senza, l'app installata non parte
-    assert {"api", "core", "config"} <= cartelle
+    assert {"api", "core", "config", "scripts"} <= cartelle
+    assert {"requirements.txt", ".env.example", "LICENSE", "THIRD_PARTY_NOTICES.md"} <= set(file)
+    assert ".env" not in file
+
+
+def test_development_tools_stay_out_and_product_libraries_stay_in():
+    righe = pacchetto.requisiti_del_pacchetto((ROOT / "requirements.txt").read_text(encoding="utf-8")).splitlines()
+    assert not [r for r in righe if r.startswith(("pytest-", "pytest=", "psycopg"))]
+    assert [r for r in righe if r.startswith("pytesseract==")]
+    assert [r for r in righe if r.startswith("fastapi==")]
+
+
+def test_copyleft_components_are_refused():
+    assert pacchetto.licenza_vietata("GNU Lesser General Public License (LGPL) 2.1")
+    assert pacchetto.licenza_vietata("GPL-3.0-only")
+    assert not pacchetto.licenza_vietata("Apache License, Version 2.0")
+
+
+def test_the_installer_has_the_same_version_as_the_application():
+    versione = re.search(r'^version = "([^"]+)"', (ROOT / "pyproject.toml").read_text(encoding="utf-8"), re.MULTILINE)
+    assert versione
+    assert f'#define MyAppVersion "{versione.group(1)}"' in ISS.read_text(encoding="utf-8")
+
+
+def test_warnings_of_the_model_choice_reach_the_installer(tmp_path, monkeypatch):
+    """La finestra di configure_ai si chiude da sola: gli avvisi devono restare leggibili."""
+    from scripts import configure_ai
+
+    monkeypatch.setattr(configure_ai, "ollama_installato", lambda: False)
+    avvisi = tmp_path / "avvisi.txt"
+    comune = ["--env", str(tmp_path / ".env"), "--file-avvisi", str(avvisi)]
+    assert configure_ai.main(["--modo", "estratti", *comune]) == 0
+    assert not avvisi.exists()
+    assert configure_ai.main(["--modo", "locale", *comune]) == 0
+    assert "Ollama non e' installato" in avvisi.read_text(encoding="utf-8-sig")

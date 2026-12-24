@@ -1,23 +1,18 @@
-; Inno Setup Script per Ermes Knowledge  --  SPERIMENTALE, NON PROVATO
+; Inno Setup: Ermes-Setup.exe, che si installa su un Windows senza Python,
+; Node.js ne' Tesseract e senza privilegi di amministratore.
 ;
-; Stato onesto (22 ottobre 2026): questo script non e' mai stato compilato ne' provato su un
-; PC pulito. Una revisione ha trovato che la versione precedente
-;   - impacchettava il file `.env` dello sviluppatore (chiavi e password) e la cartella `data/`
-;     (database, utenti, configurazione) dentro l'installer, cioe' li avrebbe consegnati a chiunque
-;     lo installasse;
-;   - includeva `.venv-ermes`, che non e' trasferibile (contiene percorsi assoluti) e pesa GB;
-;   - non copiava `core/`, che l'applicazione importa, e puntava a una cartella `rag/` che non esiste.
-; Ora non porta con se' segreti ne' dati (un test lo impedisce: tests/test_installer_safety.py).
+; Impacchetta soltanto build\installer, preparata e controllata da
+; prepara_pacchetto.py: nessun segreto e nessun dato di chi compila.
+; La CI lo compila e lo prova (job "installer" e "installer-test").
 ;
-; Cosa NON fa ancora: non include Python. Chi installa deve avere Python 3.11 e creare
-; l'ambiente con `pip install -r requirements.txt` nella cartella di installazione. Finche' non
-; esiste un runtime incluso e una prova su un PC pulito, per l'uso quotidiano e per le
-; aziende la strada supportata e' CREA_COLLEGAMENTO_DESKTOP.bat dal repository.
+; Installazione silenziosa: Ermes-Setup.exe /VERYSILENT [/AI=estratti|locale]
+; Senza /AI vale "estratti", l'unica scelta che non usa alcun modello.
 
 #define MyAppName "Ermes Knowledge"
 #define MyAppVersion "2.7.1"
 #define MyAppPublisher "Ermes Team"
 #define MyAppExeName "Ermes.exe"
+#define Pacchetto "..\..\build\installer"
 
 [Setup]
 AppId={{E5F1B1C3-8A39-4D92-BB8A-1A8502E10741}
@@ -26,37 +21,37 @@ AppVersion={#MyAppVersion}
 AppPublisher={#MyAppPublisher}
 DefaultDirName={autopf}\Ermes
 DefaultGroupName={#MyAppName}
-AllowNoIcons=yes
+DisableProgramGroupPage=yes
+LicenseFile={#Pacchetto}\LICENSE
 OutputDir=..\..\dist-installer
 OutputBaseFilename=Ermes-Setup-v{#MyAppVersion}
-SetupIconFile=..\..\Ermes.ico
-Compression=lzma2/ultra64
+SetupIconFile={#Pacchetto}\Ermes.ico
+UninstallDisplayIcon={app}\Ermes.ico
+Compression=lzma2/max
 SolidCompression=yes
 WizardStyle=modern
-ArchitecturesInstallIn64BitMode=x64
-DisableWelcomePage=no
+ArchitecturesAllowed=x64compatible
+ArchitecturesInstallIn64BitMode=x64compatible
 PrivilegesRequired=lowest
+; Il lanciatore tiene questo mutex: non si aggiorna ne' si toglie Ermes mentre gira.
+AppMutex=Global\ErmesKnowledgeAppMutex_8502
 
 [Languages]
 Name: "italian"; MessagesFile: "compiler:Languages\Italian.isl"
-Name: "english"; MessagesFile: "compiler:Default.isl"
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"
 
+[InstallDelete]
+; Un aggiornamento non deve mescolare librerie e codice di due versioni.
+Type: filesandordirs; Name: "{app}\python"
+Type: filesandordirs; Name: "{app}\tesseract"
+Type: filesandordirs; Name: "{app}\api"
+Type: filesandordirs; Name: "{app}\core"
+Type: filesandordirs; Name: "{app}\frontend"
+
 [Files]
-; Il lanciatore e l'icona
-Source: "..\..\Ermes.exe"; DestDir: "{app}"; Flags: ignoreversion
-Source: "..\..\Ermes.ico"; DestDir: "{app}"; Flags: ignoreversion
-; Configurazione di partenza: il MODELLO, mai il `.env` vero dello sviluppatore
-Source: "..\..\.env.example"; DestDir: "{app}"; DestName: ".env"; Flags: onlyifdoesntexist
-; Codice dell'applicazione (nessun dato, nessun segreto, nessun ambiente virtuale)
-Source: "..\..\api\*"; DestDir: "{app}\api"; Flags: ignoreversion recursesubdirs createallsubdirs
-Source: "..\..\core\*"; DestDir: "{app}\core"; Flags: ignoreversion recursesubdirs createallsubdirs
-Source: "..\..\config\*"; DestDir: "{app}\config"; Flags: ignoreversion recursesubdirs createallsubdirs
-Source: "..\..\frontend\dist\*"; DestDir: "{app}\frontend\dist"; Flags: ignoreversion recursesubdirs createallsubdirs
-Source: "..\..\requirements.txt"; DestDir: "{app}"; Flags: ignoreversion
-Source: "..\..\pyproject.toml"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#Pacchetto}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
 Name: "{group}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; IconFilename: "{app}\Ermes.ico"
@@ -64,4 +59,160 @@ Name: "{group}\{cm:UninstallProgram,{#MyAppName}}"; Filename: "{uninstallexe}"
 Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; IconFilename: "{app}\Ermes.ico"; Tasks: desktopicon
 
 [Run]
-Filename: "{app}\{#MyAppExeName}"; Description: "{cm:LaunchProgram,{#StringChange(MyAppName, '&', '&&')}}"; Flags: nowait postinstall skipifsilent
+Filename: "{win}\notepad.exe"; Parameters: """{app}\LOCAL_LOGIN.txt"""; Description: "Mostra nome utente e password per il primo accesso"; Flags: nowait postinstall skipifsilent; Check: PrimaInstallazione
+Filename: "{app}\{#MyAppExeName}"; Description: "{cm:LaunchProgram,{#MyAppName}}"; Flags: nowait postinstall skipifsilent
+
+[UninstallDelete]
+; Solo cio' che Python genera accanto al codice. I dati si chiedono sotto.
+Type: filesandordirs; Name: "{app}\python"
+Type: filesandordirs; Name: "{app}\api"
+Type: filesandordirs; Name: "{app}\core"
+Type: filesandordirs; Name: "{app}\scripts"
+Type: filesandordirs; Name: "{app}\config\__pycache__"
+
+[Code]
+var
+  PaginaModello: TInputOptionWizardPage;
+  PaginaCloud: TInputQueryWizardPage;
+  Consenso: TNewCheckBox;
+  Nuova, Fallita: Boolean;
+
+function SetEnvironmentVariable(Nome, Valore: String): Boolean;
+  external 'SetEnvironmentVariableW@kernel32.dll stdcall';
+
+function PrimaInstallazione: Boolean;
+begin
+  Result := Nuova and FileExists(ExpandConstant('{app}\LOCAL_LOGIN.txt'));
+end;
+
+procedure InitializeWizard;
+begin
+  PaginaModello := CreateInputOptionPage(wpSelectTasks,
+    'Come deve rispondere Ermes', 'Si può cambiare in seguito.',
+    'Scegli una delle tre possibilità:', True, False);
+  PaginaModello.Add('Solo estratti: mostra i passaggi con la fonte. Nessun modello, nessun dato esce dal computer.');
+  PaginaModello.Add('Modello locale con Ollama: nessun dato esce, ma servono almeno 16 GB di memoria e Ollama già installato.');
+  PaginaModello.Add('API pubblica (OpenRouter): i passaggi pertinenti a ogni domanda vengono inviati al fornitore.');
+  if WizardSilent then begin
+    if CompareText(ExpandConstant('{param:AI|estratti}'), 'locale') = 0 then
+      PaginaModello.SelectedValueIndex := 1
+    else
+      PaginaModello.SelectedValueIndex := 0;
+  end;
+
+  PaginaCloud := CreateInputQueryPage(PaginaModello.ID,
+    'API pubblica', 'Dati del tuo account OpenRouter', '');
+  PaginaCloud.Add('Chiave OpenRouter:', True);
+  PaginaCloud.Add('ID del modello:', False);
+  Consenso := TNewCheckBox.Create(PaginaCloud);
+  Consenso.Parent := PaginaCloud.Surface;
+  Consenso.Top := PaginaCloud.Edits[1].Top + PaginaCloud.Edits[1].Height + ScaleY(16);
+  Consenso.Width := PaginaCloud.SurfaceWidth;
+  Consenso.Height := ScaleY(20);
+  Consenso.Caption := 'Acconsento a inviare i passaggi dei documenti a OpenRouter';
+end;
+
+function ShouldSkipPage(PageID: Integer): Boolean;
+begin
+  Result := False;
+  if PageID = PaginaModello.ID then
+    Result := FileExists(ExpandConstant('{app}\.env'))
+  else if PageID = PaginaCloud.ID then
+    Result := FileExists(ExpandConstant('{app}\.env')) or (PaginaModello.SelectedValueIndex <> 2);
+end;
+
+function NextButtonClick(CurPageID: Integer): Boolean;
+begin
+  Result := True;
+  if (CurPageID = PaginaModello.ID) and (PaginaModello.SelectedValueIndex < 0) then begin
+    MsgBox('Scegli una delle tre possibilità per continuare.', mbInformation, MB_OK);
+    Result := False;
+  end else if CurPageID = PaginaCloud.ID then begin
+    if (Trim(PaginaCloud.Values[0]) = '') or (Trim(PaginaCloud.Values[1]) = '')
+        or (Pos('"', PaginaCloud.Values[1]) > 0) or not Consenso.Checked then begin
+      MsgBox('Servono la chiave, l''ID del modello e il consenso.', mbInformation, MB_OK);
+      Result := False;
+    end;
+  end;
+end;
+
+procedure Esegui(Cosa, Parametri: String; Finestra: Integer);
+var
+  Codice: Integer;
+begin
+  if Fallita then Exit;
+  Log('Ermes: ' + Cosa);
+  WizardForm.StatusLabel.Caption := Cosa + '...';
+  if not Exec(ExpandConstant('{app}\python\python.exe'), Parametri, ExpandConstant('{app}'),
+      Finestra, ewWaitUntilTerminated, Codice) or (Codice <> 0) then begin
+    Fallita := True;
+    SuppressibleMsgBox(Cosa + ' non riuscita (codice ' + IntToStr(Codice) + '). Ermes non è configurato: '
+      + 'riprova l''installazione e, se si ripete, chiedi assistenza.', mbCriticalError, MB_OK, IDOK);
+  end;
+end;
+
+procedure CurStepChanged(CurStep: TSetupStep);
+var
+  Env, Scelta, Avvisi, Testo: String;
+  Righe: TArrayOfString;
+  I: Integer;
+begin
+  if CurStep = ssInstall then
+    Nuova := not FileExists(ExpandConstant('{app}\.env'));
+  if (CurStep <> ssPostInstall) or not Nuova then Exit;
+
+  Env := ExpandConstant('{app}\.env');
+  if not FileCopy(ExpandConstant('{app}\.env.example'), Env, True) then Fallita := True;
+  Esegui('Creazione delle credenziali', 'scripts\provision_local_demo_auth.py --write', SW_HIDE);
+  case PaginaModello.SelectedValueIndex of
+    1: Scelta := '--modo locale';
+    2: Scelta := '--modo cloud --consenso-cloud "--modello=' + Trim(PaginaCloud.Values[1]) + '"';
+  else
+    Scelta := '--modo estratti';
+  end;
+  Avvisi := ExpandConstant('{tmp}\avvisi.txt');
+  Scelta := Scelta + ' "--file-avvisi=' + Avvisi + '"';
+  { La chiave passa dall'ambiente, non dalla riga di comando visibile agli altri utenti. }
+  if PaginaModello.SelectedValueIndex = 2 then
+    SetEnvironmentVariable('ERMES_SETUP_OPENROUTER_KEY', Trim(PaginaCloud.Values[0]));
+  { Con Ollama la finestra resta visibile: scarica un modello di diversi GB. }
+  if PaginaModello.SelectedValueIndex = 1 then
+    Esegui('Configurazione del modello', 'scripts\configure_ai.py ' + Scelta, SW_SHOWNORMAL)
+  else
+    Esegui('Configurazione del modello', 'scripts\configure_ai.py ' + Scelta, SW_HIDE);
+  SetEnvironmentVariable('ERMES_SETUP_OPENROUTER_KEY', '');
+  { Per esempio: Ollama manca, o il modello non si e' scaricato. }
+  if not Fallita and FileExists(Avvisi) and LoadStringsFromFile(Avvisi, Righe) then begin
+    Testo := '';
+    for I := 0 to GetArrayLength(Righe) - 1 do
+      Testo := Testo + Righe[I] + #13#10;
+    Log('Ermes, avvisi: ' + Testo);
+    SuppressibleMsgBox(Testo, mbInformation, MB_OK, IDOK);
+  end;
+  { Senza .env la prossima esecuzione riparte da capo invece di credersi un aggiornamento. }
+  if Fallita then DeleteFile(Env);
+end;
+
+function GetCustomSetupExitCode: Integer;
+begin
+  if Fallita then Result := 1 else Result := 0;
+end;
+
+procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
+var
+  Nomi: array of String;
+  I: Integer;
+begin
+  if CurUninstallStep <> usPostUninstall then Exit;
+  if not DirExists(ExpandConstant('{app}\data')) then Exit;
+  { Risposta predefinita, anche in modalita' silenziosa: i dati restano. }
+  if SuppressibleMsgBox('Vuoi cancellare anche i documenti, le biblioteche, gli utenti e i backup di Ermes?'
+      + #13#10 + 'Non si possono recuperare. Con "No" restano in ' + ExpandConstant('{app}') + '.',
+      mbConfirmation, MB_YESNO or MB_DEFBUTTON2, IDNO) <> IDYES then Exit;
+  Nomi := ['data', 'storage', 'security', 'logs', 'backups', 'documenti', 'chroma_db', 'config'];
+  for I := 0 to GetArrayLength(Nomi) - 1 do
+    DelTree(ExpandConstant('{app}\') + Nomi[I], True, True, True);
+  DeleteFile(ExpandConstant('{app}\.env'));
+  DeleteFile(ExpandConstant('{app}\LOCAL_LOGIN.txt'));
+  RemoveDir(ExpandConstant('{app}'));
+end;
