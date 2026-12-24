@@ -317,12 +317,49 @@ jobs:
           kubectl delete pod -l app.kubernetes.io/component=api --wait
           kubectl rollout status deploy/ermes-ermes-knowledge --timeout 180s
           app python -c "from config import cfg; from core.library_store import open_library_store as o; assert [l['name'] for l in o(cfg).list_libraries()] == ['Prova disco']"
+      # values-enterprise.yaml: due istanze, worker, cifratura e PostgreSQL.
+      # kind ha un nodo solo, quindi il disco condiviso e' una sua cartella.
+      - name: Helm chart with two replicas on kind
+        run: |
+          helm uninstall ermes --wait
+          PG="$(openssl rand -hex 16)"
+          kubectl create deployment postgres --image=pgvector/pgvector:pg16
+          kubectl set env deployment/postgres POSTGRES_USER=ermes POSTGRES_DB=ermes POSTGRES_PASSWORD="$PG" > /dev/null
+          kubectl expose deployment postgres --port=5432
+          kubectl rollout status deployment/postgres --timeout 180s
+          docker exec kind-control-plane sh -c 'mkdir -p /srv/ermes && chmod 777 /srv/ermes'
+          kubectl apply -f - <<'YAML'
+          apiVersion: v1
+          kind: PersistentVolume
+          metadata:
+            name: condiviso
+          spec:
+            capacity: {storage: 1Gi}
+            accessModes: [ReadWriteMany]
+            storageClassName: manuale
+            hostPath: {path: /srv/ermes}
+          YAML
+          helm install due deploy/helm/ermes-knowledge \
+            -f deploy/helm/ermes-knowledge/values-enterprise.yaml \
+            --set image.repository=ermes-knowledge --set image.tag=local \
+            --set persistence.size=1Gi --set persistence.storageClass=manuale \
+            --set resources.requests.cpu=100m --set worker.resources.requests.cpu=100m \
+            --set config.databaseUrl="postgresql://ermes:$PG@postgres:5432/ermes" \
+            --set secrets.adminPassword="$ERMES_ADMIN_PASSWORD" \
+            --set secrets.storageEncryptionKey="$(openssl rand -hex 32)" \
+            --wait --timeout 240s
+          test "$(kubectl get deploy due-ermes-knowledge -o jsonpath='{.status.readyReplicas}')" = 2
+          kubectl rollout status deploy/due-ermes-knowledge-worker --timeout 60s
+          kubectl port-forward service/due-ermes-knowledge 8504:8502 > /dev/null &
+          sleep 5
+          ERMES_DEMO_URL=http://127.0.0.1:8504 python3 scripts/run_demo_validation.py
+          test "$(kubectl exec deploy/postgres -- psql -U ermes -d ermes -tAc 'SELECT COUNT(*) FROM documents')" = 5
       - name: Kubernetes state on failure
         if: failure()
         run: |
           kubectl get pods,pvc || true
           kubectl describe pods | tail -60 || true
-          kubectl logs deploy/ermes-ermes-knowledge --tail 80 || true
+          kubectl logs -l app.kubernetes.io/name=ermes-knowledge --tail 80 --prefix || true
 
   pre-deploy-backup:
     if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master' || startsWith(github.ref, 'refs/tags/v')

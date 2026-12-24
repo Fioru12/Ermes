@@ -9,6 +9,7 @@ Note di versione, con le azioni richieste a chi aggiorna, in [docs/RELEASE_NOTES
 ## 2026-12-24 — PostgreSQL, S3, cifratura, permessi, Helm
 
 - **PostgreSQL non era usato.** API e worker aprivano sempre il file SQLite, anche con `ERMES_DATABASE_URL` impostata. Ora la usano; se PostgreSQL e' vuoto e ci sono biblioteche locali, l'avvio si ferma e indica la migrazione. La connessione si riapre dopo un'interruzione e le letture non lasciano transazioni aperte.
+- **Piu' istanze.** Avviate insieme su un database vuoto si scontravano creando le tabelle; ora lo fanno una alla volta.
 - **Cifratura senza chiave.** Usava una costante pubblica. Ora e' un errore all'avvio; i file vecchi restano leggibili.
 - **S3.** `boto3` mancava dalle dipendenze. Il bucket si crea da solo. SeaweedFS (Apache-2.0) sostituisce MinIO, archiviato e non piu' scaricabile: `--profile enterprise` non si avviava.
 - **Permessi.** Un redattore escluso poteva cancellare o sostituire un documento riservato; cancellare l'unico utente autorizzato apriva il documento a tutti.

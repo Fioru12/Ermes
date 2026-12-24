@@ -9,6 +9,7 @@ mano con l'URL e passavano. Qui si parte dalla configurazione, come fa l'app.
 import io
 import os
 import tarfile
+from concurrent.futures import ThreadPoolExecutor
 
 import pytest
 
@@ -170,3 +171,24 @@ def test_a_broken_archive_changes_nothing(pg):
         postgres_snapshot.restore_from_tar(tar, DSN)
 
     assert "Resta" in [item["name"] for item in pg.list_libraries()], library["id"]
+
+
+@pytest.mark.postgres
+def test_many_instances_can_start_together_on_an_empty_database(tmp_path):
+    if not _pg_available():
+        pytest.skip("PostgreSQL non raggiungibile su localhost:5433")
+    with connect(DSN) as admin:
+        admin.execute("DROP SCHEMA IF EXISTS avvio_insieme CASCADE")
+        admin.execute("CREATE SCHEMA avvio_insieme")
+    cfg = config.cfg.replace(
+        BASE_DIR=str(tmp_path), DATABASE_URL=f"{DSN}?options=-csearch_path%3Davvio_insieme%2Cpublic"
+    )
+    try:
+        with ThreadPoolExecutor(6) as pool:
+            stores = list(pool.map(lambda _: open_library_store(cfg), range(6)))
+        assert len({store._pgvector_enabled for store in stores}) == 1, "tutte con pgvector, o nessuna"
+        for store in stores:
+            store._backend.close()
+    finally:
+        with connect(DSN) as admin:
+            admin.execute("DROP SCHEMA avvio_insieme CASCADE")

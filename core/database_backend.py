@@ -287,6 +287,8 @@ class PostgresBackend:
 
     def execute_script(self, sql: str) -> None:
         with self._statement() as cur:
+            # CREATE TABLE IF NOT EXISTS fallisce se due istanze lo eseguono insieme.
+            cur.execute("SELECT pg_advisory_xact_lock(73310002)")
             for raw in sql.split(";"):
                 lines = [ln for ln in raw.splitlines() if not ln.strip().startswith("--")]
                 statement = "\n".join(lines).strip()
