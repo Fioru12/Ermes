@@ -152,3 +152,36 @@ def test_the_helm_chart_keeps_the_data():
     for name in ("deployment.yaml", "worker-deployment.yaml"):
         text = (templates / name).read_text(encoding="utf-8")
         assert "ermes-knowledge.volumeMounts" in text and "ermes-knowledge.volumes" in text
+
+
+def test_the_s3_service_does_not_start_open_to_everyone():
+    """Senza credenziali SeaweedFS accetta chiunque."""
+    service = yaml.safe_load((ROOT / "docker-compose.yml").read_text(encoding="utf-8"))["services"]["seaweedfs"]
+    script = service["entrypoint"][-1]
+    assert '[ -z "$$AWS_ACCESS_KEY_ID" ] || [ -z "$$AWS_SECRET_ACCESS_KEY" ]' in script and "exit 1" in script
+    assert "-ip.bind=127.0.0.1" in script, "le porte interne non hanno password"
+
+
+def test_a_missing_bucket_is_created_on_the_first_file():
+    class MissingBucketError(Exception):
+        response = {"Error": {"Code": "NoSuchBucket"}}
+
+    class Client:
+        def __init__(self):
+            self.buckets, self.objects = set(), {}
+
+        def head_bucket(self, Bucket):  # noqa: N803
+            if Bucket not in self.buckets:
+                raise MissingBucketError
+
+        def create_bucket(self, Bucket):  # noqa: N803
+            self.buckets.add(Bucket)
+
+        def put_object(self, Bucket, Key, Body):  # noqa: N803
+            self.head_bucket(Bucket)
+            self.objects[Key] = Body
+
+    provider = storage_module.S3StorageProvider("documenti")
+    provider._client = Client()
+    provider.save("a/b.txt", b"x")
+    assert provider._client.objects == {"a/b.txt": b"x"}

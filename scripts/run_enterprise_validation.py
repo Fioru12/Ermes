@@ -1,4 +1,4 @@
-"""Prova il profilo aziendale acceso davvero: PostgreSQL, MinIO, cifratura, worker.
+"""Prova il profilo aziendale acceso davvero: PostgreSQL, S3, cifratura, worker.
 
 Va lanciato dopo scripts/run_demo_validation.py, che carica i documenti, contro
 lo stesso `docker compose --profile enterprise`. Controlla quello che dai soli

@@ -10,7 +10,7 @@ Note di versione, con le azioni richieste a chi aggiorna, in [docs/RELEASE_NOTES
 
 - **PostgreSQL non era usato.** API e worker aprivano sempre il file SQLite, anche con `ERMES_DATABASE_URL` impostata. Ora la usano; se PostgreSQL e' vuoto e ci sono biblioteche locali, l'avvio si ferma e indica la migrazione. La connessione si riapre dopo un'interruzione e le letture non lasciano transazioni aperte.
 - **Cifratura senza chiave.** Usava una costante pubblica. Ora e' un errore all'avvio; i file vecchi restano leggibili.
-- **S3.** `boto3` mancava dalle dipendenze. Il bucket si crea all'avvio.
+- **S3.** `boto3` mancava dalle dipendenze. Il bucket si crea da solo. SeaweedFS (Apache-2.0) sostituisce MinIO, archiviato e non piu' scaricabile: `--profile enterprise` non si avviava.
 - **Permessi.** Un redattore escluso poteva cancellare o sostituire un documento riservato; cancellare l'unico utente autorizzato apriva il documento a tutti.
 - **Conservazione.** Il blocco legale ora ferma ogni cancellazione; i documenti eliminati non compaiono piu' nelle ricerche; l'eliminazione definitiva toglie anche gli originali. Le regole stavano fuori dai volumi e si perdevano a ogni aggiornamento del container: ora in `data/`.
 - **Originali.** Importazioni da cartella e da pacchetto rispettano cifratura e S3; il webhook salva il file, che prima andava perso.

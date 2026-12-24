@@ -120,6 +120,10 @@ class LocalStorageProvider(StorageProvider):
             return False, f"Errore storage locale: {e}"
 
 
+def _error_code(error: Exception) -> str:
+    return str(getattr(error, "response", {}).get("Error", {}).get("Code", ""))
+
+
 class S3StorageProvider(StorageProvider):
     """Implementazione per storage compatibile S3 (MinIO, AWS S3, Cloudflare R2, Ceph)."""
 
@@ -161,14 +165,13 @@ class S3StorageProvider(StorageProvider):
         return self._client
 
     def ensure_bucket(self) -> None:
-        """Crea il bucket se manca: MinIO appena installato non ne ha nessuno."""
+        """Crea il bucket se manca: un servizio appena installato non ne ha nessuno."""
         client = self._get_client()
         try:
             client.head_bucket(Bucket=self.bucket_name)
             return
         except Exception as error:
-            code = str(getattr(error, "response", {}).get("Error", {}).get("Code", ""))
-            if code not in {"404", "NoSuchBucket", "NotFound"}:
+            if _error_code(error) not in {"404", "NoSuchBucket", "NotFound"}:
                 raise
         options: dict[str, Any] = {}
         if self.region_name != "us-east-1":
@@ -179,11 +182,14 @@ class S3StorageProvider(StorageProvider):
     def save(self, storage_path: str, content: bytes) -> str:
         key = storage_path.replace("\\", "/").strip("/")
         client = self._get_client()
-        client.put_object(
-            Bucket=self.bucket_name,
-            Key=key,
-            Body=content,
-        )
+        try:
+            client.put_object(Bucket=self.bucket_name, Key=key, Body=content)
+        except Exception as error:
+            if _error_code(error) != "NoSuchBucket":
+                raise
+            # All'avvio di Ermes lo storage poteva non rispondere ancora.
+            self.ensure_bucket()
+            client.put_object(Bucket=self.bucket_name, Key=key, Body=content)
         return key
 
     def get(self, storage_path: str) -> bytes:

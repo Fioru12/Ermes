@@ -65,7 +65,7 @@ PyJWT[crypto]==2.15.1
 # tests/test_postgres_parity.py venivano saltati sia in locale sia in CI.
 psycopg[binary]==3.3.9
 
-# Storage S3/MinIO (ERMES_STORAGE_BACKEND=s3) e connettore S3. Mancava: chi li
+# Storage S3 (ERMES_STORAGE_BACKEND=s3) e connettore S3. Mancava: chi li
 # accendeva, anche nell'immagine Docker, riceveva errore a ogni file.
 boto3==1.45.8
 

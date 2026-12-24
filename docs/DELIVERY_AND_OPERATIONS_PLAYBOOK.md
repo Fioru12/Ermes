@@ -11,7 +11,7 @@ Qui ci sono solo comandi che esistono. L'uso quotidiano e' in
 | Situazione | Configurazione | Comando |
 |---|---|---|
 | Un ufficio, un server | SQLite, file sul disco | `docker compose up -d` |
-| Piu' uffici, molti caricamenti insieme | PostgreSQL, MinIO, worker | `docker compose --profile enterprise up -d` |
+| Piu' uffici, molti caricamenti insieme | PostgreSQL, SeaweedFS, worker | `docker compose --profile enterprise up -d` |
 | Kubernetes gia' in uso in azienda | Chart Helm | vedi sotto |
 
 Partire dalla prima. Il passaggio a PostgreSQL si fa dopo, senza perdere dati.
@@ -108,7 +108,7 @@ grafica, non da questi numeri.
 
 ## Cosa non c'e'
 
-- Alta disponibilita' automatica di PostgreSQL e MinIO: sono contenitori singoli.
+- Alta disponibilita' automatica di PostgreSQL e SeaweedFS: sono contenitori singoli.
 - Misure di carico oltre 50 utenti attivi, o con il modello AI acceso.
 - Verifica di sicurezza (penetration test) fatta da terzi.
 - Assistenza con tempi garantiti, se non concordata per iscritto con l'autore.

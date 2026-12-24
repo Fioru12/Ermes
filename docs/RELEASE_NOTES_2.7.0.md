@@ -35,7 +35,10 @@ scritte da tempo e mai applicate possono entrare in funzione: rileggilo.
 
 ## Altre correzioni
 
-- Lo storage S3/MinIO non poteva funzionare: mancava il driver (`boto3`).
+- Lo storage S3 non poteva funzionare: mancava il driver (`boto3`). MinIO, archiviato
+  dai suoi autori e non piu' scaricabile, e' sostituito da SeaweedFS
+  (`MINIO_BIND` diventa `STORAGE_BIND`). Chi ha gia' un MinIO avviato puo' continuare a
+  usarlo indicandolo in `S3_ENDPOINT_URL`.
 - La connessione a PostgreSQL si riapre dopo un riavvio del database.
 - Il backup comprende PostgreSQL e tutte le impostazioni in `data/`.
 - L'importazione da webhook salva il file originale.
@@ -43,6 +46,6 @@ scritte da tempo e mai applicate possono entrare in funzione: rileggilo.
 
 ## Cosa non e' stato provato
 
-Piu' istanze insieme su un cluster vero, un servizio S3 diverso da MinIO, il
-carico di molti utenti contemporanei. Non c'e' stata una verifica di sicurezza
+Piu' istanze insieme su un cluster Kubernetes vero, un servizio S3 diverso da SeaweedFS, il
+carico oltre 50 utenti attivi. Non c'e' stata una verifica di sicurezza
 di terzi.

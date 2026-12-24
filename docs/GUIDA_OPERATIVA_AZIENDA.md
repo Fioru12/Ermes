@@ -62,7 +62,7 @@ Ermes Knowledge è una piattaforma documentale enterprise progettata secondo il 
    # Avvio standard con SQLite locale:
    docker compose up -d
 
-   # Oppure con PostgreSQL, MinIO e worker (prima impostare il .env come in
+   # Oppure con PostgreSQL, SeaweedFS (S3) e worker (prima impostare il .env come in
    # docs/DELIVERY_AND_OPERATIONS_PLAYBOOK.md):
    docker compose --profile enterprise up -d
    ```

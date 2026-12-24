@@ -268,10 +268,10 @@ jobs:
           name: playwright-traces
           path: frontend/test-results/
           retention-days: 7
-      # Il profilo che un'azienda accende: PostgreSQL, MinIO, cifratura e
+      # Il profilo che un'azienda accende: PostgreSQL, SeaweedFS, cifratura e
       # worker. Fino al 24 dicembre 2026 nessuno lo avviava, e per mesi l'app
       # ha ignorato ERMES_DATABASE_URL usando SQLite senza dirlo.
-      - name: Enterprise profile (PostgreSQL, MinIO, encryption, worker)
+      - name: Enterprise profile (PostgreSQL, S3, encryption, worker)
         run: |
           docker compose down -v
           sudo rm -rf documenti chroma_db data storage logs security backups
@@ -288,7 +288,7 @@ jobs:
             echo "ERMES_STORAGE_ENCRYPTION_ENABLED=1"
             echo "ERMES_STORAGE_ENCRYPTION_KEY=$(openssl rand -hex 32)"
           } > .env
-          docker compose --profile enterprise up -d --no-deps --no-build --wait postgres minio
+          docker compose --profile enterprise up -d --no-deps --no-build --wait postgres seaweedfs
           docker compose --profile enterprise up -d --no-deps --no-build app worker
           for i in $(seq 1 30); do
             curl -fsS http://127.0.0.1:8502/health | grep -q '"status":"healthy"' && break
