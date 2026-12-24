@@ -101,21 +101,24 @@ echo.
 echo [5/6] Preparazione interfaccia utente Frontend...
 if exist "frontend\package.json" (
     echo      -^> Installazione dipendenze frontend npm...
-    call npm.cmd --prefix frontend install
-    if errorlevel 1 (
+    REM Si entra nella cartella: su Windows "npm --prefix frontend install" cerca
+    REM package.json in quella corrente. "||" perche' npm esce anche con codici
+    REM negativi, che "if errorlevel 1" non vede.
+    pushd frontend
+    call npm.cmd install || (
         color 0C
         echo [ERRORE] Installazione dell'interfaccia non riuscita. Controlla la connessione e riprova.
         pause
         exit /b 1
     )
     echo      -^> Compilazione bundle di produzione...
-    call npm.cmd --prefix frontend run build
-    if errorlevel 1 (
+    call npm.cmd run build || (
         color 0C
         echo [ERRORE] Compilazione dell'interfaccia non riuscita. Il motivo e' nelle righe sopra.
         pause
         exit /b 1
     )
+    popd
     echo      -^> Frontend pronto.
 ) else (
     echo      -^> Cartella frontend non trovata, passaggio ignorato.

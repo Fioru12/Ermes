@@ -73,7 +73,7 @@ Copy-Item .env.example .env
 py -3.11 -m venv .venv-ermes
 .\.venv-ermes\Scripts\Activate.ps1
 pip install -r requirements.txt
-npm.cmd --prefix frontend install
+Push-Location frontend; npm.cmd install; Pop-Location
 .\scripts\avvia_ermes.ps1
 ```
 

@@ -386,13 +386,17 @@ jobs:
           kubectl describe pods | tail -60 || true
           kubectl logs -l app.kubernetes.io/name=ermes-knowledge --tail 80 --prefix || true
 
-  # INSTALLA_ERMES.bat su un Windows appena creato, in una cartella con uno
-  # spazio nel nome: installa, avvia, carica documenti, risponde, si ferma.
+  # I due modi di installare su un Windows appena creato, in una cartella con
+  # uno spazio nel nome: installa, avvia, carica documenti, risponde, si ferma.
   # Python e Node.js ci sono gia' perche' sono prerequisiti dichiarati.
   windows-install:
     runs-on: windows-latest
     needs: [lint]
     timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        metodo: [console, grafico]
     defaults:
       run:
         shell: pwsh
@@ -409,7 +413,12 @@ jobs:
       - name: Install
         run: |
           # Lanciato da un'altra cartella, come fa un collegamento.
-          "1" | cmd /c "`"$PWD\Ermes di prova\INSTALLA_ERMES.bat`""
+          # "call": senza, cmd /c puo' perdere il codice di uscita dello script.
+          if ("${{ matrix.metodo }}" -eq "console") {
+            "1" | cmd /c call "$PWD\Ermes di prova\INSTALLA_ERMES.bat"
+          } else {
+            powershell.exe -STA -ExecutionPolicy Bypass -File "$PWD\Ermes di prova\scripts\Setup_Wizard.ps1" -ProvaAutomatica
+          }
           if ($LASTEXITCODE -ne 0) { exit 1 }
           foreach ($f in ".env", "LOCAL_LOGIN.txt", ".venv-ermes\Scripts\python.exe", "frontend\dist\index.html") {
             if (-not (Test-Path "Ermes di prova\$f")) { Write-Error "Manca $f"; exit 1 }
@@ -432,7 +441,7 @@ jobs:
           exit 0
       - name: Startup log on failure
         if: failure()
-        run: Get-Content "Ermes di prova\logs\backend-avvio*.log" -Tail 60 -ErrorAction SilentlyContinue
+        run: Get-Content "Ermes di prova\logs\setup.log", "Ermes di prova\logs\backend-avvio*.log" -Tail 60 -ErrorAction SilentlyContinue
 
   pre-deploy-backup:
     if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master' || startsWith(github.ref, 'refs/tags/v')
