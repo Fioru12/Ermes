@@ -46,7 +46,7 @@ public static class Finestre {
 New-Item -ItemType Directory -Force finestre | Out-Null
 $script:numero = 0
 
-function Get-Controlli { foreach ($f in [Finestre]::Principali() | Where-Object { $_.Testo -match "Ermes" }) { $f; [Finestre]::Figli($f.H) } }
+function Get-Controlli { foreach ($f in [Finestre]::Principali() | Where-Object { $_.Testo -ne "System Properties" }) { $f; [Finestre]::Figli($f.H) } }
 
 function Save-Immagine([string]$Nome) {
     $script:numero++
@@ -118,8 +118,10 @@ foreach ($i in 1..90) {
     Start-Sleep 1
 }
 if ($LASTEXITCODE -ne 0) { throw "Ermes non e' partito dalla pagina finale" }
-Start-Sleep 5; Save-Immagine "ermes"
 if (-not (Get-Process notepad -ErrorAction SilentlyContinue)) { throw "Le credenziali non sono state mostrate" }
+# Chiuso prima dell'immagine: mostra la password, e l'immagine e' pubblica.
+Get-Process notepad | Stop-Process -Force
+Start-Sleep 8; Save-Immagine "ermes"
 
 Get-Process Ermes, notepad -ErrorAction SilentlyContinue | Stop-Process -Force
 Get-NetTCPConnection -LocalPort 8502 -State Listen -ErrorAction SilentlyContinue | ForEach-Object { Stop-Process -Id $_.OwningProcess -Force }

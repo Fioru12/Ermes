@@ -88,10 +88,10 @@ end;
 procedure InitializeWizard;
 begin
   PaginaModello := CreateInputOptionPage(wpSelectTasks,
-    'Come deve rispondere Ermes', 'Si puo'' cambiare in seguito.',
-    'Scegli una delle tre possibilita'':', True, False);
+    'Come deve rispondere Ermes', 'Si può cambiare in seguito.',
+    'Scegli una delle tre possibilità:', True, False);
   PaginaModello.Add('Solo estratti: mostra i passaggi con la fonte. Nessun modello, nessun dato esce dal computer.');
-  PaginaModello.Add('Modello locale con Ollama: nessun dato esce, ma servono almeno 16 GB di memoria e Ollama gia'' installato.');
+  PaginaModello.Add('Modello locale con Ollama: nessun dato esce, ma servono almeno 16 GB di memoria e Ollama già installato.');
   PaginaModello.Add('API pubblica (OpenRouter): i passaggi pertinenti a ogni domanda vengono inviati al fornitore.');
   if WizardSilent then begin
     if CompareText(ExpandConstant('{param:AI|estratti}'), 'locale') = 0 then
@@ -125,7 +125,7 @@ function NextButtonClick(CurPageID: Integer): Boolean;
 begin
   Result := True;
   if (CurPageID = PaginaModello.ID) and (PaginaModello.SelectedValueIndex < 0) then begin
-    MsgBox('Scegli una delle tre possibilita'' per continuare.', mbInformation, MB_OK);
+    MsgBox('Scegli una delle tre possibilità per continuare.', mbInformation, MB_OK);
     Result := False;
   end else if CurPageID = PaginaCloud.ID then begin
     if (Trim(PaginaCloud.Values[0]) = '') or (Trim(PaginaCloud.Values[1]) = '')
@@ -146,7 +146,7 @@ begin
   if not Exec(ExpandConstant('{app}\python\python.exe'), Parametri, ExpandConstant('{app}'),
       Finestra, ewWaitUntilTerminated, Codice) or (Codice <> 0) then begin
     Fallita := True;
-    SuppressibleMsgBox(Cosa + ' non riuscita (codice ' + IntToStr(Codice) + '). Ermes non e'' configurato: '
+    SuppressibleMsgBox(Cosa + ' non riuscita (codice ' + IntToStr(Codice) + '). Ermes non è configurato: '
       + 'riprova l''installazione e, se si ripete, chiedi assistenza.', mbCriticalError, MB_OK, IDOK);
   end;
 end;
