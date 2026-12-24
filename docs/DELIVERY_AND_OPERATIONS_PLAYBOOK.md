@@ -89,9 +89,26 @@ locale, utenti, audit e impostazioni. **Non** comprende `.env`, la chiave di
 cifratura e gli originali su S3: vanno salvati a parte, e il risultato del
 backup lo ricorda. Dettagli e ripristino nel [`RUNBOOK.md`](RUNBOOK.md).
 
+## Quanti utenti insieme
+
+`python evaluation/load_test.py` avvia un server di prova e simula utenti che
+cercano o fanno una domanda ogni secondo circa, mentre qualcuno carica file.
+Misura del 24 dicembre 2026 su un PC Windows, SQLite, 200 documenti, ricerca
+testuale, nessun modello AI, 12 secondi per riga:
+
+| Utenti attivi | Richieste al secondo | Mediana | 95% entro | Errori |
+|---|---|---|---|---|
+| 10 | 10,5 | 45 ms | 83 ms | 0 |
+| 25 | 25,0 | 67 ms | 159 ms | 0 |
+| 50 | 42,0 | 171 ms | 649 ms | 0 |
+
+E' una prova breve su pochi documenti: va rifatta sul server del cliente. Se si
+accende un modello AI, il tempo di risposta dipende da quello e dalla scheda
+grafica, non da questi numeri.
+
 ## Cosa non c'e'
 
 - Alta disponibilita' automatica di PostgreSQL e MinIO: sono contenitori singoli.
-- Misure di carico con molti utenti contemporanei.
+- Misure di carico oltre 50 utenti attivi, o con il modello AI acceso.
 - Verifica di sicurezza (penetration test) fatta da terzi.
 - Assistenza con tempi garantiti, se non concordata per iscritto con l'autore.

@@ -137,6 +137,11 @@ jobs:
           pip install pytest-cov pyyaml
           python -m pytest tests/ -v --timeout=30 \
             --cov=api --cov=core --cov=config --cov-report=term --cov-report=xml --cov-fail-under=75
+      # Fallisce se una sola richiesta va in errore; i tempi si leggono nel log.
+      - name: Load test on PostgreSQL
+        env:
+          ERMES_DATABASE_URL: postgresql://postgres:ermes_dev@127.0.0.1:5433/ermes_test
+        run: python evaluation/load_test.py --users 10 25 50 --documents 200 --seconds 15
       - uses: actions/upload-artifact@v4
         if: always()
         with:

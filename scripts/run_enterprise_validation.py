@@ -11,12 +11,16 @@ un'istanza di prova: chiede --istanza-di-prova.
 
 from __future__ import annotations
 
+import os
+import secrets
 import subprocess
 import sys
 import time
 
 import httpx
 from run_demo_validation import BASE_URL, EXPECTED_ANSWERS, LIBRARY_NAME, authenticate, configure_environment
+
+SECOND = "ermes-app-prova-2"
 
 
 def compose(*arguments: str) -> str:
@@ -69,6 +73,43 @@ def check_every_get_route(client: httpx.Client, library_id: str) -> None:
     check(tried > 20 and not broken, f"{tried} pagine GET senza errori del server {broken or ''}")
 
 
+def check_second_instance(client: httpx.Client, library_id: str, document_id: str) -> None:
+    """Due istanze sullo stesso database: cio' che si toglie su una sparisce subito sull'altra."""
+    # La porta alternativa resta sul solo computer locale.
+    compose(
+        "--profile", "enterprise", "run", "-d", "--no-deps", "--name", SECOND, "-p", "127.0.0.1:8503:8502", "app"
+    )
+    try:
+        with httpx.Client(base_url="http://127.0.0.1:8503", timeout=60.0, cookies=client.cookies) as second:
+            deadline = time.monotonic() + 90
+            while time.monotonic() < deadline:
+                try:
+                    if second.get("/health").is_success:
+                        break
+                except httpx.HTTPError:
+                    pass
+                time.sleep(2)
+            check(demo_library(second) is not None, "la seconda istanza riconosce la sessione aperta sulla prima")
+
+            password = secrets.token_urlsafe(16) + "aA1!"
+            account = {"username": "prova-escluso", "role": "viewer", "password": password}
+            client.post("/api/accounts", json=account).raise_for_status()
+            member = {"username": account["username"], "role": "viewer"}
+            client.put(f"/api/libraries/{library_id}/members", json=member).raise_for_status()
+            with httpx.Client(base_url="http://127.0.0.1:8503", timeout=60.0) as reader:
+                login = {"username": account["username"], "password": password}
+                reader.post("/api/auth/login", json=login).raise_for_status()
+                url = f"/api/libraries/{library_id}/documents/{document_id}/download"
+                before = reader.get(url).status_code
+                acl = f"/api/libraries/{library_id}/documents/{document_id}/acl"
+                client.put(acl, json={"usernames": [os.environ.get("ERMES_ADMIN_USERNAME", "admin")]}).raise_for_status()
+                after = reader.get(url).status_code
+                check((before, after) == (200, 404), f"permesso tolto sulla prima, negato sulla seconda ({before}, {after})")
+                client.put(acl, json={"usernames": []}).raise_for_status()
+    finally:
+        subprocess.run(["docker", "rm", "-f", SECOND], capture_output=True, timeout=60)
+
+
 def main() -> int:
     if "--istanza-di-prova" not in sys.argv:
         print(__doc__)
@@ -109,6 +150,8 @@ def main() -> int:
                 break
             time.sleep(1)
         check(status == "ready", f"il worker indicizza da solo (stato: {status})")
+
+        check_second_instance(client, library["id"], document["id"])
 
         compose("restart", "postgres")
         deadline = time.monotonic() + 60
