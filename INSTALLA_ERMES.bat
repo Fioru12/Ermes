@@ -170,3 +170,5 @@ echo.
 echo  Le credenziali generate sono salvate nel file "LOCAL_LOGIN.txt".
 echo ==============================================================================
 echo.
+REM Esplicito: "color" e "cls" possono lasciare un codice di errore.
+exit /b 0

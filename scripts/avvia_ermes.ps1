@@ -50,7 +50,8 @@ if (-not $ollamaOk -and (Test-Path $ollamaExe)) {
     $ollamaOk = Test-HttpUp "http://127.0.0.1:11434/api/tags"
 }
 if ($ollamaOk) { Write-Host " OK" -ForegroundColor Green }
-else { Write-Host " FALLITO" -ForegroundColor Red }
+elseif (Test-Path $ollamaExe) { Write-Host " FALLITO" -ForegroundColor Red }
+else { Write-Host " non installato (serve solo per i modelli locali)" -ForegroundColor Gray }
 
 # ── 2. BACKEND ──
 Write-Host "[2/4] Backend..." -NoNewline
