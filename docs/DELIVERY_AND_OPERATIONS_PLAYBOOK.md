@@ -65,7 +65,8 @@ Per piu' istanze si aggiunge
 gia' attivo e un disco condiviso `ReadWriteMany`, perche' utenti, registro di
 audit e impostazioni sono file. La chart rifiuta le combinazioni che
 perderebbero dati. **Le piu' istanze non sono state provate su un cluster
-vero**; la CI prova l'installazione a istanza singola e la conservazione dei
+vero**; la CI prova due istanze con Docker Compose (sessioni e permessi tolti
+valgono subito su entrambe), l'installazione della chart a istanza singola e la conservazione dei
 dati dopo la cancellazione del pod.
 
 Chi ha installato la chart fino alla 2.6.0 non aveva nessun disco: fare un
@@ -93,14 +94,22 @@ backup lo ricorda. Dettagli e ripristino nel [`RUNBOOK.md`](RUNBOOK.md).
 
 `python evaluation/load_test.py` avvia un server di prova e simula utenti che
 cercano o fanno una domanda ogni secondo circa, mentre qualcuno carica file.
-Misura del 24 dicembre 2026 su un PC Windows, SQLite, 200 documenti, ricerca
-testuale, nessun modello AI, 12 secondi per riga:
+Misure del 24 dicembre 2026: 200 documenti, ricerca testuale, nessun modello AI.
 
-| Utenti attivi | Richieste al secondo | Mediana | 95% entro | Errori |
-|---|---|---|---|---|
-| 10 | 10,5 | 45 ms | 83 ms | 0 |
-| 25 | 25,0 | 67 ms | 159 ms | 0 |
-| 50 | 42,0 | 171 ms | 649 ms | 0 |
+| Dove | Utenti attivi | Richieste al secondo | Mediana | 95% entro | Errori |
+|---|---|---|---|---|---|
+| PC Windows, SQLite | 10 | 10,5 | 45 ms | 83 ms | 0 |
+| PC Windows, SQLite | 25 | 25,0 | 67 ms | 159 ms | 0 |
+| PC Windows, SQLite | 50 | 42,0 | 171 ms | 649 ms | 0 |
+| PC Windows, SQLite | 100 | 40,2 | 1322 ms | 5324 ms | 9 (`429`) |
+| CI Linux, PostgreSQL | 10 | 10,7 | 27 ms | 53 ms | 0 |
+| CI Linux, PostgreSQL | 25 | 25,2 | 41 ms | 222 ms | 0 |
+| CI Linux, PostgreSQL | 50 | 44,9 | 100 ms | 631 ms | 0 |
+
+Un'istanza si ferma a circa 40-45 richieste al secondo: fino a 50 persone che
+lavorano **nello stesso momento** risponde bene, a 100 rallenta. I `429` sono il
+limite di 300 richieste al minuto per utente, superato dall'account che prepara
+la prova.
 
 E' una prova breve su pochi documenti: va rifatta sul server del cliente. Se si
 accende un modello AI, il tempo di risposta dipende da quello e dalla scheda
