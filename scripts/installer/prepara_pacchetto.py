@@ -93,9 +93,12 @@ def file_tracciati() -> list[str]:
     return [f for f in esito.stdout.split("\0") if f]
 
 
-def requisiti_senza_strumenti(testo: str) -> str:
-    """requirements.txt senza pytest, che serve solo a chi sviluppa."""
-    return "\n".join(riga for riga in testo.splitlines() if not re.match(r"pytest\b", riga.strip()))
+def requisiti_del_pacchetto(testo: str) -> str:
+    """requirements.txt senza pytest, che serve a chi sviluppa, e senza psycopg.
+
+    psycopg e' LGPL e serve solo con PostgreSQL: su un singolo PC Ermes usa SQLite.
+    """
+    return "\n".join(riga for riga in testo.splitlines() if not re.match(r"(pytest|psycopg)\b", riga.strip()))
 
 
 def licenza_vietata(espressione: str) -> bool:
@@ -142,7 +145,7 @@ def prepara_python(cartella: Path) -> None:
     librerie = cartella / "Lib" / "site-packages"
     requisiti = DESTINAZIONE.parent / "requisiti-installer.txt"
     requisiti.write_text(
-        requisiti_senza_strumenti((RADICE / "requirements.txt").read_text(encoding="utf-8")), encoding="utf-8"
+        requisiti_del_pacchetto((RADICE / "requirements.txt").read_text(encoding="utf-8")), encoding="utf-8"
     )
     subprocess.run(
         [sys.executable, "-m", "pip", "install", "--no-compile", "--disable-pip-version-check"]

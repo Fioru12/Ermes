@@ -66,8 +66,8 @@ def test_the_application_code_is_complete_and_only_tracked_files_are_copied():
 
 
 def test_development_tools_stay_out_and_product_libraries_stay_in():
-    righe = pacchetto.requisiti_senza_strumenti((ROOT / "requirements.txt").read_text(encoding="utf-8")).splitlines()
-    assert not [r for r in righe if r.startswith("pytest")]
+    righe = pacchetto.requisiti_del_pacchetto((ROOT / "requirements.txt").read_text(encoding="utf-8")).splitlines()
+    assert not [r for r in righe if r.startswith(("pytest-", "pytest=", "psycopg"))]
     assert [r for r in righe if r.startswith("pytesseract==")]
     assert [r for r in righe if r.startswith("fastapi==")]
 

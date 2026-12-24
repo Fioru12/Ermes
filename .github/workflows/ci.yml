@@ -469,7 +469,8 @@ jobs:
         working-directory: scripts/installer/tesseract
         run: |
           $versione = (Get-Content vcpkg.json | ConvertFrom-Json).'builtin-baseline'
-          git -C $env:VCPKG_INSTALLATION_ROOT fetch -q origin $versione
+          git -C $env:VCPKG_INSTALLATION_ROOT fetch -q --depth 1 origin $versione
+          git -C $env:VCPKG_INSTALLATION_ROOT checkout -q --force $versione
           & "$env:VCPKG_INSTALLATION_ROOT\vcpkg.exe" install --triplet x64-windows-static
           exit $LASTEXITCODE
       - name: Build package and installer
