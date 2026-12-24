@@ -37,8 +37,29 @@ services:
       - ./logs:/app/logs
       - ./security:/app/security
       - ./backups:/app/backups
+    # Tutto il .env, non solo le variabili elencate sotto: fino al 24 dicembre
+    # 2026 una quarantina di impostazioni (cifratura, antivirus, audit remoto,
+    # cookie, backup) si scrivevano nel .env e non arrivavano mai al container.
+    # Le righe di `environment` hanno la precedenza.
+    env_file:
+      - path: .env
+        required: false
     environment:
       - ERMES_HOST=0.0.0.0
+      # Percorsi del container: quelli di un .env scritto per Windows non valgono qui.
+      - ERMES_BASE_DIR=/app
+      - ERMES_BACKUP_DIR=/app/backups
+      # In data/, che e' un volume: in config/ si perdeva a ogni aggiornamento.
+      - ERMES_SYNONYMS_FILE=/app/data/synonyms.json
+      # Gli stessi del worker: chi scrive e chi legge devono usare lo stesso archivio.
+      - ERMES_STORAGE_BACKEND=${ERMES_STORAGE_BACKEND:-local}
+      - ERMES_STORAGE_ENCRYPTION_ENABLED=${ERMES_STORAGE_ENCRYPTION_ENABLED:-0}
+      - ERMES_STORAGE_ENCRYPTION_KEY=${ERMES_STORAGE_ENCRYPTION_KEY:-}
+      - S3_BUCKET_NAME=${S3_BUCKET_NAME:-ermes-documents}
+      - S3_ENDPOINT_URL=${S3_ENDPOINT_URL:-http://minio:9000}
+      - S3_ACCESS_KEY_ID=${S3_ACCESS_KEY_ID:-}
+      - S3_SECRET_ACCESS_KEY=${S3_SECRET_ACCESS_KEY:-}
+      - S3_REGION=${S3_REGION:-us-east-1}
       - ERMES_PORT=${ERMES_PORT:-8502}
       # ATTENZIONE ai nomi. Fino al 10 settembre 2026 qui c'era ERMES_MODEL ed
       # ERMES_EMBED_MODEL, che il codice non legge da nessuna parte: il
@@ -125,7 +146,7 @@ services:
   # Backend PostgreSQL opzionale con estensione pgvector per ricerca vettoriale nativa.
   # Attivazione: docker compose --profile postgres up -d
   # e impostare nel .env:
-  #   ERMES_DATABASE_URL=postgresql://ermes:${POSTGRES_PASSWORD:-ermes_change_me}@postgres:5432/ermes
+  #   ERMES_DATABASE_URL=postgresql://ermes:LA_TUA_PASSWORD@postgres:5432/ermes
   # Senza questo profilo l'app usa SQLite (nessuna altra configurazione).
   postgres:
     profiles: ["postgres", "enterprise"]
@@ -133,7 +154,8 @@ services:
     container_name: ermes-postgres
     environment:
       - POSTGRES_USER=${POSTGRES_USER:-ermes}
-      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-ermes_change_me}
+      # Nessun valore predefinito: senza POSTGRES_PASSWORD nel .env PostgreSQL non si inizializza.
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-}
       - POSTGRES_DB=${POSTGRES_DB:-ermes}
     volumes:
       - postgres_data:/var/lib/postgresql/data
@@ -166,7 +188,14 @@ services:
       - ./logs:/app/logs
       - ./security:/app/security
       - ./backups:/app/backups
+    # Come per app.
+    env_file:
+      - path: .env
+        required: false
     environment:
+      # Percorsi del container: quelli di un .env scritto per Windows non valgono qui.
+      - ERMES_BASE_DIR=/app
+      - ERMES_BACKUP_DIR=/app/backups
       - ERMES_DATABASE_URL=${ERMES_DATABASE_URL:-}
       - OLLAMA_HOST=http://ollama:11434
       - ERMES_DEFAULT_MODEL_ID=${ERMES_DEFAULT_MODEL_ID:-llama3.2:latest}

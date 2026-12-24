@@ -99,13 +99,34 @@ def test_a_failed_backup_leaves_no_archive_that_looks_valid(istanza, monkeypatch
     assert backup_manager.list_backups() == []
 
 
-def test_with_postgres_the_backup_says_the_database_is_not_inside(istanza, monkeypatch):
-    nuovo = backup_manager.cfg.replace(DATABASE_URL="postgresql://u:p@localhost:5432/x")
+def test_what_stays_outside_the_archive_is_said(istanza, monkeypatch):
+    nuovo = backup_manager.cfg.replace(STORAGE_BACKEND="s3", STORAGE_ENCRYPTION_ENABLED=True)
     monkeypatch.setattr(backup_manager, "cfg", nuovo)
 
-    result = backup_manager.create_backup("pg")
+    avvisi = " ".join(backup_manager.create_backup("s3")["warnings"])
 
-    assert any("pg_dump" in avviso for avviso in result["warnings"])
+    assert "S3" in avvisi and "ERMES_STORAGE_ENCRYPTION_KEY" in avvisi
+
+
+def test_settings_in_data_are_saved_and_come_back(istanza):
+    base, _, _, _ = istanza
+    regole = base / "data" / "oidc_group_mappings.json"
+    regole.write_text('{"mappings": []}', encoding="utf-8")
+    nome = backup_manager.create_backup("regole")["name"]
+    regole.unlink()
+
+    backup_manager.restore_backup(nome)
+
+    assert regole.read_text(encoding="utf-8") == '{"mappings": []}'
+
+
+def test_an_archive_of_the_other_database_is_refused(istanza, monkeypatch):
+    """Ripristinare solo i file lascerebbe il database di prima, dicendo "fatto"."""
+    nome = backup_manager.create_backup("sqlite")["name"]
+    monkeypatch.setattr(backup_manager, "cfg", backup_manager.cfg.replace(DATABASE_URL="postgresql://u:p@localhost:1/x"))
+
+    with pytest.raises(ValueError, match="PostgreSQL"):
+        backup_manager.restore_backup(nome)
 
 
 def _cli(base, backup_dir, code):

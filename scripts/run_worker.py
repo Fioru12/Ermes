@@ -17,7 +17,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from config import cfg
 from core.distributed_worker import DistributedIngestionWorker
-from core.library_store import LibraryStore
+from core.library_store import open_library_store
 
 
 def main() -> int:
@@ -62,7 +62,7 @@ def main() -> int:
         format="%(asctime)s [%(levelname)s] [%(name)s] %(message)s",
     )
 
-    store = LibraryStore(cfg.LIBRARY_DB_PATH)
+    store = open_library_store(cfg)
     storage_root = Path(cfg.LIBRARY_STORAGE_DIR)
 
     worker = DistributedIngestionWorker(

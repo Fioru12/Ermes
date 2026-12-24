@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import logging
+import threading
 from pathlib import Path
 
 from fastapi import HTTPException
@@ -11,22 +13,32 @@ from core.library_store import (
     LibraryAccessError,
     LibraryNotFoundError,
     LibraryStore,
+    open_library_store,
     resolve_storage_path,
 )
+from core.storage_provider import get_storage_provider
 
+_logger = logging.getLogger(__name__)
+
+_store_lock = threading.Lock()
 _store: LibraryStore | None = None
+_store_target: str = ""
 
 
 def get_library_store() -> LibraryStore:
-    """Singleton legato al percorso configurato.
+    """Singleton legato all'archivio configurato (PostgreSQL o file SQLite).
 
     Se cfg cambia (test con BASE_DIR temporanei, o un deployment che ripunta
     altrove), l'istanza vecchia punta a un file magari piu' esistente: la si
     ricrea invece di restituire un store morto.
     """
-    global _store
-    if _store is None or Path(_store.database_path) != Path(cfg.LIBRARY_DB_PATH):
-        _store = LibraryStore(cfg.LIBRARY_DB_PATH)
+    global _store, _store_target
+    target = cfg.DATABASE_URL or str(Path(cfg.LIBRARY_DB_PATH))
+    if _store is None or _store_target != target:
+        with _store_lock:
+            if _store is None or _store_target != target:
+                _store = open_library_store(cfg)
+                _store_target = target
     return _store
 
 
@@ -47,6 +59,13 @@ def _unlink_storage_paths(paths: list[str], root: str | Path | None = None) -> N
     path safety mirrors resolve_storage_path + relative_to there. `root`
     defaults to the configured storage dir; tests may pass a narrower root.
     """
+    if str(getattr(cfg, "STORAGE_BACKEND", "local")).lower() == "s3":
+        # Prima qui si cancellavano solo file locali: con S3 l'originale di un
+        # documento eliminato restava nel bucket.
+        storage = get_storage_provider()
+        for rel in paths:
+            if not storage.delete(rel):
+                _logger.error("Originale %s non cancellato dallo storage S3: va tolto a mano", rel)
     root = Path(root or cfg.LIBRARY_STORAGE_DIR).resolve()
     for rel in paths:
         try:

@@ -2,6 +2,24 @@
 
 Registro leggibile del lavoro su questo progetto. Per i finding tecnici completi, [docs/AUDIT_2026-08-19.md](docs/AUDIT_2026-08-19.md) e [docs/CODE_REVIEW.md](docs/CODE_REVIEW.md). La roadmap per fasi e il registro delle sessioni (`ROADMAP_V2.md`, `WORK_PROGRESS.md`) sono stati tolti dall'albero pubblico il 18 settembre 2026: la cronologia Git li conserva.
 
+## v2.7.0 — Il profilo aziendale funziona davvero
+
+Note di versione, con le azioni richieste a chi aggiorna, in [docs/RELEASE_NOTES_2.7.0.md](docs/RELEASE_NOTES_2.7.0.md).
+
+## 2026-12-24 — PostgreSQL, S3, cifratura, permessi, Helm
+
+- **PostgreSQL non era usato.** API e worker aprivano sempre il file SQLite, anche con `ERMES_DATABASE_URL` impostata. Ora la usano; se PostgreSQL e' vuoto e ci sono biblioteche locali, l'avvio si ferma e indica la migrazione. La connessione si riapre dopo un'interruzione e le letture non lasciano transazioni aperte.
+- **Cifratura senza chiave.** Usava una costante pubblica. Ora e' un errore all'avvio; i file vecchi restano leggibili.
+- **S3.** `boto3` mancava dalle dipendenze. Il bucket si crea all'avvio.
+- **Permessi.** Un redattore escluso poteva cancellare o sostituire un documento riservato; cancellare l'unico utente autorizzato apriva il documento a tutti.
+- **Conservazione.** Il blocco legale ora ferma ogni cancellazione; i documenti eliminati non compaiono piu' nelle ricerche; l'eliminazione definitiva toglie anche gli originali. Le regole stavano fuori dai volumi e si perdevano a ogni aggiornamento del container: ora in `data/`.
+- **Originali.** Importazioni da cartella e da pacchetto rispettano cifratura e S3; il webhook salva il file, che prima andava perso.
+- **Backup.** Comprende PostgreSQL e tutte le impostazioni in `data/`; dice che cosa resta fuori.
+- **Docker Compose.** Tutto il `.env` arriva ai container (una quarantina di variabili documentate non arrivava). Nessuna password predefinita per PostgreSQL.
+- **Helm.** Disco persistente, una sola istanza di partenza, password del database nel Secret, combinazioni pericolose rifiutate.
+- **CI.** Prova il profilo aziendale intero e la chart su un Kubernetes temporaneo.
+- **Documenti.** `DELIVERY_AND_OPERATIONS_PLAYBOOK.md` riscritto: descriveva porte, servizi e segreti inesistenti.
+
 ## 2026-12-10 — Niente password predefinite in MinIO e Langfuse
 
 MinIO partiva con `minioadmin`/`minioadmin` e Langfuse con `admin123` se non si impostava nulla. Ora non c'e' piu' nessun valore predefinito: se `S3_ACCESS_KEY_ID`/`S3_SECRET_ACCESS_KEY` mancano MinIO non parte, e Langfuse chiede `LANGFUSE_ADMIN_PASSWORD`. **Chi ha gia' un MinIO o un Langfuse avviati con le password vecchie le cambi.** Un test (`tests/test_compose_no_default_passwords.py`) impedisce di rimetterle.

@@ -41,9 +41,10 @@ Declared in `requirements.txt`.
 | Package | Version | License |
 |---|---|---|
 | `argon2-cffi` | 25.1.0 | MIT |
+| `boto3` | 1.45.8 | Apache-2.0 |
 | `defusedxml` | 0.7.1 | PSFL |
-| `fastapi` | 0.165.0 | MIT |
-| `filelock` | 4.3.2 | MIT |
+| `fastapi` | 0.165.2 | MIT |
+| `filelock` | 4.3.3 | MIT |
 | `httpx` | 0.29.0 | BSD-3-Clause |
 | `langfuse` | 4.18.0 | MIT |
 | `numpy` | 2.4.6 | BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0 |
@@ -51,7 +52,7 @@ Declared in `requirements.txt`.
 | `psycopg` | 3.3.9 | LGPL-3.0-only |
 | `pydantic` | 2.14.4 | MIT |
 | `PyJWT` | 2.15.1 | MIT |
-| `pypdf` | 6.21.4 | BSD-3-Clause |
+| `pypdf` | 7.2.0 | BSD-3-Clause |
 | `pypdfium2` | 5.15.2 | BSD-3-Clause, Apache-2.0, dependency licenses |
 | `pytesseract` | 0.3.13 | Apache License 2.0 |
 | `pytest` | 9.2.0 | MIT |
@@ -73,20 +74,20 @@ Declared in `frontend/package.json` (28 direct, 396 resolved in the lock file).
 |---|---|---|
 | `@axe-core/playwright` | 4.14.1 | MPL-2.0 |
 | `@eslint/js` | 10.0.1 | MIT |
-| `@fontsource-variable/jetbrains-mono` | 5.3.0 | OFL-1.1 |
-| `@fontsource-variable/source-serif-4` | 5.3.1 | OFL-1.1 |
-| `@playwright/test` | 1.65.1 | Apache-2.0 |
+| `@fontsource-variable/jetbrains-mono` | 5.3.1 | OFL-1.1 |
+| `@fontsource-variable/source-serif-4` | 5.3.2 | OFL-1.1 |
+| `@playwright/test` | 1.65.2 | Apache-2.0 |
 | `@tailwindcss/postcss` | 4.3.5 | MIT |
 | `@testing-library/jest-dom` | 6.9.1 | MIT |
 | `@testing-library/react` | 16.3.3 | MIT |
-| `@testing-library/user-event` | 14.6.13 | MIT |
+| `@testing-library/user-event` | 14.6.14 | MIT |
 | `@types/react` | 18.3.31 | MIT |
 | `@types/react-dom` | 18.3.7 | MIT |
 | `@vitejs/plugin-react` | 4.7.0 | MIT |
 | `eslint` | 10.16.0 | MIT |
 | `eslint-plugin-react-hooks` | 7.1.1 | MIT |
 | `eslint-plugin-react-refresh` | 0.5.8 | MIT |
-| `globals` | 17.14.0 | MIT |
+| `globals` | 17.15.0 | MIT |
 | `jsdom` | 29.1.1 | MIT |
 | `lucide-react` | 0.577.0 | ISC |
 | `openapi-typescript` | 7.13.0 | MIT |

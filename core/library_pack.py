@@ -13,6 +13,7 @@ from __future__ import annotations
 import contextlib
 import io
 import json
+import logging
 import tarfile
 import uuid
 from datetime import UTC, datetime
@@ -20,6 +21,9 @@ from pathlib import Path
 
 from core.input_validator import sanitize_upload_name
 from core.library_store import LibraryStore, resolve_storage_path, storage_relative_path
+from core.storage_provider import get_storage_provider
+
+_logger = logging.getLogger(__name__)
 
 # Limiti dell'archivio in ingresso. Un .ermes e' un tar.gz e i suoi membri
 # dichiarano la dimensione decompressa nell'intestazione: si controlla quella
@@ -92,17 +96,23 @@ def export_library_pack(
         info.size = len(docs_bytes)
         tar.addfile(info, io.BytesIO(docs_bytes))
 
-        # Add original files
+        # Add original files (in chiaro: il pacchetto si apre su un'altra istanza)
+        storage = get_storage_provider(root=storage_root)
         for doc in documents:
             storage_path = doc.get("storage_path")
             if storage_path:
                 try:
+                    content = storage.get(storage_path)
+                except (FileNotFoundError, ValueError):
+                    # Percorso assoluto scritto da una vecchia versione.
                     local_file = resolve_storage_path(storage_path, storage_root)
-                    if local_file.is_file():
-                        arcname = f"files/{doc['id']}_{doc['filename']}"
-                        tar.add(str(local_file), arcname=arcname)
-                except Exception:
-                    pass
+                    if not local_file.is_file():
+                        _logger.warning("Pacchetto: originale di %s non trovato, esportato senza", doc["id"])
+                        continue
+                    content = local_file.read_bytes()
+                info = tarfile.TarInfo(name=f"files/{doc['id']}_{doc['filename']}")
+                info.size = len(content)
+                tar.addfile(info, io.BytesIO(content))
 
     return str(out_file)
 
@@ -187,8 +197,7 @@ def import_library_pack(
                 )
 
         # Extract files and recreate documents
-        target_storage = storage_root / library_id
-        target_storage.mkdir(parents=True, exist_ok=True)
+        storage = get_storage_provider(root=storage_root)
 
         for record in doc_records:
             if not isinstance(record, dict):
@@ -214,8 +223,7 @@ def import_library_pack(
                 pass
 
             stored_filename = f"{uuid.uuid4().hex[:12]}_{filename}"
-            dest_file = target_storage / stored_filename
-            dest_file.write_bytes(file_content)
+            storage.save(storage_relative_path(library_id, stored_filename), file_content)
 
             chunk_tuples = [(c.get("text", ""), c.get("source_locator", "")) for c in chunks]
 

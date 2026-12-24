@@ -6,6 +6,7 @@ import logging
 import re
 import sqlite3
 import threading
+import time
 from collections.abc import Iterator
 from contextlib import closing, contextmanager
 from pathlib import Path
@@ -174,15 +175,9 @@ class PostgresBackend:
     _CONNECT_TIMEOUT_SECONDI = 10
 
     def __init__(self, url: str) -> None:
-        import psycopg
-        from psycopg.rows import dict_row
-
-        self._connection = psycopg.connect(
-            url,
-            row_factory=dict_row,
-            autocommit=False,
-            connect_timeout=self._CONNECT_TIMEOUT_SECONDI,
-        )
+        self._url = url
+        self._connection = self._connect()
+        self._last_used = time.monotonic()
         # Una connessione psycopg non e' thread-safe: due cursori attivi
         # insieme dallo stesso oggetto si corrompono a vicenda. LibraryStore
         # serializza le scritture con il proprio RLock ma non le letture, e
@@ -192,33 +187,92 @@ class PostgresBackend:
         # questo prodotto costa meno di un pool e non puo' sbagliare.
         self._serial = threading.RLock()
 
+    def _connect(self):
+        import psycopg
+        from psycopg.rows import dict_row
+
+        return psycopg.connect(
+            self._url,
+            row_factory=dict_row,
+            autocommit=False,
+            connect_timeout=self._CONNECT_TIMEOUT_SECONDI,
+        )
+
+    # Dopo questa pausa si controlla che il server risponda ancora.
+    _PING_AFTER_SECONDS = 5.0
+
+    def _live(self):
+        """La connessione, riaperta se il database si e' riavviato.
+
+        Ce n'e' una sola per processo: senza riaprirla, un riavvio di
+        PostgreSQL lasciava Ermes in errore finche' non si riavviava anche lui.
+        Va chiamata con il lock preso.
+        """
+        import psycopg
+        from psycopg.pq import TransactionStatus
+
+        connection = self._connection
+        idle = not connection.closed and connection.info.transaction_status == TransactionStatus.IDLE
+        if idle and time.monotonic() - self._last_used > self._PING_AFTER_SECONDS:
+            try:
+                connection.execute("SELECT 1")
+                connection.rollback()
+            except psycopg.OperationalError:
+                connection.close()
+        if connection.closed:
+            logger.warning("Connessione PostgreSQL persa, la riapro")
+            self._connection = self._connect()
+        self._last_used = time.monotonic()
+        return self._connection
+
+    @contextmanager
+    def _statement(self):
+        """Un'istruzione isolata: conferma alla fine, annulla se fallisce.
+
+        Senza, una lettura lasciava la transazione aperta (con i suoi lock) e
+        una query sbagliata bloccava tutte le successive. Dentro una
+        `transaction()` gia' aperta decide quella.
+        """
+        from psycopg.pq import TransactionStatus
+
+        with self._serial:
+            connection = self._live()
+            outermost = connection.info.transaction_status == TransactionStatus.IDLE
+            try:
+                with connection.cursor() as cursor:
+                    yield cursor
+                if outermost:
+                    connection.commit()
+            except Exception:
+                if outermost and not connection.closed:
+                    connection.rollback()
+                raise
+
     def _translate(self, sql: str, params: tuple | dict | None) -> tuple[str, tuple | dict | None]:
         return _translate_params(sql, params, "format")
 
     def execute(self, sql: str, params: tuple | dict | None = None) -> list[dict]:
         sql, params = self._translate(sql, params)
-        with self._serial, self._connection.cursor() as cur:
+        with self._statement() as cur:
             cur.execute(sql, params)
             return list(cur.fetchall()) if cur.description else []
 
     def execute_one(self, sql: str, params: tuple | dict | None = None) -> dict | None:
         sql, params = self._translate(sql, params)
-        with self._serial, self._connection.cursor() as cur:
+        with self._statement() as cur:
             cur.execute(sql, params)
             return cur.fetchone() if cur.description else None
 
     def execute_write(self, sql: str, params: tuple | dict | None = None) -> int:
         sql, params = self._translate(sql, params)
-        with self._serial, self._connection.cursor() as cur:
+        with self._statement() as cur:
             cur.execute(sql, params)
-            self._connection.commit()
-            return cur.rowcount
+            return int(cur.rowcount)
 
     def execute_returning(self, sql: str, params: tuple | dict | None = None) -> dict | None:
         sql, params = self._translate(sql, params)
-        with self._serial, self._connection.cursor() as cur:
+        with self._statement() as cur:
             cur.execute(sql, params)
-            self._connection.commit()
             return cur.fetchone() if cur.description else None
 
     def executemany(self, sql: str, params_seq: list[tuple | dict]) -> int:
@@ -227,22 +281,17 @@ class PostgresBackend:
         # sequenza. Fino al 18 settembre 2026 passava None e `?` arrivava al
         # driver intatto.
         sql, _ = self._translate(sql, ())
-        with self._serial, self._connection.cursor() as cur:
+        with self._statement() as cur:
             cur.executemany(sql, params_seq)
-            self._connection.commit()
-            return cur.rowcount
+            return int(cur.rowcount)
 
     def execute_script(self, sql: str) -> None:
-        with self._serial:
-            self._execute_script(sql)
-
-    def _execute_script(self, sql: str) -> None:
-        for raw in sql.split(";"):
-            lines = [ln for ln in raw.splitlines() if not ln.strip().startswith("--")]
-            statement = "\n".join(lines).strip()
-            if statement:
-                self._connection.execute(statement)
-        self._connection.commit()
+        with self._statement() as cur:
+            for raw in sql.split(";"):
+                lines = [ln for ln in raw.splitlines() if not ln.strip().startswith("--")]
+                statement = "\n".join(lines).strip()
+                if statement:
+                    cur.execute(statement)
 
     def commit(self) -> None:
         self._connection.commit()
@@ -264,13 +313,14 @@ class PostgresBackend:
         # qui usciva la connessione nuda — e i test di parita' che avrebbero
         # dovuto accorgersene giravano su SQLite senza saperlo (vedi
         # tests/test_postgres_parity.py, fixture pg_store).
-        adapter = PostgresConnectionAdapter(self._connection, self._translate)
         with self._serial:
+            connection = self._live()
             try:
-                yield adapter
-                self._connection.commit()
+                yield PostgresConnectionAdapter(connection, self._translate)
+                connection.commit()
             except Exception:
-                self._connection.rollback()
+                if not connection.closed:
+                    connection.rollback()
                 raise
 
 

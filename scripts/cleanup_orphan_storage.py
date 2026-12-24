@@ -19,7 +19,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from config import cfg
-from core.library_store import LibraryStore
+from core.library_store import open_library_store
 
 
 def main():
@@ -31,7 +31,7 @@ def main():
     )
     args = parser.parse_args()
 
-    store = LibraryStore(cfg.LIBRARY_DB_PATH)
+    store = open_library_store(cfg)
     report = store.verify_index_consistency(cfg.LIBRARY_STORAGE_DIR, cfg.EMBED_MODEL_ID)
     orphans = report.get("orphan_files", [])
 

@@ -5,7 +5,7 @@ build-backend = "setuptools.backends._legacy:_Backend"
 
 [project]
 name = "ermes"
-version = "2.6.0"
+version = "2.7.0"
 license = "PolyForm-Noncommercial-1.0.0"
 license-files = ["LICENSE", "NOTICE"]
 description = "Enterprise Knowledge Hub — RAG locale per documentazione aziendale"
@@ -36,6 +36,10 @@ neural = [
 # docs/POSTGRES_MIGRATION_PLAN.md per lo stato della migrazione.
 postgres = [
     "psycopg[binary]>=3.3.9",
+]
+# Originali su S3/MinIO (ERMES_STORAGE_BACKEND=s3) e connettore S3.
+s3 = [
+    "boto3>=1.40",
 ]
 # Metriche Prometheus native (/metrics). L'extra resta per compatibilita' con
 # chi lo installava, ma prometheus-client e' una dipendenza obbligatoria sopra:

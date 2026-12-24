@@ -21,6 +21,7 @@ pratica generica: accanto a ciascuna c'e' il punto che la produce.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from importlib.util import find_spec
 
 # Valori che sembrano configurazione ma sono segnaposto pubblicati: stanno nei
 # file di questo repository, quindi chiunque lo abbia letto li conosce. Non
@@ -44,6 +45,8 @@ _PASSWORD_DEBOLI = {"admin", "password", "secret", "test", "1234", "12345678", "
 # Sotto questa lunghezza si avvisa: una password corta e' una scelta di chi
 # installa, un segnaposto pubblicato e' una credenziale nota.
 _LUNGHEZZA_PASSWORD_CONSIGLIATA = 12
+
+_LUNGHEZZA_CHIAVE_MINIMA = 16
 
 # Se l'applicazione ascolta solo qui, chi puo' provare password e' gia' davanti
 # alla tastiera.
@@ -211,6 +214,57 @@ def check_configuration(cfg) -> list[ConfigProblem]:
                     "e registralo anche presso il provider, oppure lascia la variabile vuota",
                 )
             )
+
+    if cfg.STORAGE_ENCRYPTION_ENABLED:
+        key = cfg.STORAGE_ENCRYPTION_KEY.strip()
+        if not key or _is_placeholder(key):
+            problems.append(
+                ConfigProblem(
+                    "fatal",
+                    "ERMES_STORAGE_ENCRYPTION_KEY",
+                    "cifratura dei documenti accesa senza una chiave tua: non proteggerebbe niente",
+                    'generane una con `python -c "import secrets; print(secrets.token_urlsafe(32))"` e conservala '
+                    "fuori dal server: senza, i documenti non si riaprono",
+                )
+            )
+        elif len(key) < _LUNGHEZZA_CHIAVE_MINIMA:
+            problems.append(
+                ConfigProblem(
+                    "warning",
+                    "ERMES_STORAGE_ENCRYPTION_KEY",
+                    f"chiave di cifratura piu' corta di {_LUNGHEZZA_CHIAVE_MINIMA} caratteri",
+                    "si indovina provando: per cambiarla vanno ricaricati i documenti, quindi conviene farlo subito",
+                )
+            )
+
+    if cfg.STORAGE_BACKEND not in {"local", "s3"}:
+        problems.append(
+            ConfigProblem(
+                "fatal",
+                "ERMES_STORAGE_BACKEND",
+                f"valore {cfg.STORAGE_BACKEND!r} sconosciuto: i file finirebbero sul disco locale senza avviso",
+                "usa `local` oppure `s3`",
+            )
+        )
+    elif cfg.STORAGE_BACKEND == "s3" and find_spec("boto3") is None:
+        problems.append(
+            ConfigProblem(
+                "fatal",
+                "ERMES_STORAGE_BACKEND",
+                "storage S3 richiesto ma il driver boto3 non e' installato: ogni caricamento fallirebbe",
+                "installa le dipendenze con `pip install -r requirements.txt`",
+            )
+        )
+
+    if "ermes_change_me" in cfg.DATABASE_URL:
+        problems.append(
+            ConfigProblem(
+                "warning",
+                "ERMES_DATABASE_URL",
+                "la password del database e' quella pubblicata nel repository",
+                "cambiala in PostgreSQL (ALTER USER ... PASSWORD) e poi in ERMES_DATABASE_URL e POSTGRES_PASSWORD",
+            )
+        )
 
     # core/evidence_assistant.py degrada silenziosamente senza consenso o chiave.
     if cfg.LIBRARY_ASSISTANT_MODE.startswith("approved") and (

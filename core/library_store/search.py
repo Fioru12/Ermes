@@ -207,6 +207,7 @@ class SearchMixin(StoreBase):
 
         with self._connection() as connection:
             hidden = self._hidden_document_ids(connection, library, actor)
+            hidden |= self._soft_deleted_ids(connection, library_id)
 
             if self._is_postgres:
                 emb_filter = "(c.embedding_json IS NOT NULL AND c.embedding_json::text <> 'null')"

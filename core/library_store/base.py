@@ -446,6 +446,14 @@ class StoreBase:
         """Il nome da cercare nelle allow-list; "" non compare in nessuna."""
         return "" if not actor or actor.get("public_audience") else actor["username"]
 
+    @staticmethod
+    def _soft_deleted_ids(connection: Any, library_id: str) -> set[str]:
+        """Tolti dalla conservazione (`soft_delete`): esistono ancora, ma non rispondono piu'."""
+        rows = connection.execute(
+            "SELECT id FROM documents WHERE library_id = ? AND status = 'soft_deleted'", (library_id,)
+        ).fetchall()
+        return {row["id"] for row in rows}
+
     def _hidden_document_ids(self, connection: sqlite3.Connection, library: dict, actor: dict | None) -> set[str]:
         if self._actor_bypasses_document_acl(library, actor):
             return set()
@@ -459,8 +467,7 @@ class StoreBase:
             """,
             (library["id"], self._acl_username(actor)),
         ).fetchall()
-        return {row["id"] for row in rows}
-
+        return {row["id"] for row in rows} | self._soft_deleted_ids(connection, library["id"])
 
     def _library_owner(self, library_id: str) -> str:
         with self._connection() as connection:

@@ -5,6 +5,8 @@ Ognuno era vero e piccolo; insieme sono il tipo di scarto fra "scritto" e
 """
 
 import threading
+import time
+from types import SimpleNamespace
 
 import pytest
 from fastapi.testclient import TestClient
@@ -158,7 +160,12 @@ class _Gate:
 
 
 class _FakeConnection:
+    closed = False
+
     def __init__(self, gate):
+        from psycopg.pq import TransactionStatus
+
+        self.info = SimpleNamespace(transaction_status=TransactionStatus.IDLE)
         self.log: list[str] = []
         self._gate = gate
 
@@ -179,6 +186,7 @@ def test_postgres_backend_serialises_concurrent_access(monkeypatch):
     backend = PostgresBackend.__new__(PostgresBackend)
     backend._connection = _FakeConnection(gate)
     backend._serial = threading.RLock()
+    backend._last_used = time.monotonic()
 
     fili = [threading.Thread(target=backend.execute, args=("SELECT 1",)) for _ in range(8)]
     for f in fili:

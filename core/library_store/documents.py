@@ -8,6 +8,8 @@ import uuid
 
 from core.library_store.base import StoreBase
 from core.library_store.common import (
+    DocumentNameTakenError,
+    LegalHoldError,
     LibraryAccessError,
     LibraryNotFoundError,
 )
@@ -334,6 +336,15 @@ class DocumentsMixin(StoreBase):
         get_search_cache().invalidate(library_id)
         return len(embeddings)
 
+    @staticmethod
+    def _refuse_if_held(library_id: str, document_id: str | None = None) -> None:
+        """Il blocco legale vale per ogni cancellazione, da qualunque strada arrivi."""
+        from core.retention_engine import get_retention_engine
+
+        held = get_retention_engine().held_documents(library_id)
+        if held and (document_id is None or document_id in held):
+            raise LegalHoldError("Documento sotto blocco legale: va tolto il blocco prima di cancellarlo")
+
     def delete_document(self, library_id: str, document_id: str) -> list[str]:
         """Remove one document and every derived row (chunks, versions, ACL, jobs).
 
@@ -342,6 +353,7 @@ class DocumentsMixin(StoreBase):
         the store owns no storage root, file removal stays with the API layer.
         """
         self.get_library(library_id)
+        self._refuse_if_held(library_id, document_id)
         with self._lock, self._connection() as connection:
             row = connection.execute(
                 "SELECT storage_path FROM documents WHERE id = ? AND library_id = ?",
@@ -385,6 +397,7 @@ class DocumentsMixin(StoreBase):
         storage files are returned for the caller to unlink.
         """
         self.get_library(library_id)
+        self._refuse_if_held(library_id)
         with self._lock, self._connection() as connection:
             rows = connection.execute(
                 """
@@ -445,6 +458,7 @@ class DocumentsMixin(StoreBase):
         status: str = "ready",
         chunks: list[tuple[str, str]] | list[str] | None = None,
         allowed_usernames: list[str] | None = None,
+        actor: dict | None = None,
     ) -> dict:
         """Aggiunge un documento, o una nuova versione se il nome esiste gia'.
 
@@ -452,8 +466,11 @@ class DocumentsMixin(StoreBase):
         allow-list nella stessa transazione: un documento che deve nascere
         riservato non e' mai visibile, nemmeno per un istante, a tutta la
         biblioteca.
+
+        `actor` e' chi carica: non puo' sostituire un documento che non puo'
+        aprire (DocumentNameTakenError).
         """
-        self.get_library(library_id)
+        library = self.get_library(library_id, actor)
         now = self._timestamp()
         document = {
             "id": str(uuid.uuid4()),
@@ -475,6 +492,10 @@ class DocumentsMixin(StoreBase):
                 "SELECT id, version, created_at FROM documents WHERE library_id = ? AND filename = ?",
                 (library_id, filename),
             ).fetchone()
+            if existing and existing["id"] in self._hidden_document_ids(connection, library, actor):
+                # Dirlo rivela che il nome e' occupato; tacerlo sostituirebbe
+                # un documento riservato con il file di chi ne e' escluso.
+                raise DocumentNameTakenError("Nome non disponibile in questa biblioteca: rinomina il file")
             if existing:
                 document["id"] = existing["id"]
                 document["version"] = existing["version"] + 1

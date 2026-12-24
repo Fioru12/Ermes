@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import base64
 import logging
+import uuid
 from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -20,7 +21,14 @@ from config import cfg
 from core.input_validator import (
     validate_and_scan_document,
 )
-from core.library_store import LibraryAccessError, LibraryNotFoundError, LibraryStore
+from core.library_store import (
+    DocumentNameTakenError,
+    LibraryAccessError,
+    LibraryNotFoundError,
+    LibraryStore,
+    storage_relative_path,
+)
+from core.storage_provider import get_storage_provider
 
 _logger = logging.getLogger(__name__)
 
@@ -157,7 +165,12 @@ def automation_ingest(
             text_decoded = raw_bytes.decode("utf-8", errors="ignore")
             chunks = [(text_decoded, "Testo")]
 
-        stored_rel_path = f"{request.library_id}/{safe_name}"
+        # Il file va salvato davvero (prima si registrava solo il percorso:
+        # scaricare o reindicizzare il documento falliva), con un nome unico
+        # cosi' una versione nuova non sovrascrive quella vecchia.
+        stored_rel_path = storage_relative_path(request.library_id, f"{uuid.uuid4().hex}_{safe_name}")
+        storage = get_storage_provider()
+        storage.save(stored_rel_path, raw_bytes)
         doc_record = store.add_document(
             library_id=request.library_id,
             filename=safe_name,
@@ -166,6 +179,7 @@ def automation_ingest(
             storage_path=stored_rel_path,
             status="ready",
             chunks=chunks,
+            actor=user,
         )
 
         return {
@@ -176,6 +190,9 @@ def automation_ingest(
             "size_bytes": len(raw_bytes),
             "message": f"Documento {safe_name} importato con successo.",
         }
+    except DocumentNameTakenError as errore:
+        storage.delete(stored_rel_path)
+        raise HTTPException(status_code=409, detail=str(errore)) from errore
     except Exception as e:
         _logger.error("Errore durante l'ingestione automation: %s", e)
         raise HTTPException(status_code=500, detail=f"Errore durante l'ingestione: {str(e)}") from e

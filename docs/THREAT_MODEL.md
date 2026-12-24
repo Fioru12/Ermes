@@ -395,7 +395,7 @@ archive with a name the restore would reject. Covered by
 `tests/test_backup_guards.py`.
 
 *Unchanged and worth stating plainly:* the archive is a plain `.tar.gz` that
-contains `.env` and the whole `security/` directory — that is, the audit
+contains the whole `security/` directory (and, until 18 September 2026, `.env`) — that is, the audit
 signing key and the user file. It is not encrypted. Anyone who can read the
 backup directory holds those secrets, so the backup directory needs the same
 protection as `security/` itself, and a backup copied to a network share or a

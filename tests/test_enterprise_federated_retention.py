@@ -369,6 +369,7 @@ def test_retention_rest_api(temp_env):
 
     lib = store.create_library("Finance", owner_id="admin")
     lib_id = lib["id"]
+    document = store.add_document(lib_id, "bilancio.txt", "text/plain", b"x", f"{lib_id}/bilancio.txt")
 
     # 1. Set retention policy via PUT
     put_resp = client.put(
@@ -394,7 +395,7 @@ def test_retention_rest_api(temp_env):
         "/api/retention/legal-hold",
         json={
             "library_id": lib_id,
-            "document_id": "doc_fin_999",
+            "document_id": document["id"],
             "legal_hold": True,
             "reason": "Controllo Agenzia Entrate",
         },

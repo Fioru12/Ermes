@@ -184,3 +184,11 @@ class LibraryNotFoundError(KeyError):
 
 class LibraryAccessError(PermissionError):
     """Raised when a user cannot access a private library."""
+
+
+class LegalHoldError(RuntimeError):
+    """Il documento e' sotto blocco legale: nessuno lo cancella finche' resta."""
+
+
+class DocumentNameTakenError(RuntimeError):
+    """Il nome appartiene a un documento che chi carica non puo' aprire."""

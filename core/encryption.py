@@ -24,6 +24,16 @@ NONCE_LENGTH = 12  # 96-bit nonce standard per AES-GCM
 KEY_LENGTH = 32  # 256-bit key per AES-256
 
 
+# Fino al 24 dicembre 2026, senza una chiave configurata si cifrava con questa,
+# scritta nel codice pubblico: non proteggeva niente. Resta solo per LEGGERE i
+# file cifrati allora; non si usa mai per scrivere.
+_PUBLIC_LEGACY_KEY = "ermes-default-storage-key"
+
+
+class EncryptionKeyMissingError(RuntimeError):
+    """Cifratura accesa senza una chiave: meglio fermarsi che fingere."""
+
+
 class DecryptionError(Exception):
     """Sollevata quando la decifratura fallisce (chiave errata o file manomesso)."""
 
@@ -46,13 +56,10 @@ def derive_key(secret: str | bytes, salt: bytes | None = None) -> bytes:
 def _get_active_key(key: str | bytes | None = None) -> bytes:
     if key is not None:
         return derive_key(key)
-    raw_key: str | bytes = (
-        getattr(cfg, "STORAGE_ENCRYPTION_KEY", None)
-        or getattr(cfg, "SECRET_KEY", None)
-        or "ermes-default-storage-key"
-    )
-    return derive_key(raw_key)
-
+    configured = getattr(cfg, "STORAGE_ENCRYPTION_KEY", None)
+    if not configured:
+        raise EncryptionKeyMissingError("Cifratura dei documenti richiesta senza ERMES_STORAGE_ENCRYPTION_KEY")
+    return derive_key(configured)
 
 
 def is_encrypted_document(data: bytes) -> bool:
@@ -81,7 +88,20 @@ def decrypt_document(data: bytes, key: str | bytes | None = None) -> bytes:
     if not is_encrypted_document(data):
         return data
 
-    key_bytes = _get_active_key(key)
+    try:
+        return _decrypt(data, _get_active_key(key))
+    except (DecryptionError, EncryptionKeyMissingError) as error:
+        if key is not None:
+            raise
+        try:
+            content = _decrypt(data, derive_key(_PUBLIC_LEGACY_KEY))
+        except DecryptionError:
+            raise error from None
+        _logger.warning("Documento cifrato senza una chiave propria: ricaricarlo per proteggerlo davvero")
+        return content
+
+
+def _decrypt(data: bytes, key_bytes: bytes) -> bytes:
     nonce = data[len(MAGIC_HEADER) : len(MAGIC_HEADER) + NONCE_LENGTH]
     ciphertext = data[len(MAGIC_HEADER) + NONCE_LENGTH :]
     aesgcm = AESGCM(key_bytes)

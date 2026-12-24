@@ -194,11 +194,11 @@ La sicurezza di Ermes Knowledge è progettata secondo i principi di **Defense in
 ## 9. Modalità di Installazione & Esecuzione
 
 ### Opzione A: Docker Compose (Consigliata per Produzione)
-È sufficiente un singolo comando per avviare l'intero stack (Backend, Frontend e reverse proxy):
+È sufficiente un singolo comando per avviare l'intero stack (applicazione e Ollama):
 ```bash
 docker compose up -d
 ```
-L'applicazione risponderà all'indirizzo `http://localhost:8000` (o porta configurata nel file `.env`).
+L'applicazione risponderà all'indirizzo `http://localhost:8502`.
 
 ### Opzione B: Installazione Locale Standalone (Windows / Linux)
 1. **Configurazione Ambiente Python**:
@@ -209,7 +209,7 @@ L'applicazione risponderà all'indirizzo `http://localhost:8000` (o porta config
    ```
 2. **Avvio Backend**:
    ```powershell
-   uvicorn api.main:app --host 0.0.0.0 --port 8000 --reload
+   uvicorn api:app --host 127.0.0.1 --port 8502
    ```
 3. **Avvio Frontend**:
    ```bash

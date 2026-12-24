@@ -4,7 +4,12 @@
 > - Fasi 0-4 verificate in CI contro Postgres 16 (`tests/test_postgres_parity.py`).
 > - Fase 3 (concorrenza `SELECT ... FOR UPDATE SKIP LOCKED` per worker multipli) implementata in `core/library_store/ingestion.py`.
 > - Fase 5 (script di migrazione dati a blocchi e verifica integrità) implementata in `scripts/migrate_sqlite_to_postgres.py` e testata in `tests/test_postgres_migration.py`.
-> Ultimo aggiornamento: 2026-09-23
+> - **Correzione del 24 dicembre 2026.** Quanto sopra era vero per `LibraryStore`,
+>   non per l'applicazione: API e worker passavano sempre il percorso SQLite e
+>   ignoravano `ERMES_DATABASE_URL`. I test di parita' costruivano lo store a
+>   mano e non potevano accorgersene. Dalla 2.7.0 l'indirizzo viene usato, e la
+>   CI avvia il profilo aziendale intero (`scripts/run_enterprise_validation.py`).
+> Ultimo aggiornamento: 2026-12-24
 
 ## Perché un piano e non un refactoring diretto
 

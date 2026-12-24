@@ -42,8 +42,10 @@ spec:
                 name: {{ include "ermes-knowledge.fullname" . }}-config
             - secretRef:
                 name: {{ include "ermes-knowledge.fullname" . }}-secrets
+          {{- include "ermes-knowledge.volumeMounts" . | nindent 10 }}
           resources:
             {{- toYaml (.Values.worker.resources | default .Values.resources) | nindent 12 }}
+      {{- include "ermes-knowledge.volumes" . | nindent 6 }}
       {{- with .Values.nodeSelector }}
       nodeSelector:
         {{- toYaml . | nindent 8 }}
