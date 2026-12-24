@@ -128,7 +128,7 @@ cd frontend; npm run lint; npm run build; npm test
 | 5 | Email: file `.msg` e connettore IMAP | Passo 5.1 (`.msg` puro Python senza GPL) in PR #143; Passo 5.2 (IMAP) bloccato (attende decisione privacy di Nicolò) |
 | 6 | Evidenziazione nel PDF e migrazioni dello schema | Passo 6.1 (C-06) fatto il 4 dic; Passo 6.2 (`schema_migrations`) in PR #140 (CI verde); Passo 6.3 (C-15, C-16) fatto il 4 dic |
 | 7 | Pulizia del codice (lint, controlli prima del commit) | Passi 7.1 (`DTZ`/`B904`, C-26) e 7.2 (`.pre-commit-config.yaml`, C-27) in PR #142; Passo 7.3 (C-28) attende decisione di Nicolò |
-| – | Profilo aziendale (fuori elenco, chiesto da Nicolò il 24 dicembre 2026) | PostgreSQL, S3, cifratura, worker, Helm e backup resi funzionanti; prova intera in CI. Mancano: più istanze su un cluster vero, prova di carico, verifica di sicurezza di terzi |
+| – | Profilo aziendale (fuori elenco, chiesto da Nicolò il 24 dicembre 2026) | PostgreSQL, S3, cifratura, worker, Helm e backup resi funzionanti; prova intera in CI. Mancano: cluster Kubernetes a più nodi, carico con il modello AI acceso, verifica di sicurezza di terzi |
 
 Valori ammessi: `da fare`, `in corso (branch ...)`, `in PR (#...)`, `fatto (data)`,
 `bloccato (motivo)`.

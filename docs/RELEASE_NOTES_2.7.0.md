@@ -46,6 +46,6 @@ scritte da tempo e mai applicate possono entrare in funzione: rileggilo.
 
 ## Cosa non e' stato provato
 
-Piu' istanze insieme su un cluster Kubernetes vero, un servizio S3 diverso da SeaweedFS, il
+Un cluster Kubernetes a piu' nodi, un servizio S3 diverso da SeaweedFS, il
 carico oltre 50 utenti attivi. Non c'e' stata una verifica di sicurezza
 di terzi.

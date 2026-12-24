@@ -64,10 +64,11 @@ Per piu' istanze si aggiunge
 `-f deploy/helm/ermes-knowledge/values-enterprise.yaml`: servono un PostgreSQL
 gia' attivo e un disco condiviso `ReadWriteMany`, perche' utenti, registro di
 audit e impostazioni sono file. La chart rifiuta le combinazioni che
-perderebbero dati. **Le piu' istanze non sono state provate su un cluster
-vero**; la CI prova due istanze con Docker Compose (sessioni e permessi tolti
-valgono subito su entrambe), l'installazione della chart a istanza singola e la conservazione dei
-dati dopo la cancellazione del pod.
+perderebbero dati. La CI installa la chart su un Kubernetes
+temporaneo: con una istanza i dati restano dopo la cancellazione del pod; con due
+istanze, worker, PostgreSQL e cifratura il corpus demo risponde. **Quel cluster ha
+un nodo solo**: un cluster a piu' nodi, con un disco condiviso vero, non e' stato
+provato.
 
 Chi ha installato la chart fino alla 2.6.0 non aveva nessun disco: fare un
 backup e copiarlo fuori dal pod con `kubectl cp` **prima** di aggiornare.
@@ -102,12 +103,15 @@ Misure del 24 dicembre 2026: 200 documenti, ricerca testuale, nessun modello AI.
 | PC Windows, SQLite | 25 | 25,0 | 67 ms | 159 ms | 0 |
 | PC Windows, SQLite | 50 | 42,0 | 171 ms | 649 ms | 0 |
 | PC Windows, SQLite | 100 | 40,2 | 1322 ms | 5324 ms | 9 (`429`) |
-| CI Linux, PostgreSQL | 10 | 10,7 | 27 ms | 53 ms | 0 |
-| CI Linux, PostgreSQL | 25 | 25,2 | 41 ms | 222 ms | 0 |
-| CI Linux, PostgreSQL | 50 | 44,9 | 100 ms | 631 ms | 0 |
+| CI Linux, PostgreSQL (3 prove) | 10 | 10,4-10,7 | 23-37 ms | 49-243 ms | 0 |
+| CI Linux, PostgreSQL (3 prove) | 25 | 23,7-25,5 | 29-77 ms | 113-428 ms | 0 |
+| CI Linux, PostgreSQL (3 prove) | 50 | 22,3-49,5 | 43-1272 ms | 130-2604 ms | 0 |
 
-Un'istanza si ferma a circa 40-45 richieste al secondo: fino a 50 persone che
-lavorano **nello stesso momento** risponde bene, a 100 rallenta. I `429` sono il
+Le macchine della CI cambiano da una prova all'altra: a 50 utenti la differenza
+fra la migliore e la peggiore e' di venti volte. Conta la potenza del server.
+Su un PC normale un'istanza si ferma a circa 40 richieste al secondo: fino a 25
+persone che lavorano **nello stesso momento** in queste prove risponde bene, a 50 dipende
+dal server, a 100 rallenta. I `429` sono il
 limite di 300 richieste al minuto per utente, superato dall'account che prepara
 la prova.
 
