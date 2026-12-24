@@ -7,7 +7,9 @@
 #>
 
 param(
-    [switch]$NoGui
+    [switch]$NoGui,
+    # Preme i pulsanti da solo con la scelta "solo estratti". Serve alla CI.
+    [switch]$ProvaAutomatica
 )
 
 $ErrorActionPreference = "Stop"
@@ -28,19 +30,26 @@ function Test-CommandExists {
 }
 
 function Get-PythonStatus {
-    if (Test-CommandExists "python") {
-        $v = (& python --version 2>&1)
-        return @{ Found = $true; Version = $v; Cmd = "python" }
-    } elseif (Test-CommandExists "py") {
-        $v = (& py -3 --version 2>&1)
-        return @{ Found = $true; Version = $v; Cmd = "py" }
+    # Si esegue davvero: su un Windows nuovo "python" esiste ma e' solo il
+    # rimando al Microsoft Store, e una versione vecchia non basta.
+    $ErrorActionPreference = "Continue"
+    $prova = "import sys; print(sys.version.split()[0]); print(sys.executable); sys.exit(sys.version_info < (3, 11))"
+    $trovata = "Non installato"
+    foreach ($comando in @(@("python"), @("py", "-3"))) {
+        if (-not (Test-CommandExists $comando[0])) { continue }
+        $argomenti = @($comando | Select-Object -Skip 1) + @("-c", $prova)
+        $righe = @(& $comando[0] @argomenti 2>$null)
+        if ($LASTEXITCODE -eq 0 -and $righe.Count -ge 2) {
+            return @{ Found = $true; Version = "Python $($righe[0])"; Cmd = $righe[1] }
+        }
+        if ($righe.Count -ge 2) { $trovata = "Trovato $($righe[0]), serve 3.11 o successivo" }
     }
-    return @{ Found = $false; Version = "Non installato"; Cmd = $null }
+    return @{ Found = $false; Version = $trovata; Cmd = $null }
 }
 
 function Get-NodeStatus {
-    if (Test-CommandExists "npm") {
-        $v = (& npm --version 2>&1)
+    if (Test-CommandExists "npm.cmd") {
+        $v = (& npm.cmd --version)
         return @{ Found = $true; Version = "npm v$v" }
     }
     return @{ Found = $false; Version = "Non installato" }
@@ -308,7 +317,7 @@ Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase
                 <Border Background="#1E293B" CornerRadius="8" Padding="14" Margin="0,0,0,16">
                     <StackPanel>
                         <TextBlock Text="Credenziali di Accesso Generate:" FontSize="13" FontWeight="SemiBold" Foreground="White" Margin="0,0,0,8"/>
-                        <TextBlock Text="URL Accesso: http://localhost:3000 (o porta 8000 con Docker)" FontSize="12" Foreground="#38BDF8" Margin="0,2"/>
+                        <TextBlock Text="URL Accesso: http://localhost:3000 (con Docker: http://localhost:8502)" FontSize="12" Foreground="#38BDF8" Margin="0,2"/>
                         <TextBlock Text="Username: admin" FontSize="12" Foreground="#94A3B8" Margin="0,2"/>
                         <TextBlock Text="File credenziali: salvate in sicurezza nel file LOCAL_LOGIN.txt" FontSize="12" Foreground="#94A3B8" Margin="0,2"/>
                     </StackPanel>
@@ -400,6 +409,7 @@ function Update-WizardUI {
             $StepInd3.FontWeight = [System.Windows.FontWeights]::Bold
             $BtnBack.Visibility = [System.Windows.Visibility]::Visible
             $BtnNext.Content = "Installa Ora"
+            $BtnNext.Visibility = [System.Windows.Visibility]::Visible
             Run-PrereqCheck
         }
         5 {
@@ -482,7 +492,7 @@ function Run-PrereqCheck {
         $BadgePython.Foreground = [System.Windows.Media.BrushConverter]::new().ConvertFromString("#4ADE80")
         $BadgePython.Text = "OK"
     } else {
-        $TxtPythonStatus.Text = "Non trovato. Scarica Python 3.11/3.12 da python.org"
+        $TxtPythonStatus.Text = "$($py.Version). Scarica Python da python.org"
         $BadgePython.Foreground = [System.Windows.Media.BrushConverter]::new().ConvertFromString("#EF4444")
         $BadgePython.Text = "NO"
     }
@@ -493,7 +503,7 @@ function Run-PrereqCheck {
         $BadgeNode.Foreground = [System.Windows.Media.BrushConverter]::new().ConvertFromString("#4ADE80")
         $BadgeNode.Text = "OK"
     } else {
-        $TxtNodeStatus.Text = "npm non trovato. Necessario solo per compilare frontend locale."
+        $TxtNodeStatus.Text = "Non trovato. Scarica Node.js LTS da nodejs.org (non serve con Docker)."
         $BadgeNode.Foreground = [System.Windows.Media.BrushConverter]::new().ConvertFromString("#EAB308")
         $BadgeNode.Text = "WARN"
     }
@@ -513,9 +523,13 @@ function Run-PrereqCheck {
         $BtnNext.IsEnabled = $false
         $TxtPrereqAdvice.Text = "La modalita' Docker richiede Docker Desktop in esecuzione."
         $TxtPrereqAdvice.Foreground = [System.Windows.Media.BrushConverter]::new().ConvertFromString("#EF4444")
-    } elseif ($RadioStandalone.IsChecked -and -not $py.Found) {
+    } elseif (-not $py.Found) {
         $BtnNext.IsEnabled = $false
-        $TxtPrereqAdvice.Text = "Python 3.11+ e' necessario per l'installazione Standalone."
+        $TxtPrereqAdvice.Text = "Serve Python 3.11 o successivo (con Docker, per creare le credenziali)."
+        $TxtPrereqAdvice.Foreground = [System.Windows.Media.BrushConverter]::new().ConvertFromString("#EF4444")
+    } elseif ($RadioStandalone.IsChecked -and -not $node.Found) {
+        $BtnNext.IsEnabled = $false
+        $TxtPrereqAdvice.Text = "Serve Node.js: senza, l'interfaccia di Ermes non si avvia."
         $TxtPrereqAdvice.Foreground = [System.Windows.Media.BrushConverter]::new().ConvertFromString("#EF4444")
     } else {
         $BtnNext.IsEnabled = $true
@@ -524,116 +538,69 @@ function Run-PrereqCheck {
     }
 }
 
-function Invoke-ConfigureAi {
-    param([string]$PythonCmd, [string[]]$Arguments, [string]$Key)
-    # La chiave passa da una variabile d'ambiente del solo processo figlio,
-    # non dalla riga di comando, visibile agli altri utenti della macchina.
-    $env:ERMES_SETUP_OPENROUTER_KEY = $Key
-    try {
-        $output = & $PythonCmd "$projectRoot\scripts\configure_ai.py" @Arguments 2>&1
-    } finally {
-        Remove-Item Env:\ERMES_SETUP_OPENROUTER_KEY -ErrorAction SilentlyContinue
+# Il lavoro sta in installa_componenti.ps1, in un altro processo; qui se ne
+# leggono le righe "NN|messaggio" mentre arrivano.
+function Read-Avanzamento {
+    $righe = @(Get-Content -LiteralPath $script:FileUscita -ErrorAction SilentlyContinue)
+    foreach ($riga in ($righe | Select-Object -Skip $script:RigheLette)) {
+        $script:RigheLette++
+        $percento, $testo = $riga -split '\|', 2
+        if ($null -eq $testo) { continue }
+        if ([int]$percento -gt 0) { $InstallProgressBar.Value = [int]$percento }
+        $TxtInstallStatus.Text = $testo
+        $TxtInstallLog.AppendText("[$((Get-Date).ToString('HH:mm:ss'))] $testo`r`n")
+        $LogScrollViewer.ScrollToEnd()
     }
-    return ($output | ForEach-Object { "$_" })
 }
 
-# Esecuzione Installazione
 function Start-InstallationProcess {
     $script:CurrentStep = 5
     Update-WizardUI
+    $TxtInstallStatus.Foreground = [System.Windows.Media.BrushConverter]::new().ConvertFromString("#38BDF8")
 
-    $useDocker = $RadioDocker.IsChecked
-    $createShortcut = $CheckDesktopShortcut.IsChecked
-    # Letti qui, nel thread dell'interfaccia: il lavoro in background non
-    # puo' toccare i controlli.
-    $aiMode = if ($RadioAiCloud.IsChecked) { "cloud" } elseif ($RadioAiLocal.IsChecked) { "locale" } else { "estratti" }
-    $aiArgs = @("--modo", $aiMode)
-    if ($CheckAiVerify.IsChecked) { $aiArgs += "--verifica" }
-    if ($aiMode -eq "cloud") { $aiArgs += @("--modello", $TxtAiModel.Text.Trim(), "--consenso-cloud") }
-    if ($useDocker) { $aiArgs += "--senza-download" }
-    $aiKey = if ($aiMode -eq "cloud") { $PwdAiKey.Password.Trim() } else { "" }
+    $modo = if ($RadioAiCloud.IsChecked) { "cloud" } elseif ($RadioAiLocal.IsChecked) { "locale" } else { "estratti" }
+    $python = (Get-PythonStatus).Cmd
+    $argomenti = "-NoProfile -ExecutionPolicy Bypass -File `"$PSScriptRoot\installa_componenti.ps1`" -Python `"$python`" -Modo $modo"
+    if ($CheckAiVerify.IsChecked) { $argomenti += " -Verifica" }
+    if ($modo -eq "cloud") { $argomenti += " -ConsensoCloud" }
+    if ($RadioDocker.IsChecked) { $argomenti += " -Docker" }
+    if ($CheckDesktopShortcut.IsChecked) { $argomenti += " -Collegamento" }
 
-    $worker = [System.ComponentModel.BackgroundWorker]::new()
-    $worker.WorkerReportsProgress = $true
+    $script:FileUscita = [System.IO.Path]::GetTempFileName()
+    $script:RigheLette = 0
+    # Il figlio eredita le variabili; subito dopo si tolgono da questo processo.
+    if ($modo -eq "cloud") {
+        $env:ERMES_SETUP_OPENROUTER_KEY = $PwdAiKey.Password.Trim()
+        $env:ERMES_SETUP_MODELLO = $TxtAiModel.Text.Trim()
+    }
+    try {
+        $script:Processo = Start-Process -FilePath "powershell.exe" -ArgumentList $argomenti -WindowStyle Hidden -PassThru -RedirectStandardOutput $script:FileUscita
+        # Senza leggere Handle, in PowerShell 5.1 ExitCode resta vuoto.
+        $null = $script:Processo.Handle
+    } finally {
+        Remove-Item Env:\ERMES_SETUP_OPENROUTER_KEY, Env:\ERMES_SETUP_MODELLO -ErrorAction SilentlyContinue
+    }
 
-    $worker.DoWork += {
-        param($sender, $e)
-
-        if ($useDocker) {
-            $sender.ReportProgress(10, "Configurazione del modello ($aiMode)...")
-            if (-not (Test-Path "$projectRoot\.env") -and (Test-Path "$projectRoot\.env.example")) {
-                Copy-Item "$projectRoot\.env.example" "$projectRoot\.env"
-            }
-            $py = Get-PythonStatus
-            if ($py.Found) {
-                Invoke-ConfigureAi -PythonCmd $py.Cmd -Arguments $aiArgs -Key $aiKey | ForEach-Object { $sender.ReportProgress(15, $_) }
-            } else {
-                $sender.ReportProgress(15, "Python non trovato: scelta del modello non salvata. Lanciala poi con scripts\configure_ai.py.")
-            }
-            $sender.ReportProgress(20, "Avvio configurazione Docker Compose...")
-            Start-Sleep -Seconds 1
-            $sender.ReportProgress(50, "Creazione container e build immagini...")
-            cmd.exe /c "docker compose up -d" 2>&1 | Out-Null
-            $sender.ReportProgress(100, "Container Docker pronti!")
+    $script:Orologio = [System.Windows.Threading.DispatcherTimer]::new()
+    $script:Orologio.Interval = [TimeSpan]::FromMilliseconds(500)
+    $script:Orologio.Add_Tick({
+        $finito = $script:Processo.HasExited
+        Read-Avanzamento
+        if (-not $finito) { return }
+        $script:Orologio.Stop()
+        Remove-Item -LiteralPath $script:FileUscita -ErrorAction SilentlyContinue
+        if ($script:Processo.ExitCode -eq 0) {
+            $script:CurrentStep = 6
+            Update-WizardUI
         } else {
-            $sender.ReportProgress(15, "Controllo ambiente virtuale .venv-ermes...")
-            $py = Get-PythonStatus
-            $pyCmd = $py.Cmd
-            if (-not (Test-Path "$projectRoot\.venv-ermes")) {
-                $sender.ReportProgress(25, "Creazione ambiente virtuale Python...")
-                & $pyCmd -m venv "$projectRoot\.venv-ermes"
-            } else {
-                $sender.ReportProgress(30, "Ambiente virtuale .venv-ermes presente.")
-            }
-
-            $sender.ReportProgress(40, "Aggiornamento pip...")
-            & "$projectRoot\.venv-ermes\Scripts\python.exe" -m pip install --upgrade pip 2>&1 | Out-Null
-
-            $sender.ReportProgress(55, "Installazione requisiti backend (FastAPI, Docling)...")
-            & "$projectRoot\.venv-ermes\Scripts\pip.exe" install -r "$projectRoot\requirements.txt" 2>&1 | Out-Null
-
-            if (Test-Path "$projectRoot\frontend\package.json") {
-                $sender.ReportProgress(75, "Preparazione frontend React...")
-                if (Test-CommandExists "npm") {
-                    cmd.exe /c "npm --prefix `"$projectRoot\frontend`" install" 2>&1 | Out-Null
-                    $sender.ReportProgress(85, "Compilazione bundle frontend...")
-                    cmd.exe /c "npm --prefix `"$projectRoot\frontend`" run build" 2>&1 | Out-Null
-                }
-            }
-
-            $sender.ReportProgress(90, "Configurazione .env e generazione credenziali...")
-            if (-not (Test-Path "$projectRoot\.env") -and (Test-Path "$projectRoot\.env.example")) {
-                Copy-Item "$projectRoot\.env.example" "$projectRoot\.env"
-            }
-            & "$projectRoot\.venv-ermes\Scripts\python.exe" "$projectRoot\scripts\provision_local_demo_auth.py" --write 2>&1 | Out-Null
-
-            $sender.ReportProgress(92, "Configurazione del modello ($aiMode)...")
-            Invoke-ConfigureAi -PythonCmd "$projectRoot\.venv-ermes\Scripts\python.exe" -Arguments $aiArgs -Key $aiKey | ForEach-Object { $sender.ReportProgress(93, $_) }
-
-            if ($createShortcut) {
-                $sender.ReportProgress(95, "Creazione icona Desktop Ermes Knowledge...")
-                & powershell.exe -ExecutionPolicy Bypass -File "$projectRoot\scripts\CREA_COLLEGAMENTO_DESKTOP.ps1" 2>&1 | Out-Null
-            }
-
-            $sender.ReportProgress(100, "Installazione completata con successo!")
+            $TxtInstallStatus.Text = "Installazione NON riuscita. Leggi il motivo qui sotto, poi torna indietro e riprova."
+            $TxtInstallStatus.Foreground = [System.Windows.Media.BrushConverter]::new().ConvertFromString("#EF4444")
+            $BtnCancel.IsEnabled = $true
+            $BtnCancel.Content = "Chiudi"
+            $BtnBack.Visibility = [System.Windows.Visibility]::Visible
         }
-    }
-
-    $worker.ProgressChanged += {
-        param($sender, $e)
-        $InstallProgressBar.Value = $e.ProgressPercentage
-        $TxtInstallStatus.Text = $e.UserState
-        $TxtInstallLog.AppendText("[$((Get-Date).ToString('HH:mm:ss'))] $($e.UserState)`r`n")
-        $LogScrollViewer.ScrollToEnd()
-    }
-
-    $worker.RunWorkerCompleted += {
-        param($sender, $e)
-        $script:CurrentStep = 6
-        Update-WizardUI
-    }
-
-    $worker.RunWorkerAsync()
+    })
+    $script:Orologio.Start()
 }
 
 # Eventi Pulsanti
@@ -680,6 +647,27 @@ foreach ($control in @($RadioAiExcerpts, $RadioAiLocal, $RadioAiCloud, $CheckAiC
 $PwdAiKey.Add_PasswordChanged({ Update-AiChoice })
 $TxtAiModel.Add_TextChanged({ Update-AiChoice })
 
+if ($ProvaAutomatica) {
+    $clic = { param($b) $b.RaiseEvent([System.Windows.RoutedEventArgs]::new([System.Windows.Controls.Primitives.ButtonBase]::ClickEvent)) }
+    $script:Prova = [System.Windows.Threading.DispatcherTimer]::new()
+    $script:Prova.Interval = [TimeSpan]::FromSeconds(1)
+    $script:Prova.Add_Tick({
+        if ($script:CurrentStep -eq 3) { $RadioAiExcerpts.IsChecked = $true }
+        if ($script:CurrentStep -eq 5 -and $BtnCancel.IsEnabled) {
+            $script:Prova.Stop(); $window.Close()
+        } elseif ($script:CurrentStep -eq 6) {
+            $script:Prova.Stop(); $CheckLaunchNow.IsChecked = $false; & $clic $BtnNext
+        } elseif ($script:CurrentStep -lt 5) {
+            if ($BtnNext.IsEnabled) { & $clic $BtnNext } else { $script:Prova.Stop(); $window.Close() }
+        }
+    })
+    $script:Prova.Start()
+}
+
 # Avvio finestra
 Update-WizardUI
 $window.ShowDialog() | Out-Null
+if ($ProvaAutomatica) {
+    Write-Host "$($TxtPrereqAdvice.Text)`n$($TxtInstallLog.Text)"
+    if ($script:CurrentStep -ne 6) { exit 1 }
+}

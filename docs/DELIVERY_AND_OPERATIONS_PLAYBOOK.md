@@ -66,9 +66,10 @@ gia' attivo e un disco condiviso `ReadWriteMany`, perche' utenti, registro di
 audit e impostazioni sono file. La chart rifiuta le combinazioni che
 perderebbero dati. La CI installa la chart su un Kubernetes
 temporaneo: con una istanza i dati restano dopo la cancellazione del pod; con due
-istanze, worker, PostgreSQL e cifratura il corpus demo risponde. **Quel cluster ha
-un nodo solo**: un cluster a piu' nodi, con un disco condiviso vero, non e' stato
-provato.
+istanze, worker, PostgreSQL e cifratura il corpus demo risponde. Le due istanze
+stanno su nodi diversi e il servizio risponde anche dopo aver svuotato un nodo.
+**I nodi sono container sulla stessa macchina** e il disco condiviso e' una
+cartella locale: macchine separate con un disco di rete non sono state provate.
 
 Chi ha installato la chart fino alla 2.6.0 non aveva nessun disco: fare un
 backup e copiarlo fuori dal pod con `kubectl cp` **prima** di aggiornare.

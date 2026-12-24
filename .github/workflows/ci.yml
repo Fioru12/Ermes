@@ -306,7 +306,19 @@ jobs:
       # pod deve partire e ritrovare i dati dopo essere stato cancellato.
       - name: Helm chart on kind
         run: |
-          kind create cluster --wait 120s
+          # Tre nodi che condividono una cartella del runner, al posto di un
+          # disco di rete ReadWriteMany.
+          mkdir -p /tmp/ermes-condiviso && chmod 777 /tmp/ermes-condiviso
+          kind create cluster --wait 180s --config - <<'YAML'
+          kind: Cluster
+          apiVersion: kind.x-k8s.io/v1alpha4
+          nodes:
+            - role: control-plane
+            - role: worker
+              extraMounts: [{hostPath: /tmp/ermes-condiviso, containerPath: /srv/ermes}]
+            - role: worker
+              extraMounts: [{hostPath: /tmp/ermes-condiviso, containerPath: /srv/ermes}]
+          YAML
           kind load docker-image ermes-knowledge:local
           helm install ermes deploy/helm/ermes-knowledge \
             --set image.repository=ermes-knowledge --set image.tag=local \
@@ -318,8 +330,9 @@ jobs:
           kubectl rollout status deploy/ermes-ermes-knowledge --timeout 180s
           app python -c "from config import cfg; from core.library_store import open_library_store as o; assert [l['name'] for l in o(cfg).list_libraries()] == ['Prova disco']"
       # values-enterprise.yaml: due istanze, worker, cifratura e PostgreSQL.
-      # kind ha un nodo solo, quindi il disco condiviso e' una sua cartella.
-      - name: Helm chart with two replicas on kind
+      # Le istanze devono stare su nodi diversi e il servizio deve restare su
+      # quando uno dei due viene svuotato per manutenzione.
+      - name: Helm chart with two replicas on two kind nodes
         run: |
           helm uninstall ermes --wait
           PG="$(openssl rand -hex 16)"
@@ -327,7 +340,6 @@ jobs:
           kubectl set env deployment/postgres POSTGRES_USER=ermes POSTGRES_DB=ermes POSTGRES_PASSWORD="$PG" > /dev/null
           kubectl expose deployment postgres --port=5432
           kubectl rollout status deployment/postgres --timeout 180s
-          docker exec kind-control-plane sh -c 'mkdir -p /srv/ermes && chmod 777 /srv/ermes'
           kubectl apply -f - <<'YAML'
           apiVersion: v1
           kind: PersistentVolume
@@ -354,12 +366,82 @@ jobs:
           sleep 5
           ERMES_DEMO_URL=http://127.0.0.1:8504 python3 scripts/run_demo_validation.py
           test "$(kubectl exec deploy/postgres -- psql -U ermes -d ermes -tAc 'SELECT COUNT(*) FROM documents')" = 5
+          API=app.kubernetes.io/instance=due,app.kubernetes.io/component=api
+          kubectl get pods -o wide
+          test "$(kubectl get pods -l $API -o jsonpath='{range .items[*]}{.spec.nodeName}{"\n"}{end}' | sort -u | wc -l)" = 2
+          kill %1
+          # Si svuota il nodo che non ospita PostgreSQL.
+          PGNODE="$(kubectl get pods -l app=postgres -o jsonpath='{.items[0].spec.nodeName}')"
+          NODO="$(kubectl get nodes -o name | grep worker | grep -vx "node/$PGNODE")"
+          kubectl drain "$NODO" --ignore-daemonsets --delete-emptydir-data --timeout 120s
+          kubectl rollout status deploy/due-ermes-knowledge --timeout 180s
+          kubectl rollout status deploy/due-ermes-knowledge-worker --timeout 180s
+          kubectl port-forward service/due-ermes-knowledge 8505:8502 > /dev/null &
+          sleep 5
+          ERMES_DEMO_URL=http://127.0.0.1:8505 python3 scripts/run_demo_validation.py
       - name: Kubernetes state on failure
         if: failure()
         run: |
           kubectl get pods,pvc || true
           kubectl describe pods | tail -60 || true
           kubectl logs -l app.kubernetes.io/name=ermes-knowledge --tail 80 --prefix || true
+
+  # I due modi di installare su un Windows appena creato, in una cartella con
+  # uno spazio nel nome: installa, avvia, carica documenti, risponde, si ferma.
+  # Python e Node.js ci sono gia' perche' sono prerequisiti dichiarati.
+  windows-install:
+    runs-on: windows-latest
+    needs: [lint]
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        metodo: [console, grafico]
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: Ermes di prova
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "20"
+      - name: Install
+        run: |
+          # Lanciato da un'altra cartella, come fa un collegamento.
+          # "call": senza, cmd /c puo' perdere il codice di uscita dello script.
+          if ("${{ matrix.metodo }}" -eq "console") {
+            "1" | cmd /c call "$PWD\Ermes di prova\INSTALLA_ERMES.bat"
+          } else {
+            powershell.exe -STA -ExecutionPolicy Bypass -File "$PWD\Ermes di prova\scripts\Setup_Wizard.ps1" -ProvaAutomatica
+          }
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          foreach ($f in ".env", "LOCAL_LOGIN.txt", ".venv-ermes\Scripts\python.exe", "frontend\dist\index.html") {
+            if (-not (Test-Path "Ermes di prova\$f")) { Write-Error "Manca $f"; exit 1 }
+          }
+          if (-not (Test-Path "$([Environment]::GetFolderPath('Desktop'))\Ermes Knowledge.lnk")) { Write-Error "Manca il collegamento"; exit 1 }
+      - name: Start, use, stop
+        working-directory: Ermes di prova
+        run: |
+          "" | powershell.exe -ExecutionPolicy Bypass -File scripts\avvia_ermes.ps1
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          curl.exe -fsS -o NUL http://localhost:3000/
+          if ($LASTEXITCODE -ne 0) { Write-Error "Interfaccia non raggiungibile"; exit 1 }
+          $riga = Select-String -Path LOCAL_LOGIN.txt -Pattern '^Password: (.+)$'
+          $env:ERMES_ADMIN_PASSWORD = $riga.Matches[0].Groups[1].Value.Trim()
+          Write-Output "::add-mask::$env:ERMES_ADMIN_PASSWORD"
+          .\.venv-ermes\Scripts\python.exe scripts\run_demo_validation.py
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          "" | powershell.exe -ExecutionPolicy Bypass -File scripts\STOP.ps1
+          if (Get-NetTCPConnection -LocalPort 8502,3000 -State Listen -ErrorAction SilentlyContinue) { Write-Error "Ermes non si e' fermato"; exit 1 }
+          exit 0
+      - name: Startup log on failure
+        if: failure()
+        run: Get-Content "Ermes di prova\logs\setup.log", "Ermes di prova\logs\backend-avvio*.log" -Tail 60 -ErrorAction SilentlyContinue
 
   pre-deploy-backup:
     if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master' || startsWith(github.ref, 'refs/tags/v')

@@ -1,4 +1,6 @@
 @echo off
+REM Dal collegamento o come amministratore la cartella corrente puo' essere un'altra.
+cd /d "%~dp0"
 title Ermes Knowledge - Installatore Automatico
 color 0B
 cls
@@ -37,22 +39,30 @@ if %ERRORLEVEL% NEQ 0 (
 ) else (
     set "PY_CMD=python"
 )
+%PY_CMD% -c "import sys; sys.exit(sys.version_info < (3, 11))" >nul 2>&1
+if errorlevel 1 (
+    color 0C
+    echo [ERRORE] Serve Python 3.11 o successivo. Versione trovata:
+    %PY_CMD% --version
+    echo Scaricalo da https://www.python.org/ e ripeti l'installazione.
+    pause
+    exit /b 1
+)
 echo      -^> Python rilevato con successo.
 
 REM 2. Verifica Node.js
 echo.
 echo [2/6] Verifica presenza di Node.js e npm...
-npm --version >nul 2>&1
-if %ERRORLEVEL% NEQ 0 (
-    color 0E
-    echo [AVVISO] Node.js o npm non trovati nel PATH.
-    echo L'interfaccia utente React richiede Node.js 18+ per essere compilata/eseguita localmente.
-    echo Puoi scaricarlo da https://nodejs.org/
-    echo Se intendi usare Docker, Node.js locale non e' necessario.
-    echo.
-) else (
-    echo      -^> Node.js e npm rilevati con successo.
+call npm.cmd --version >nul 2>&1
+if errorlevel 1 (
+    color 0C
+    echo [ERRORE] Node.js non trovato: senza, l'interfaccia di Ermes non si avvia.
+    echo Installa la versione LTS da https://nodejs.org/ e ripeti l'installazione.
+    echo In alternativa usa Docker, con AVVIA_DOCKER.bat: li' Node.js non serve.
+    pause
+    exit /b 1
 )
+echo      -^> Node.js e npm rilevati con successo.
 
 REM 3. Creazione Ambiente Virtuale Python
 echo.
@@ -91,9 +101,24 @@ echo.
 echo [5/6] Preparazione interfaccia utente Frontend...
 if exist "frontend\package.json" (
     echo      -^> Installazione dipendenze frontend npm...
-    call npm.cmd --prefix frontend install
+    REM Si entra nella cartella: su Windows "npm --prefix frontend install" cerca
+    REM package.json in quella corrente. "||" perche' npm esce anche con codici
+    REM negativi, che "if errorlevel 1" non vede.
+    pushd frontend
+    call npm.cmd install || (
+        color 0C
+        echo [ERRORE] Installazione dell'interfaccia non riuscita. Controlla la connessione e riprova.
+        pause
+        exit /b 1
+    )
     echo      -^> Compilazione bundle di produzione...
-    call npm.cmd --prefix frontend run build
+    call npm.cmd run build || (
+        color 0C
+        echo [ERRORE] Compilazione dell'interfaccia non riuscita. Il motivo e' nelle righe sopra.
+        pause
+        exit /b 1
+    )
+    popd
     echo      -^> Frontend pronto.
 ) else (
     echo      -^> Cartella frontend non trovata, passaggio ignorato.
@@ -110,6 +135,12 @@ if not exist ".env" (
 )
 echo      -^> Generazione credenziali sicure di primo accesso...
 .\.venv-ermes\Scripts\python.exe scripts\provision_local_demo_auth.py --write
+if errorlevel 1 (
+    color 0C
+    echo [ERRORE] Credenziali di primo accesso non create.
+    pause
+    exit /b 1
+)
 
 REM 6b. Scelta del modello: solo estratti, Ollama locale o API pubblica.
 REM Nessuna opzione preselezionata; si puo' rifare con lo stesso comando.
@@ -139,3 +170,5 @@ echo.
 echo  Le credenziali generate sono salvate nel file "LOCAL_LOGIN.txt".
 echo ==============================================================================
 echo.
+REM Esplicito: "color" e "cls" possono lasciare un codice di errore.
+exit /b 0

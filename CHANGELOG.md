@@ -2,6 +2,14 @@
 
 Registro leggibile del lavoro su questo progetto. Per i finding tecnici completi, [docs/AUDIT_2026-08-19.md](docs/AUDIT_2026-08-19.md) e [docs/CODE_REVIEW.md](docs/CODE_REVIEW.md). La roadmap per fasi e il registro delle sessioni (`ROADMAP_V2.md`, `WORK_PROGRESS.md`) sono stati tolti dall'albero pubblico il 18 settembre 2026: la cronologia Git li conserva.
 
+## 2026-12-24 (2) — L'installazione su Windows non riusciva
+
+- **`SETUP_WIZARD.bat` non installava nulla** e mostrava comunque "completata con successo". Ora il lavoro sta in `scripts/installa_componenti.ps1`; se un passo fallisce la finestra dice quale e perche'.
+- **`INSTALLA_ERMES.bat`** con npm 10 cercava `package.json` nella cartella sbagliata, quindi l'interfaccia mancava, e dichiarava successo lo stesso. Corretto, insieme ai comandi di README e RUNBOOK.
+- Entrambi controllano che Python sia almeno 3.11 e che Node.js ci sia.
+- **Helm.** `values-enterprise.yaml` chiede di mettere le istanze su nodi diversi.
+- **CI.** Prova i due modi di installare su un Windows appena creato, e la chart su tre nodi `kind`.
+
 ## v2.7.0 — Il profilo aziendale funziona davvero
 
 Note di versione, con le azioni richieste a chi aggiorna, in [docs/RELEASE_NOTES_2.7.0.md](docs/RELEASE_NOTES_2.7.0.md).
