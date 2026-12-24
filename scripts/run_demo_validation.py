@@ -132,7 +132,9 @@ def ensure_library_with_documents(client: httpx.Client, name: str, description: 
 
 def ask(client: httpx.Client, library_id: str, question: str) -> dict[str, Any]:
     return dict(
-        require_ok(client.post(f"/api/libraries/{library_id}/ask", json={"question": question}), "Domanda demo fallita")
+        require_ok(
+            client.post(f"/api/libraries/{library_id}/ask", json={"question": question}), "Domanda demo fallita"
+        )
     )
 
 
