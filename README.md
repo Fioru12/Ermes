@@ -123,6 +123,8 @@ explicitly approves a provider for a library — that cloud model.
 
 ## Quick start (Windows)
 
+**Installer.** Download `Ermes-Setup-v*.exe` from the [latest release](https://github.com/Fioru12/Ermes/releases/latest) and run it. It needs no Python, Node.js, Tesseract or administrator rights, asks how Ermes should answer, and opens Ermes at the end. It is not code-signed, so Windows may show a warning: compare the file with the published `.sha256` first. The rest of this section is for running from source.
+
 Prerequisites: Python 3.11+, Node.js 18+ and npm. Ollama is optional unless you select `local_ollama` or local semantic search. [Tesseract](https://github.com/tesseract-ocr/tesseract) (with the `ita` data) is needed for scanned PDFs: the Docker image includes it; without it the application starts, `/health` reports the degradation, and pages with no text layer are skipped rather than indexed empty.
 
 ```powershell

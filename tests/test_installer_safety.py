@@ -95,3 +95,26 @@ def test_warnings_of_the_model_choice_reach_the_installer(tmp_path, monkeypatch)
     assert not avvisi.exists()
     assert configure_ai.main(["--modo", "locale", *comune]) == 0
     assert "Ollama non e' installato" in avvisi.read_text(encoding="utf-8-sig")
+
+
+def test_only_serious_python_vulnerabilities_are_reported():
+    risposta = {
+        "vulns": [
+            {"id": "B", "database_specific": {"severity": "Critical"}},
+            {"id": "A", "database_specific": {"severity": "High"}},
+            {"id": "C", "database_specific": {"severity": "Medium"}},
+            {"id": "D"},
+        ]
+    }
+    assert pacchetto.avvisi_python(risposta) == ["A", "B"]
+    assert pacchetto.avvisi_python({}) == []
+
+
+def test_start_menu_choice_waits_before_closing(tmp_path, monkeypatch):
+    from scripts import configure_ai
+
+    risposte = iter(["1", ""])
+    monkeypatch.setattr("builtins.input", lambda _="": next(risposte))
+    assert configure_ai.main(["--pausa", "--env", str(tmp_path / ".env")]) == 0
+    assert "ERMES_LIBRARY_ASSISTANT_MODE=evidence_only" in (tmp_path / ".env").read_text(encoding="utf-8")
+    assert next(risposte, None) is None

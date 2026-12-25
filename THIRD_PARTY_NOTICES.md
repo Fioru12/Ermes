@@ -108,7 +108,7 @@ Licenses across the full resolved tree: MIT (318), Apache-2.0 (23), ISC (15), MP
 `Ermes-Setup.exe` redistributes the Python packages above, except `psycopg` and
 the test tools, together with:
 
-- **Python 3.11** (PSF-2.0), the official embeddable build; licence in
+- **Python 3.14** (PSF-2.0), the official embeddable build; licence in
   `python\LICENSE.txt`.
 - **Tesseract OCR** and its `ita` and `eng` data (Apache-2.0), linked with
   Leptonica (BSD-2-Clause), libjpeg-turbo, libpng, libtiff, libwebp, OpenJPEG,

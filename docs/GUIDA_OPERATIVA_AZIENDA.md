@@ -101,6 +101,8 @@ Ermes Knowledge è una piattaforma documentale enterprise progettata secondo il 
 Per postazioni workstation o singoli professionisti/reparti:
 1. Eseguire `Ermes-Setup.exe`: contiene Python, l'interfaccia e Tesseract (italiano e inglese), non chiede privilegi di amministratore e fa scegliere come rispondere (solo estratti, Ollama gia' installato, API pubblica). La CI lo costruisce a ogni modifica e lo prova: installazione, PDF scansionato, reinstallazione sopra, disinstallazione. **Non e' firmato digitalmente**: Windows SmartScreen puo' mostrare un avviso. Per piu' PC: `Ermes-Setup.exe /VERYSILENT`.
 2. L'utente avvia l'applicazione dall'icona sul Desktop o dal menu Start. Le credenziali del primo accesso sono in `LOCAL_LOGIN.txt`, nella cartella di installazione (`%LOCALAPPDATA%\Programs\Ermes`).
+   Per cambiare come risponde Ermes (solo estratti, Ollama, API pubblica): menu Start, "Cambia come risponde Ermes", poi riavviarlo.
+   Fuori dal profilo dell'utente (per esempio `C:\Ermes`) l'installer toglie agli altri utenti del computer l'accesso alla cartella.
    La disinstallazione chiede se cancellare documenti, utenti e backup; se non si risponde, restano.
 3. L'eseguibile gestisce l'intero ciclo di vita in background (motore AI locale e API di retrieval) e apre l'interfaccia in una finestra propria (Edge o Chrome in modalita' app, senza barra degli indirizzi) e resta nell'area di notifica; non mostra finestre di terminale.
 

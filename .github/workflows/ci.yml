@@ -443,6 +443,24 @@ jobs:
         if: failure()
         run: Get-Content "Ermes di prova\logs\setup.log", "Ermes di prova\logs\backend-avvio*.log" -Tail 60 -ErrorAction SilentlyContinue
 
+  # La suite con il Python incluso nell'installer, che non e' quello di `test`.
+  test-installer-python:
+    runs-on: windows-latest
+    needs: [lint]
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - run: python -m pip install -r requirements.txt
+      - name: Run tests
+        shell: bash
+        env:
+          ERMES_API_KEY: test-key-123
+          ERMES_BACKUP_ENABLED: "0"
+        run: python -m pytest -q --timeout=120
+
   # Ermes-Setup.exe: Python, librerie, interfaccia e Tesseract inclusi.
   installer:
     runs-on: windows-latest
@@ -455,7 +473,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with:
-          python-version: ${{ env.PYTHON_VERSION }}
+          python-version: "3.14"
       - uses: actions/setup-node@v7
         with:
           node-version: "20"
@@ -568,6 +586,17 @@ jobs:
           if ($p.ExitCode -ne 0) { throw "Installazione con modello locale: codice $($p.ExitCode)" }
           if (-not (Select-String -Quiet "^ERMES_LIBRARY_ASSISTANT_MODE=local_ollama" "C:\Prova con spazi\Ermes\.env")) { throw "Scelta locale non salvata" }
           if (-not (Select-String -Quiet "Ollama non e' installato" setup-locale.log)) { throw "Manca l'avviso su Ollama" }
+          # Fuori dal profilo la cartella erediterebbe la lettura per tutti.
+          $permessi = (Get-Acl "C:\Prova con spazi\Ermes\.env").Access.IdentityReference.Value
+          Write-Host "Permessi: $($permessi -join ', ')"
+          if ($permessi | Where-Object { $_ -match "Users$|Everyone" }) { throw "Il file .env e' leggibile dagli altri utenti" }
+          # Cambiare modalita' come fa la voce del menu Start: si risponde "1".
+          $voce = Get-ChildItem "$([Environment]::GetFolderPath('Programs'))\Ermes Knowledge\*come risponde*.lnk"
+          $lnk = (New-Object -ComObject WScript.Shell).CreateShortcut($voce.FullName)
+          Push-Location $lnk.WorkingDirectory
+          "1`n`n" | & $lnk.TargetPath ($lnk.Arguments -split ' ')
+          Pop-Location
+          if (-not (Select-String -Quiet "^ERMES_LIBRARY_ASSISTANT_MODE=evidence_only" "C:\Prova con spazi\Ermes\.env")) { throw "La voce del menu Start non cambia la modalita'" }
           Start-Process "C:\Prova con spazi\Ermes\unins000.exe" "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART" -Wait
           Write-Host "Modello locale senza Ollama: installato con avviso"
       - name: Use the setup windows
