@@ -443,6 +443,24 @@ jobs:
         if: failure()
         run: Get-Content "Ermes di prova\logs\setup.log", "Ermes di prova\logs\backend-avvio*.log" -Tail 60 -ErrorAction SilentlyContinue
 
+  # La suite con il Python incluso nell'installer, che non e' quello di `test`.
+  test-installer-python:
+    runs-on: windows-latest
+    needs: [lint]
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - run: python -m pip install -r requirements.txt
+      - name: Run tests
+        shell: bash
+        env:
+          ERMES_API_KEY: test-key-123
+          ERMES_BACKUP_ENABLED: "0"
+        run: python -m pytest -q --timeout=120
+
   # Ermes-Setup.exe: Python, librerie, interfaccia e Tesseract inclusi.
   installer:
     runs-on: windows-latest
@@ -455,7 +473,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with:
-          python-version: ${{ env.PYTHON_VERSION }}
+          python-version: "3.14"
       - uses: actions/setup-node@v7
         with:
           node-version: "20"
@@ -568,6 +586,17 @@ jobs:
           if ($p.ExitCode -ne 0) { throw "Installazione con modello locale: codice $($p.ExitCode)" }
           if (-not (Select-String -Quiet "^ERMES_LIBRARY_ASSISTANT_MODE=local_ollama" "C:\Prova con spazi\Ermes\.env")) { throw "Scelta locale non salvata" }
           if (-not (Select-String -Quiet "Ollama non e' installato" setup-locale.log)) { throw "Manca l'avviso su Ollama" }
+          # Fuori dal profilo la cartella erediterebbe la lettura per tutti.
+          $permessi = (Get-Acl "C:\Prova con spazi\Ermes\.env").Access.IdentityReference.Value
+          Write-Host "Permessi: $($permessi -join ', ')"
+          if ($permessi | Where-Object { $_ -match "Users$|Everyone" }) { throw "Il file .env e' leggibile dagli altri utenti" }
+          # Cambiare modalita' come fa la voce del menu Start: si risponde "1".
+          $voce = Get-ChildItem "$([Environment]::GetFolderPath('Programs'))\Ermes Knowledge\*come risponde*.lnk"
+          $lnk = (New-Object -ComObject WScript.Shell).CreateShortcut($voce.FullName)
+          Push-Location $lnk.WorkingDirectory
+          "1`n`n" | & $lnk.TargetPath ($lnk.Arguments -split ' ')
+          Pop-Location
+          if (-not (Select-String -Quiet "^ERMES_LIBRARY_ASSISTANT_MODE=evidence_only" "C:\Prova con spazi\Ermes\.env")) { throw "La voce del menu Start non cambia la modalita'" }
           Start-Process "C:\Prova con spazi\Ermes\unins000.exe" "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART" -Wait
           Write-Host "Modello locale senza Ollama: installato con avviso"
       - name: Use the setup windows
@@ -575,6 +604,43 @@ jobs:
         run: |
           Remove-Item $env:ERMES_APP -Recurse -Force
           .\scripts\installer\prova_finestre.ps1 -Setup (Get-ChildItem setup\*.exe).FullName -Cartella $env:ERMES_APP
+      # Dalla 2.8.0 pubblicata, in una cartella che lasciava leggere agli altri utenti.
+      - name: Upgrade from 2.8.0
+        run: |
+          $ErrorActionPreference = "Stop"
+          $env:PATH = "C:\Windows\System32;C:\Windows;C:\Windows\System32\WindowsPowerShell\v1.0"
+          $app = "C:\Ermes condiviso"
+          curl.exe -fsSL -o vecchio.exe https://github.com/Fioru12/Ermes/releases/download/v2.8.0/Ermes-Setup-v2.8.0.exe
+          if ((Get-FileHash vecchio.exe).Hash -ne "e8d616331bc4c2dfd654b03f6fd317a422df0e969d7e388c201b77f6abd71b1e") { throw "File 2.8.0 inatteso" }
+
+          function Invoke-Setup($file, $altro) { (Start-Process $file "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART $altro" -PassThru -Wait).ExitCode }
+          function Test-Ermes($opzioni) {
+            $e = Start-Process "$app\Ermes.exe" -PassThru
+            foreach ($i in 1..90) { curl.exe -fs -o NUL http://127.0.0.1:8502/health; if ($LASTEXITCODE -eq 0) { break }; Start-Sleep 1 }
+            & "$app\python\python.exe" scripts\installer\prova_installazione.py $app @opzioni
+            $esito = $LASTEXITCODE
+            Stop-Process -Id $e.Id -Force
+            Get-NetTCPConnection -LocalPort 8502 -State Listen -ErrorAction SilentlyContinue | ForEach-Object { Stop-Process -Id $_.OwningProcess -Force }
+            Start-Sleep 3
+            if ($esito -ne 0) { throw "Prova d'uso non riuscita" }
+          }
+          function Test-Aperta { [bool]((Get-Acl "$app\.env").Access.IdentityReference.Value | Where-Object { $_ -match "Users$|Everyone" }) }
+
+          $nuovo = (Get-ChildItem setup\*.exe).FullName
+          New-Item -ItemType Directory "C:\Cartella altrui" | Out-Null
+          Set-Content "C:\Cartella altrui\lavoro.txt" "non toccare"
+          if ((Invoke-Setup $nuovo '"/DIR=C:\Cartella altrui"') -eq 0) { throw "Ha accettato una cartella con altri file" }
+          if (@(Get-ChildItem "C:\Cartella altrui").Count -ne 1) { throw "Ha scritto in una cartella con altri file" }
+
+          if ((Invoke-Setup (Resolve-Path vecchio.exe).Path "`"/DIR=$app`"") -ne 0) { throw "2.8.0 non installata" }
+          if (-not (Test-Aperta)) { throw "La 2.8.0 doveva lasciare leggere .env: la prova non vale" }
+          Test-Ermes @()
+          # Senza /DIR: deve ritrovare da solo la cartella.
+          if ((Invoke-Setup $nuovo "") -ne 0) { throw "Aggiornamento non riuscito" }
+          if (Test-Aperta) { throw ".env ancora leggibile dagli altri utenti" }
+          & "$app\python\python.exe" --version
+          Test-Ermes @("--verifica-dati")
+          Write-Host "AGGIORNAMENTO_OK: dalla 2.8.0, dati conservati e cartella protetta"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

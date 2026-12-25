@@ -2,6 +2,15 @@
 
 Registro leggibile del lavoro su questo progetto. Per i finding tecnici completi, [docs/AUDIT_2026-08-19.md](docs/AUDIT_2026-08-19.md) e [docs/CODE_REVIEW.md](docs/CODE_REVIEW.md). La roadmap per fasi e il registro delle sessioni (`ROADMAP_V2.md`, `WORK_PROGRESS.md`) sono stati tolti dall'albero pubblico il 18 settembre 2026: la cronologia Git li conserva.
 
+## v2.8.1 — Installer: Python aggiornato e cartella protetta
+
+Note di versione in [docs/RELEASE_NOTES_2.8.1.md](docs/RELEASE_NOTES_2.8.1.md).
+
+- **L'installer 2.8.0 conteneva Python 3.11.9** (aprile 2024), l'ultima 3.11 per Windows, con decine di vulnerabilita' note. Ora contiene la 3.14.11; la CI esegue la suite con quella versione e la build segnala quando ne esistono di gravi.
+- **Permessi**: installando fuori dal profilo gli altri utenti del computer potevano leggere `.env` e i documenti. Ora no. L'installer rifiuta una cartella che contiene gia' altri file.
+- **Menu Start**: voce per cambiare come risponde Ermes senza usare il terminale.
+- README e promemoria delle credenziali riscritti per chi installa.
+
 ## v2.8.0 — Un solo file per installarlo su Windows
 
 Note di versione in [docs/RELEASE_NOTES_2.8.0.md](docs/RELEASE_NOTES_2.8.0.md).

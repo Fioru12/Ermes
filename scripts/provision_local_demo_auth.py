@@ -75,10 +75,10 @@ def provision(env_file: Path, login_file: Path) -> int:
     )
     env_file.write_text("\n".join(righe).rstrip() + additions, encoding="utf-8")
     login_file.write_text(
-        "Ermes Knowledge — credenziali locali demo\n"
+        "Ermes Knowledge — credenziali del primo accesso\n"
         f"Username: {username}\n"
         f"Password: {password}\n\n"
-        "Questo file e .env non devono essere caricati su GitHub. Elimina questo promemoria dopo il primo accesso.\n",
+        "Conserva la password in un posto sicuro, poi elimina questo file. Non inviarlo e non condividerlo.\n",
         encoding="utf-8",
     )
     print("LOCAL_AUTH_PROVISIONED")

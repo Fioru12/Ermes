@@ -1,6 +1,6 @@
 """Prepara la cartella che `ermes_setup.iss` trasforma in Ermes-Setup.exe.
 
-Mette insieme il codice dell'applicazione, Python 3.11 con le librerie gia'
+Mette insieme il codice dell'applicazione, Python 3.14 con le librerie gia'
 installate, l'interfaccia compilata e Tesseract con italiano e inglese. Chi
 installa non deve avere nulla.
 
@@ -8,7 +8,7 @@ Dal repository si copiano solo i file tracciati da Git: `.env`, `data/`, log e
 ambienti virtuali restano fuori anche se sono nella cartella. Un controllo
 finale ferma la build se ne trova comunque uno.
 
-Si esegue su Windows con Python 3.11, dopo `npm run build` e
+Si esegue su Windows con Python 3.14, dopo `npm run build` e
 `scripts/build_exe.ps1`:
 
     python scripts/installer/prepara_pacchetto.py --tesseract <cartella vcpkg installata>
@@ -20,6 +20,7 @@ import argparse
 import hashlib
 import importlib.metadata
 import io
+import json
 import re
 import shutil
 import subprocess
@@ -27,6 +28,7 @@ import sys
 import urllib.request
 import zipfile
 from pathlib import Path
+from typing import Any
 
 RADICE = Path(__file__).resolve().parents[2]
 DESTINAZIONE = RADICE / "build" / "installer"
@@ -47,10 +49,14 @@ SORGENTI = (
     "THIRD_PARTY_NOTICES.md",
 )
 
-# L'ultima 3.11 distribuita gia' compilata per Windows da python.org.
-PYTHON_VERSIONE = "3.11.9"
+# Non la 3.11 usata altrove: per Windows si ferma alla 3.11.9 (aprile 2024), senza
+# le correzioni di sicurezza successive. Va aggiornata a ogni rilascio di Ermes:
+# `avvisi_python` segnala nella build quando e' rimasta indietro.
+PYTHON_VERSIONE = "3.14.11"
 PYTHON_URL = f"https://www.python.org/ftp/python/{PYTHON_VERSIONE}/python-{PYTHON_VERSIONE}-embed-amd64.zip"
-PYTHON_MD5 = "6d9aa08531d48fcc261ba667e2df17c4"  # pubblicato nella pagina del rilascio
+PYTHON_SHA256 = (
+    "52b9775fe08eb7344068fb2ea161482cd78fdccbbe921603271cd60aaaec5964"  # pubblicato nella pagina del rilascio
+)
 
 TESSDATA_URL = "https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/4.1.0/"
 # Identificativi Git dei file in quella versione: cambiano se cambia un byte.
@@ -139,17 +145,41 @@ def copia_applicazione(destinazione: Path) -> None:
     shutil.copyfile(RADICE / "Ermes.exe", destinazione / "Ermes.exe")
 
 
+def avvisi_python(risposta: dict[str, Any]) -> list[str]:
+    """Le vulnerabilita' alte o critiche in una risposta di api.osv.dev."""
+    return sorted(
+        v["id"]
+        for v in risposta.get("vulns", [])
+        if str((v.get("database_specific") or {}).get("severity", "")).lower() in {"high", "critical"}
+    )
+
+
+def segnala_avvisi_python() -> None:
+    """Avvisa, senza fermare la build: una CVE di stanotte non e' un errore di questo codice."""
+    domanda = {"package": {"name": "python", "ecosystem": "Bitnami"}, "version": PYTHON_VERSIONE}
+    try:
+        richiesta = urllib.request.Request("https://api.osv.dev/v1/query", data=json.dumps(domanda).encode())
+        with urllib.request.urlopen(richiesta, timeout=30) as risposta:  # nosec B310 - indirizzo costante https
+            gravi = avvisi_python(json.load(risposta))
+    except (OSError, ValueError) as errore:
+        print(f"::warning::Vulnerabilita' di Python {PYTHON_VERSIONE} non controllate: {errore}")
+        return
+    if gravi:
+        print(f"::warning::Python {PYTHON_VERSIONE} ha {len(gravi)} vulnerabilita' gravi: {', '.join(gravi)}")
+    else:
+        print(f"Python {PYTHON_VERSIONE}: nessuna vulnerabilita' grave nota")
+
+
 def prepara_python(cartella: Path) -> None:
-    if sys.platform != "win32" or sys.version_info[:2] != (3, 11):
-        raise SystemExit("Serve Python 3.11 su Windows: le librerie si installano per quella versione.")
+    if sys.platform != "win32" or sys.version_info[:2] != (3, 14):
+        raise SystemExit("Serve Python 3.14 su Windows: le librerie si installano per quella versione.")
     archivio = _scarica(PYTHON_URL)
-    if hashlib.md5(archivio, usedforsecurity=False).hexdigest() != PYTHON_MD5:
+    if hashlib.sha256(archivio).hexdigest() != PYTHON_SHA256:
         raise SystemExit("Il Python scaricato non corrisponde a quello pubblicato da python.org.")
-    print(f"python embed sha256={hashlib.sha256(archivio).hexdigest()}")
     with zipfile.ZipFile(io.BytesIO(archivio)) as contenuto:
         contenuto.extractall(cartella)
     # La versione "embeddable" ignora la cartella corrente: ".." e' Ermes.
-    (cartella / "python311._pth").write_text("python311.zip\n.\n..\nimport site\n", encoding="ascii")
+    (cartella / "python314._pth").write_text("python314.zip\n.\n..\nimport site\n", encoding="ascii")
 
     librerie = cartella / "Lib" / "site-packages"
     requisiti = DESTINAZIONE.parent / "requisiti-installer.txt"
@@ -227,6 +257,7 @@ def main() -> int:
 
     shutil.rmtree(DESTINAZIONE, ignore_errors=True)
     DESTINAZIONE.mkdir(parents=True)
+    segnala_avvisi_python()
     copia_applicazione(DESTINAZIONE)
     prepara_python(DESTINAZIONE / "python")
     aggiungi_librerie_microsoft(DESTINAZIONE / "python")

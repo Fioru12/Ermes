@@ -165,8 +165,9 @@ def piano(
             avvisi.append(f"{ram_gb:g} GB di RAM: scelto il modello piu' leggero ({MODELLO_LOCALE_PICCOLO}).")
         if not ollama:
             avvisi.append(
-                "Ollama non e' installato: scaricalo da https://ollama.com e poi rilancia questo passaggio "
-                "(scripts/configure_ai.py) per scaricare il modello. Fino ad allora Ermes mostra solo gli estratti."
+                "Ollama non e' installato: scaricalo da https://ollama.com, poi ripeti questa scelta per scaricare "
+                "il modello (menu Start, 'Cambia come risponde Ermes', oppure scripts/configure_ai.py). "
+                "Fino ad allora Ermes mostra solo gli estratti."
             )
         if verifica:
             variabili["ERMES_EVIDENCE_VERIFIER"] = "1"
@@ -292,9 +293,18 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--consenso-cloud", action="store_true", help="Consenso a inviare passaggi al provider cloud.")
     parser.add_argument("--modello", default="", help="Modello Ollama (locale) o ID OpenRouter (cloud).")
     parser.add_argument("--senza-download", action="store_true", help="Non scaricare i modelli locali (es. Docker).")
+    parser.add_argument("--pausa", action="store_true", help="Aspetta Invio prima di chiudere (menu Start).")
     parser.add_argument("--file-avvisi", type=Path, help="Scrive qui gli avvisi, se ce ne sono (per l'installer).")
     parser.add_argument("--env", type=Path, default=ENV_FILE, help=argparse.SUPPRESS)
     args = parser.parse_args(argv)
+    try:
+        return _applica(args)
+    finally:
+        if args.pausa:
+            input("\nPremi Invio per chiudere.")
+
+
+def _applica(args: argparse.Namespace) -> int:
     if args.modo is None:
         interattivi = _interattivo()
         for nome in ("modo", "verifica", "consenso_cloud", "modello"):

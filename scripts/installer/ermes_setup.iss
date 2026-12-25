@@ -9,7 +9,7 @@
 ; Senza /AI vale "estratti", l'unica scelta che non usa alcun modello.
 
 #define MyAppName "Ermes Knowledge"
-#define MyAppVersion "2.8.0"
+#define MyAppVersion "2.8.1"
 #define MyAppPublisher "Ermes Team"
 #define MyAppExeName "Ermes.exe"
 #define Pacchetto "..\..\build\installer"
@@ -55,6 +55,7 @@ Source: "{#Pacchetto}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs 
 
 [Icons]
 Name: "{group}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; IconFilename: "{app}\Ermes.ico"
+Name: "{group}\Cambia come risponde Ermes"; Filename: "{app}\python\python.exe"; Parameters: "scripts\configure_ai.py --pausa"; WorkingDir: "{app}"; IconFilename: "{app}\Ermes.ico"
 Name: "{group}\{cm:UninstallProgram,{#MyAppName}}"; Filename: "{uninstallexe}"
 Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; IconFilename: "{app}\Ermes.ico"; Tasks: desktopicon
 
@@ -88,7 +89,7 @@ end;
 procedure InitializeWizard;
 begin
   PaginaModello := CreateInputOptionPage(wpSelectTasks,
-    'Come deve rispondere Ermes', 'Si può cambiare in seguito.',
+    'Come deve rispondere Ermes', 'Si può cambiare dal menu Start, con "Cambia come risponde Ermes".',
     'Scegli una delle tre possibilità:', True, False);
   PaginaModello.Add('Solo estratti: mostra i passaggi con la fonte. Nessun modello, nessun dato esce dal computer.');
   PaginaModello.Add('Modello locale con Ollama: nessun dato esce, ma servono almeno 16 GB di memoria e Ollama già installato.');
@@ -121,10 +122,44 @@ begin
     Result := FileExists(ExpandConstant('{app}\.env')) or (PaginaModello.SelectedValueIndex <> 2);
 end;
 
+{ Una cartella piena di file non di Ermes: i permessi e la disinstallazione li toccherebbero. }
+function CartellaAltrui: Boolean;
+var
+  Trovato: TFindRec;
+begin
+  Result := False;
+  if FileExists(AddBackslash(WizardDirValue) + '.env') or FileExists(AddBackslash(WizardDirValue) + 'Ermes.exe') then Exit;
+  if FindFirst(AddBackslash(WizardDirValue) + '*', Trovato) then try
+    repeat
+      if (Trovato.Name <> '.') and (Trovato.Name <> '..') then Result := True;
+    until Result or not FindNext(Trovato);
+  finally
+    FindClose(Trovato);
+  end;
+end;
+
+{ Fuori dal profilo (per esempio C:\Ermes) Windows lascia leggere e modificare i
+  file agli altri utenti del computer: password, chiavi, documenti. Restano solo
+  chi installa, gli amministratori e il sistema. }
+function ProteggiCartella: Boolean;
+var
+  Codice: Integer;
+begin
+  Result := True;
+  if Pos(Lowercase(AddBackslash(GetEnv('USERPROFILE'))), Lowercase(ExpandConstant('{app}'))) = 1 then Exit;
+  Result := Exec(ExpandConstant('{sys}\icacls.exe'), '"' + ExpandConstant('{app}') + '" /inheritance:r /grant:r "'
+    + GetEnv('USERDOMAIN') + '\' + GetEnv('USERNAME') + ':(OI)(CI)F" "*S-1-5-18:(OI)(CI)F" "*S-1-5-32-544:(OI)(CI)F"',
+    '', SW_HIDE, ewWaitUntilTerminated, Codice) and (Codice = 0);
+  Log('Ermes: permessi della cartella, codice ' + IntToStr(Codice));
+end;
+
 function NextButtonClick(CurPageID: Integer): Boolean;
 begin
   Result := True;
-  if (CurPageID = PaginaModello.ID) and (PaginaModello.SelectedValueIndex < 0) then begin
+  if (CurPageID = wpSelectDir) and CartellaAltrui then begin
+    SuppressibleMsgBox('La cartella scelta contiene già altri file. Scegline una vuota o nuova.', mbError, MB_OK, IDOK);
+    Result := False;
+  end else if (CurPageID = PaginaModello.ID) and (PaginaModello.SelectedValueIndex < 0) then begin
     MsgBox('Scegli una delle tre possibilità per continuare.', mbInformation, MB_OK);
     Result := False;
   end else if CurPageID = PaginaCloud.ID then begin
@@ -159,7 +194,13 @@ var
 begin
   if CurStep = ssInstall then
     Nuova := not FileExists(ExpandConstant('{app}\.env'));
-  if (CurStep <> ssPostInstall) or not Nuova then Exit;
+  if CurStep <> ssPostInstall then Exit;
+  if not ProteggiCartella then begin
+    Fallita := True;
+    SuppressibleMsgBox('Non riesco a impedire agli altri utenti del computer di leggere la cartella di Ermes. '
+      + 'Installa Ermes nella cartella proposta.', mbCriticalError, MB_OK, IDOK);
+  end;
+  if not Nuova or Fallita then Exit;
 
   Env := ExpandConstant('{app}\.env');
   if not FileCopy(ExpandConstant('{app}\.env.example'), Env, True) then Fallita := True;

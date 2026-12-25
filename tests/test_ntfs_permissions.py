@@ -81,6 +81,12 @@ def test_system_administrators_and_creator_owner_are_ignored():
     assert ntfs_acl_to_principals(_acl(SYSTEM, ADMINS, owner, ALICE)) == ("AZIENDA\\alice",)
 
 
+def test_owner_rights_is_not_a_person_and_alone_keeps_the_document_closed():
+    diritti = AclEntry("S-1-3-4", "OWNER RIGHTS", ALLOW, FULL)
+    assert ntfs_acl_to_principals(_acl(diritti, ALICE)) == ("AZIENDA\\alice",)
+    assert ntfs_acl_to_principals(_acl(SYSTEM, diritti)) == ()
+
+
 def test_entries_without_read_are_ignored():
     solo_scrittura = AclEntry("S-1-5-21-1-2-3-1002", "AZIENDA\\bob", ALLOW, WRITE_ONLY)
     assert ntfs_acl_to_principals(_acl(ALICE, solo_scrittura)) == ("AZIENDA\\alice",)

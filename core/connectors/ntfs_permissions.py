@@ -17,8 +17,8 @@ Regole di traduzione, nell'ordine in cui si applicano:
   modo sicuro richiederebbe di conoscere i membri dei gruppi;
 - una voce "consenti" che concede la lettura a un gruppo che comprende tutti
   (Everyone, Authenticated Users, BUILTIN\\Users, Domain Users): ``None``;
-- voci per SYSTEM, Administrators e CREATOR OWNER: ignorate. Non sono persone,
-  e gli amministratori di Ermes vedono comunque tutto;
+- voci per SYSTEM, Administrators, CREATOR OWNER e OWNER RIGHTS: ignorate. Non
+  sono persone, e gli amministratori di Ermes vedono comunque tutto;
 - voci che non concedono la lettura, o che valgono solo per i figli
   (INHERIT_ONLY): ignorate;
 - le altre voci "consenti" con lettura: il loro nome (``DOMINIO\\nome``)
@@ -61,6 +61,7 @@ _IGNORED_SIDS = frozenset(
         "S-1-5-18",  # SYSTEM
         "S-1-5-32-544",  # BUILTIN\Administrators
         "S-1-3-0",  # CREATOR OWNER
+        "S-1-3-4",  # OWNER RIGHTS: "chi possiede il file", non un account
     }
 )
 
