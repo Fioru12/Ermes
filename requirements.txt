@@ -2,13 +2,13 @@
 # Python 3.11+ required (tested on 3.14)
 
 # API Framework
-fastapi==0.165.2
-uvicorn[standard]==0.55.0
+fastapi==0.168.3
+uvicorn[standard]==0.58.0
 pydantic==2.14.4
 # 0.0.22 fino all'11 settembre 2026: pip-audit segnalava 10 vulnerabilita'
 # note su questa versione (denial of service nel parsing multipart, cioe'
 # esattamente il percorso del caricamento documenti).
-python-multipart==0.0.34
+python-multipart==0.0.37
 
 # LlamaIndex, ChromaDB e il client Ollama NON sono dipendenze del prodotto:
 # servivano al motore storico WinSarp, rimosso dal repository il 18 settembre
@@ -21,7 +21,7 @@ python-docx==1.2.0
 # totale segnalato da pip-audit. pypdf legge i PDF caricati dagli utenti, cioe'
 # ingresso non fidato per definizione: e' il posto peggiore dove restare
 # indietro di sei versioni correttive.
-pypdf==7.2.0
+pypdf==7.4.2
 # Punteggio dei vettori della ricerca semantica: senza NumPy lo stesso calcolo
 # in Python puro e' circa 25 volte piu' lento (core/library_embeddings.py).
 numpy==2.4.6
@@ -63,14 +63,14 @@ PyJWT[crypto]==2.15.1
 # PostgreSQL — dichiarato nel README come funzionalita' enterprise — non
 # poteva funzionare su un'installazione pulita, e gli otto test di parita' in
 # tests/test_postgres_parity.py venivano saltati sia in locale sia in CI.
-psycopg[binary]==3.3.9
+psycopg[binary]==3.3.10
 
 # Storage S3 (ERMES_STORAGE_BACKEND=s3) e connettore S3. Mancava: chi li
 # accendeva, anche nell'immagine Docker, riceveva errore a ogni file.
 boto3==1.45.8
 
 # File Locking (cross-process safe)
-filelock==4.3.3
+filelock==4.7.0
 # Argon2id per le password locali (core/governance.py). Gli hash SHA-256
 # salati precedenti restano verificabili e vengono riscritti al primo login.
 argon2-cffi==25.1.0
@@ -91,4 +91,4 @@ pytest-asyncio==1.5.0
 # invisibile a chi lavora con un interprete dove il pacchetto c'e' per altre
 # ragioni. Trovato installando il venv del progetto da zero.
 pytest-benchmark==5.3.1
-prometheus-client==0.26.0
+prometheus-client==0.27.0
