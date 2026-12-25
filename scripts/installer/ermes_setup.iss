@@ -9,7 +9,7 @@
 ; Senza /AI vale "estratti", l'unica scelta che non usa alcun modello.
 
 #define MyAppName "Ermes Knowledge"
-#define MyAppVersion "2.7.1"
+#define MyAppVersion "2.8.0"
 #define MyAppPublisher "Ermes Team"
 #define MyAppExeName "Ermes.exe"
 #define Pacchetto "..\..\build\installer"
