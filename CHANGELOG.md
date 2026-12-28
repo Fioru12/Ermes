@@ -2,6 +2,10 @@
 
 Registro leggibile del lavoro su questo progetto. Per i finding tecnici completi, [docs/AUDIT_2026-08-19.md](docs/AUDIT_2026-08-19.md) e [docs/CODE_REVIEW.md](docs/CODE_REVIEW.md). La roadmap per fasi e il registro delle sessioni (`ROADMAP_V2.md`, `WORK_PROGRESS.md`) sono stati tolti dall'albero pubblico il 18 settembre 2026: la cronologia Git li conserva.
 
+## v2.9.0 — Connettori affidabili e risposte piu' controllate
+
+Note di versione in [docs/RELEASE_NOTES_2.9.0.md](docs/RELEASE_NOTES_2.9.0.md).
+
 ## 2026-12-28 — Ognuno sceglie la propria password
 
 Creando un account senza password iniziale, l'amministratore riceve un link da mandare alla persona, che la password se la sceglie da sola. Prima l'amministratore conosceva la password di tutti. Lo stesso link serve a chi l'ha dimenticata ("Link per la password" in Accessi e chiavi API).
