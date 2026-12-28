@@ -724,7 +724,7 @@ $env:ERMES_EMBED_MODEL_ID="embeddinggemma:latest"; $env:ERMES_EVIDENCE_VERIFIER_
 | numeric | 7/11 | 8/11 |
 | email | 5/6 | 5/6 |
 
-Controlli: ricerca per vettori usata in 178 domande su 178 in entrambe le corse, nessuna verifica saltata. Un primo tentativo e' stato scartato: Ollama si e' fermato da solo dopo circa 13 minuti, senza errori nel registro di Windows, causa non trovata. Con il 9B era gia' successo l'11 settembre (`.env.example`): va capito prima di consigliarlo a un'azienda. Una corsa `v1` di fine novembre, non pubblicata perche' 8 domande erano ricadute sulle parole chiave, dava dirette 1.000, parafrasi 0.662, astensione 0.870: fra due corse ballano una o due domande.
+Controlli: ricerca per vettori usata in 178 domande su 178 in entrambe le corse, nessuna verifica saltata. Un primo tentativo e' stato scartato: Ollama e' stato chiuso dopo circa 13 minuti da un altro lavoro in corso sullo stesso PC, che fermava tutti i processi `ollama`: non e' un difetto di Ollama ne' del modello. Le due corse valide hanno fatto 1026 chiamate di generazione senza errori. Gli errori 500 dell'11 settembre (`.env.example`) sono un episodio diverso e non sono stati riprodotti. Una corsa `v1` di fine novembre, non pubblicata perche' 8 domande erano ricadute sulle parole chiave, dava dirette 1.000, parafrasi 0.662, astensione 0.870: fra due corse ballano una o due domande.
 
 Lettura:
 - **Il modello conta piu' del prompt.** Passando da 4B a 9B le parafrasi salgono da 20 a 47 su 68 e nessuna domanda diretta si perde, con 3 astensioni corrette in meno.
