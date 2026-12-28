@@ -2,7 +2,7 @@
 
 Registro leggibile del lavoro su questo progetto. Per i finding tecnici completi, [docs/AUDIT_2026-08-19.md](docs/AUDIT_2026-08-19.md) e [docs/CODE_REVIEW.md](docs/CODE_REVIEW.md). La roadmap per fasi e il registro delle sessioni (`ROADMAP_V2.md`, `WORK_PROGRESS.md`) sono stati tolti dall'albero pubblico il 18 settembre 2026: la cronologia Git li conserva.
 
-## 2026-12-29 — Vettori che si completano da soli
+## 2026-12-28 — Vettori che si completano da soli
 
 Con la ricerca semantica accesa, quattro casi lasciavano documenti senza vettori, trovabili solo per parole, senza che niente lo dicesse:
 
