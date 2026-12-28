@@ -33,7 +33,7 @@ Ermes Knowledge e' un prodotto funzionante e ben testato, ma **non ancora provat
 | Astensione | 0.178 (2 su 45 con documenti estranei) |
 | Trappole (argomento presente, risposta assente) | 2 su 20 |
 
-La verifica dell'evidenza e' l'unico rimedio misurato (16/16 astensioni sul gold set storico), ma sulla suite PMI non e' ancora misurata.
+La verifica dell'evidenza e' l'unico rimedio misurato (16/16 astensioni sul gold set storico), e sulla suite PMI dipende dal modello: con `qwen3.5:9b` e i vettori astensione 0.891 e dirette 1.000, con `qwen3.5:4b` scarta molte risposte giuste (`docs/RETRIEVAL_EVALUATION.md`, 28 dicembre 2026).
 
 ---
 

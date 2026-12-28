@@ -695,3 +695,42 @@ Variante `ERMES_EVIDENCE_VERIFIER_PROMPT=v2` (`core/evidence_verifier.py`): acce
 | `qwen3.5:4b` + `v2` | 0.632 (74/117) | 0.881 | 0.889 (80/90) | 10/10 | 22 | 220 s |
 
 Nota sugli errori: durante la corsa del 7 dicembre il runner locale di Ollama ha restituito errori HTTP 500 intermittenti (2 su 229 con `9b`, 22 su 229 con `4b`); le chiamate fallite sono escluse dal denominatore come previsto da `run_verifier_eval.py`. Lettura: su `qwen3.5:9b`, `v2` migliora precisione (+1.3%), specificita' (+2.1%) e soprattutto il controllo decisivo `states_missing` (da 7/10 a **9/10**) senza perdere richiamo; su `qwen3.5:4b` il guadagno di richiamo resta modesto (limite di capacita' del 4B). Il default resta `v1` finche' Nicolò non decide se passare a `v2` dopo una prova end-to-end sulla suite PMI con `9b`.
+
+### Vettori + verifica con `qwen3.5:9b` sulla suite PMI, prompt `v1` e `v2` (28 dicembre 2026)
+
+La prova sulle risposte complete che mancava. Stesse 178 domande, `embeddinggemma:latest`, reranker spento, Ollama 0.40.25 su una Radeon RX 6700 XT.
+
+```powershell
+$env:ERMES_EMBED_MODEL_ID="embeddinggemma:latest"; $env:ERMES_EVIDENCE_VERIFIER_MODEL="qwen3.5:9b"; $env:ERMES_EVIDENCE_VERIFIER_PROMPT="v1"   # poi "v2"
+.\.venv-ermes\Scripts\python.exe evaluation/run_library_eval.py --suite pmi --semantic --verify
+```
+
+| | Parole chiave (default) | Vettori | Vettori + 4B `v1` (29 nov) | **Vettori + 9B `v1`** | Vettori + 9B `v2` |
+|---|---|---|---|---|---|
+| passate | 109 | 128 | 123 | **152** | 148 |
+| dirette | 0.953 (61/64) | 1.000 (64/64) | 0.922 (59/64) | **1.000** (64/64) | 1.000 (64/64) |
+| parafrasi | 0.588 (40/68) | 0.912 (62/68) | 0.294 (20/68) | **0.691** (47/68) | 0.662 (45/68) |
+| astensione | 0.174 (8/46) | 0.043 (2/46) | 0.957 (44/46) | **0.891** (41/46) | 0.848 (39/46) |
+| citation coverage | 0.962 | 1.000 | 0.614 | 0.871 | 0.871 |
+| durata della corsa | 1 s | 7 min | 16 min | 17 min | 18 min |
+
+| etichetta | 9B `v1` | 9B `v2` |
+|---|---|---|
+| trap | 18/21 | 17/21 |
+| out_of_domain | 14/15 | 13/15 |
+| cross_library | 10/11 | 10/11 |
+| colloquial | 32/49 | 29/49 |
+| multi_doc | 44/52 | 44/52 |
+| numeric | 7/11 | 8/11 |
+| email | 5/6 | 5/6 |
+
+Controlli: ricerca per vettori usata in 178 domande su 178 in entrambe le corse, nessuna verifica saltata. Un primo tentativo e' stato scartato: Ollama si e' fermato da solo dopo circa 13 minuti, senza errori nel registro di Windows, causa non trovata. Con il 9B era gia' successo l'11 settembre (`.env.example`): va capito prima di consigliarlo a un'azienda. Una corsa `v1` di fine novembre, non pubblicata perche' 8 domande erano ricadute sulle parole chiave, dava dirette 1.000, parafrasi 0.662, astensione 0.870: fra due corse ballano una o due domande.
+
+Lettura:
+- **Il modello conta piu' del prompt.** Passando da 4B a 9B le parafrasi salgono da 20 a 47 su 68 e nessuna domanda diretta si perde, con 3 astensioni corrette in meno.
+- **`v2` non migliora le risposte complete**, anche se era leggermente migliore sulle singole coppie: 148 domande contro 152. La differenza e' vicina all'oscillazione fra due corse, quindi non dimostra che `v2` sia peggiore; non c'e' pero' motivo di adottarlo.
+- **Che cosa resta sbagliato.** Con `v2` 23 parafrasi falliscono e in 17 non resta alcuna citazione: il verificatore scarta il passaggio giusto quando la domanda racconta un caso ("Ho perso lo scontrino del ristorante, me lo rimborsano lo stesso?") invece di chiedere la regola. Quattro astensioni sbagliano con entrambi i prompt.
+
+Regola di decisione (passo 0.3), astensione >= 0.9 e dirette >= 0.95: dirette **si'**, astensione **no** per una domanda (41 su 46, ne servono 42). **Nessun default cambia.** E' comunque la combinazione migliore misurata su questa suite.
+
+Non misurato: `qwen3.5:9b` con il reranker `bge-reranker-v2-m3`, i tempi senza scheda grafica, i documenti di un'azienda vera. Il corpus e le domande sono scritti da noi.

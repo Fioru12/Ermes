@@ -233,7 +233,7 @@ Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase
                 </Border>
 
                 <CheckBox x:Name="CheckAiVerify" IsEnabled="False" Foreground="White" FontSize="13" Margin="4,4,0,0">
-                    <TextBlock Text="Attiva la verifica dell'evidenza: scarta i passaggi che non rispondono davvero alla domanda. Costa una chiamata al modello per passaggio e su domande realistiche non e' ancora misurata." TextWrapping="Wrap" Margin="4,0,0,0"/>
+                    <TextBlock Text="Attiva la verifica dell'evidenza: scarta i passaggi che non rispondono davvero alla domanda. Costa una chiamata al modello per passaggio e scarta anche alcune risposte giuste." TextWrapping="Wrap" Margin="4,0,0,0"/>
                 </CheckBox>
                 <TextBlock x:Name="TxtAiAdvice" Text="Scegli una delle tre opzioni per continuare." FontSize="12" Foreground="#38BDF8" Margin="4,8,0,0" TextWrapping="Wrap"/>
             </StackPanel>
