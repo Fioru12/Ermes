@@ -4,12 +4,14 @@ User management (admin) — RBAC.
 """
 
 import logging
+import secrets
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, Field
 
 from api.auth import _invalidate_sessions_for_user, _require_role, rate_limited
 from config import cfg
+from core.rate_limiter import get_rate_limiter
 
 _logger = logging.getLogger(__name__)
 
@@ -30,7 +32,18 @@ class CreateUserRequest(BaseModel):
 
 
 class CreateLocalAccountRequest(CreateUserRequest):
-    password: str = Field(..., min_length=8, max_length=256, description="Password iniziale dell'account web")
+    password: str | None = Field(
+        default=None,
+        min_length=8,
+        max_length=256,
+        description="Password iniziale. Senza, la risposta contiene un link con cui la persona se la sceglie.",
+    )
+
+
+class UsePasswordLinkRequest(BaseModel):
+    token: str = Field(..., min_length=20, max_length=200)
+    # Senza password si chiede solo di chi e' il link.
+    password: str | None = Field(default=None, max_length=256)
 
 
 class UpdateLocalAccountRequest(BaseModel):
@@ -67,14 +80,80 @@ async def create_local_account(req: CreateLocalAccountRequest, user: dict = Depe
     username, role = _validated_username_and_role(req.username, req.role)
     if any(item.get("username") == username for item in list_users(cfg.USERS_FILE)):
         raise HTTPException(409, "Esiste gia un account con questo nome utente")
-    valid, reason = validate_password_strength(req.password)
-    if not valid:
-        raise HTTPException(422, reason)
-    create_or_update_user(cfg.USERS_FILE, username, role, req.password, active=True)
+    if req.password is not None:
+        valid, reason = validate_password_strength(req.password)
+        if not valid:
+            raise HTTPException(422, reason)
+    # Senza password se ne mette una casuale che nessuno conosce: l'account
+    # esiste, ma ci si entra solo dopo aver usato il link.
+    create_or_update_user(cfg.USERS_FILE, username, role, req.password or secrets.token_urlsafe(32), active=True)
     append_audit(
         cfg.AUDIT_FILE, "local_account_created", user.get("username", "admin"), {"username": username, "role": role}
     )
-    return {"success": True, "username": username, "role": role, "message": "Account locale creato"}
+    result = {"success": True, "username": username, "role": role, "message": "Account locale creato"}
+    if req.password is None:
+        result |= _new_password_link(username, user)
+    return result
+
+
+def _new_password_link(username: str, actor: dict) -> dict:
+    from core.governance import append_audit, create_password_link
+
+    link = create_password_link(cfg.USERS_FILE, username)
+    if link is None:
+        raise HTTPException(404, "Account locale non trovato o disattivato")
+    # Il codice non va nel registro: chi lo legge potrebbe usarlo.
+    append_audit(
+        cfg.AUDIT_FILE, "password_link_created", actor.get("username", "admin"), {"username": username}
+    )
+    return {"password_link_token": link[0], "password_link_expires": link[1]}
+
+
+@router.post(
+    "/api/accounts/{username}/password-link",
+    summary="Prepara un link monouso per scegliere la password",
+    dependencies=[Depends(rate_limited)],
+)
+async def create_account_password_link(username: str, user: dict = Depends(_require_role("admin"))):
+    """Per chi e' nuovo o ha dimenticato la password. La password attuale vale finche' il link non e' usato."""
+    from core.input_validator import sanitize_username
+
+    username = sanitize_username(username.strip().lower())
+    if username == cfg.ADMIN_USERNAME.strip().lower():
+        raise HTTPException(400, "L'account amministratore iniziale si modifica solo tramite la configurazione locale")
+    return {"username": username} | _new_password_link(username, user)
+
+
+@router.post("/api/auth/password-link", include_in_schema=False)
+def use_account_password_link(req: UsePasswordLinkRequest, http_request: Request):
+    """Senza accesso: chi ha il link vede di chi e', e sceglie la password una volta sola."""
+    from core.governance import (
+        append_audit,
+        password_link_username,
+        use_password_link,
+        validate_password_strength,
+    )
+
+    client_ip = http_request.client.host if http_request.client else "unknown"
+    allowed, reason = get_rate_limiter().check_request_rate(f"password-link:{client_ip}", max_per_minute=60)
+    if not allowed:
+        raise HTTPException(429, reason)
+    invalid = HTTPException(410, "Questo link non vale più: è scaduto o è già stato usato. Chiedine uno nuovo.")
+    username = password_link_username(cfg.USERS_FILE, req.token)
+    if username is None:
+        raise invalid
+    if req.password is None:
+        return {"username": username}
+    valid, reason = validate_password_strength(req.password)
+    if not valid:
+        raise HTTPException(422, reason)
+    username = use_password_link(cfg.USERS_FILE, req.token, req.password)
+    if username is None:
+        raise invalid
+    # Se la password era stata rubata, chi era dentro esce.
+    _invalidate_sessions_for_user(username)
+    append_audit(cfg.AUDIT_FILE, "password_link_used", username, {"username": username})
+    return {"success": True, "username": username}
 
 
 @router.patch("/api/accounts/{username}", summary="Aggiorna un account web locale")

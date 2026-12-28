@@ -17,6 +17,7 @@ const OnboardingWizard = lazy(() => import('./components/OnboardingWizard/Onboar
 import { ThemeProvider, useTheme } from './hooks/useTheme'
 import { ConfirmProvider } from './components/ui/ConfirmDialog'
 import type { HealthStatus, Message, TabId } from './types'
+import ChoosePassword, { passwordLinkToken } from './components/ChoosePassword'
 import { beginLogin, completeLogin, isCallback, type OidcConfig } from './lib/oidc'
 import { errorMessage } from './lib/errors'
 import { PanelSkeleton } from './components/ui/Skeleton'
@@ -41,6 +42,13 @@ function AppInner() {
   const [currentUser, setCurrentUser] = useState<{ username: string; role: string } | null>(null)
   const [oidcConfig, setOidcConfig] = useState<OidcConfig | null>(null)
   const [loginUsername, setLoginUsername] = useState('')
+  const [passwordSaved, setPasswordSaved] = useState(false)
+  const [passwordLink, setPasswordLink] = useState(passwordLinkToken)
+  useEffect(() => {
+    const read = () => setPasswordLink(passwordLinkToken())
+    window.addEventListener('hashchange', read)
+    return () => window.removeEventListener('hashchange', read)
+  }, [])
   const [loginPassword, setLoginPassword] = useState('')
   const [loginError, setLoginError] = useState('')
   const [notif, setNotif] = useState<{ message: string; type: 'success' | 'error' } | null>(null)
@@ -366,6 +374,7 @@ function AppInner() {
       }
       setCurrentUser(await response.json())
       setLoginPassword('')
+      setPasswordSaved(false)
       setAuthState('authenticated')
     } catch (error) {
       setLoginError(error instanceof Error ? error.message : 'Accesso non riuscito')
@@ -379,6 +388,21 @@ function AppInner() {
     'admin-users': 'Accessi e chiavi API', 'admin-audit': 'Registro attività',
   }
 
+  if (passwordLink) {
+    return <ChoosePassword key={passwordLink} token={passwordLink} onDone={async username => {
+      // Il codice usato non resta nella cronologia; se era aperta un'altra
+      // sessione si riparte dall'accesso con il nome giusto.
+      window.history.replaceState(null, '', window.location.pathname)
+      if (username) {
+        if (authState === 'authenticated') await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' }).catch(() => null)
+        setLoginUsername(username)
+        setPasswordSaved(true)
+        setAuthState('anonymous')
+      }
+      setPasswordLink('')
+    }} />
+  }
+
   if (authState !== 'authenticated') {
     return <main className={`ermes-app-shell ermes-grid flex min-h-screen items-center justify-center p-6 ${t.bg}`}>
       <div className="grid w-full max-w-5xl overflow-hidden rounded-3xl border border-slate-200 bg-white/90 shadow-2xl shadow-slate-300/50 dark:border-white/10 dark:bg-slate-800 dark:shadow-slate-950/40 ermes-glass lg:grid-cols-[1.05fr_.95fr]">
@@ -388,6 +412,7 @@ function AppInner() {
         </section>
         <form onSubmit={handleLogin} className="flex min-h-136 w-full flex-col justify-center p-7 sm:p-10">
           <div className="mb-8"><div className="mb-6 flex h-10 w-10 items-center justify-center rounded-xl bg-blue-500/10 text-blue-300 lg:hidden"><LockKeyhole className="h-5 w-5" /></div><h2 className="mt-2 text-2xl font-semibold tracking-tight text-slate-900 dark:text-white">Accedi al tuo spazio</h2><p className="mt-2 text-sm leading-6 text-slate-400">Usa le credenziali o il provider SSO della tua organizzazione.</p></div>
+          {passwordSaved && <p role="status" className="mb-5 rounded-lg bg-emerald-500/10 px-3 py-2 text-sm text-emerald-700 dark:text-emerald-300">Password salvata: ora puoi accedere.</p>}
           {authState === 'checking' ? <p className="mt-6 text-sm text-slate-400">Verifica sessione…</p> : <>
             {oidcConfig?.enabled && (
               <div className="mb-6">

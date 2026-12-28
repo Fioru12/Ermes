@@ -603,10 +603,12 @@ descrizione del progetto.
 
 #### C-30 · Invito con link per i nuovi utenti
 
+> Fatto il 28 dicembre 2026, scritto da zero. Test in `tests/test_password_link.py`.
+
 - **Da dove:** AnythingLLM, `server/models/invite.js`: un codice monouso, con
   ruolo e biblioteche già scelti; chi lo apre si sceglie la password.
-- **Ermes oggi.** L'amministratore crea l'account e sceglie la password iniziale
-  (`api/users.py`), quindi la conosce e deve comunicarla.
+- **Ermes prima.** L'amministratore creava l'account e sceglieva la password iniziale
+  (`api/users.py`), quindi la conosceva e doveva comunicarla.
 - **Cosa fare.** Link monouso con scadenza (nel codice letto di AnythingLLM non
   c'è), salvato come impronta e non in chiaro. Chi usa SSO non ne ha bisogno.
 - **Riuso:** idea. **Valore A per le PMI senza SSO · Costo M.**
@@ -684,7 +686,6 @@ nemmeno Onyx a pagamento fa.
 | 11 | C-25 | 5 | Prima del connettore IMAP |
 | sempre | C-26, C-27 | 7 | Piccole PR di pulizia, quando c'è tempo |
 | poi | C-02, C-18, C-10, C-11, C-20 | — | Secondo le misure e le richieste degli utenti pilota |
-| poi | C-30 | — | Utile alle PMI senza SSO, dopo la prima installazione vera |
 | poi | C-31, C-33 | — | Se le chiede un utente pilota; C-33 dopo una misura |
 | decide Nicolò | C-32 | — | Apre una strada senza accesso personale |
 | decide Nicolò | C-28 | 7 | Cambia lo stile dei commenti di tutto il progetto |
