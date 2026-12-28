@@ -30,8 +30,10 @@ class IntegrationsConfig:
     # ---------------------------------------------------------
     # LLM PROVIDER
     # ---------------------------------------------------------
+    # 127.0.0.1 e non localhost: Windows prova prima IPv6, dove Ollama non
+    # ascolta, e ogni connessione nuova aspettava due secondi.
     OLLAMA_HOST: str = field(
-        default_factory=lambda: _env_either("ERMES_OLLAMA_HOST", "OLLAMA_HOST", "http://localhost:11434")
+        default_factory=lambda: _env_either("ERMES_OLLAMA_HOST", "OLLAMA_HOST", "http://127.0.0.1:11434")
     )
     # Il valore predefinito deve essere il modello che la documentazione dice
     # di installare. Fino all'11 settembre 2026 era "llama3.2:latest" mentre

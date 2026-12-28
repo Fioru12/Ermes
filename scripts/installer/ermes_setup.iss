@@ -5,7 +5,7 @@
 ; prepara_pacchetto.py: nessun segreto e nessun dato di chi compila.
 ; La CI lo compila e lo prova (job "installer" e "installer-test").
 ;
-; Installazione silenziosa: Ermes-Setup.exe /VERYSILENT [/AI=estratti|locale]
+; Installazione silenziosa: Ermes-Setup.exe /VERYSILENT [/AI=estratti|locale|qualita]
 ; Senza /AI vale "estratti", l'unica scelta che non usa alcun modello.
 
 #define MyAppName "Ermes Knowledge"
@@ -90,13 +90,16 @@ procedure InitializeWizard;
 begin
   PaginaModello := CreateInputOptionPage(wpSelectTasks,
     'Come deve rispondere Ermes', 'Si può cambiare dal menu Start, con "Cambia come risponde Ermes".',
-    'Scegli una delle tre possibilità:', True, False);
+    'Scegli una delle possibilità:', True, False);
   PaginaModello.Add('Solo estratti: mostra i passaggi con la fonte. Nessun modello, nessun dato esce dal computer.');
   PaginaModello.Add('Modello locale con Ollama: nessun dato esce, ma servono almeno 16 GB di memoria e Ollama già installato.');
   PaginaModello.Add('API pubblica (OpenRouter): i passaggi pertinenti a ogni domanda vengono inviati al fornitore.');
+  PaginaModello.Add('Qualità migliore, con Ollama: capisce anche domande con parole diverse dal testo e controlla le fonti. Più lenta; almeno 16 GB di memoria.');
   if WizardSilent then begin
     if CompareText(ExpandConstant('{param:AI|estratti}'), 'locale') = 0 then
       PaginaModello.SelectedValueIndex := 1
+    else if CompareText(ExpandConstant('{param:AI|estratti}'), 'qualita') = 0 then
+      PaginaModello.SelectedValueIndex := 3
     else
       PaginaModello.SelectedValueIndex := 0;
   end;
@@ -160,7 +163,7 @@ begin
     SuppressibleMsgBox('La cartella scelta contiene già altri file. Scegline una vuota o nuova.', mbError, MB_OK, IDOK);
     Result := False;
   end else if (CurPageID = PaginaModello.ID) and (PaginaModello.SelectedValueIndex < 0) then begin
-    MsgBox('Scegli una delle tre possibilità per continuare.', mbInformation, MB_OK);
+    MsgBox('Scegli una delle possibilità per continuare.', mbInformation, MB_OK);
     Result := False;
   end else if CurPageID = PaginaCloud.ID then begin
     if (Trim(PaginaCloud.Values[0]) = '') or (Trim(PaginaCloud.Values[1]) = '')
@@ -207,6 +210,7 @@ begin
   Esegui('Creazione delle credenziali', 'scripts\provision_local_demo_auth.py --write', SW_HIDE);
   case PaginaModello.SelectedValueIndex of
     1: Scelta := '--modo locale';
+    3: Scelta := '--modo qualita';
     2: Scelta := '--modo cloud --consenso-cloud "--modello=' + Trim(PaginaCloud.Values[1]) + '"';
   else
     Scelta := '--modo estratti';
@@ -217,7 +221,7 @@ begin
   if PaginaModello.SelectedValueIndex = 2 then
     SetEnvironmentVariable('ERMES_SETUP_OPENROUTER_KEY', Trim(PaginaCloud.Values[0]));
   { Con Ollama la finestra resta visibile: scarica un modello di diversi GB. }
-  if PaginaModello.SelectedValueIndex = 1 then
+  if (PaginaModello.SelectedValueIndex = 1) or (PaginaModello.SelectedValueIndex = 3) then
     Esegui('Configurazione del modello', 'scripts\configure_ai.py ' + Scelta, SW_SHOWNORMAL)
   else
     Esegui('Configurazione del modello', 'scripts\configure_ai.py ' + Scelta, SW_HIDE);

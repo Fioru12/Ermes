@@ -733,4 +733,8 @@ Lettura:
 
 Regola di decisione (passo 0.3), astensione >= 0.9 e dirette >= 0.95: dirette **si'**, astensione **no** per una domanda (41 su 46, ne servono 42). **Nessun default cambia.** E' comunque la combinazione migliore misurata su questa suite.
 
-Non misurato: `qwen3.5:9b` con il reranker `bge-reranker-v2-m3`, i tempi senza scheda grafica, i documenti di un'azienda vera. Il corpus e le domande sono scritti da noi.
+Senza scheda grafica (Ollama forzato sul processore, Ryzen 9 7900X a 12 core), il solo controllo di tre passaggi costa 4,2 s con il 9B e 3,3 s con il 4B (mediana di 4 domande). Un PC da ufficio sara' piu' lento, di quanto non e' misurato.
+
+Dal 28 dicembre gli installatori offrono questa combinazione come scelta esplicita ("Qualita' migliore", `scripts/configure_ai.py --modo qualita`). Il default resta senza modelli.
+
+Non misurato: `qwen3.5:9b` con il reranker `bge-reranker-v2-m3`, i documenti di un'azienda vera. Il corpus e le domande sono scritti da noi.

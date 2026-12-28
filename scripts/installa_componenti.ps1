@@ -10,7 +10,7 @@
 # non dalla riga di comando, visibile agli altri utenti.
 param(
     [Parameter(Mandatory = $true)][string]$Python,
-    [Parameter(Mandatory = $true)][ValidateSet("estratti", "locale", "cloud")][string]$Modo,
+    [Parameter(Mandatory = $true)][ValidateSet("estratti", "locale", "cloud", "qualita")][string]$Modo,
     [switch]$Verifica,
     [switch]$ConsensoCloud,
     [switch]$Docker,

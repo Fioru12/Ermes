@@ -2,6 +2,16 @@
 
 Registro leggibile del lavoro su questo progetto. Per i finding tecnici completi, [docs/AUDIT_2026-08-19.md](docs/AUDIT_2026-08-19.md) e [docs/CODE_REVIEW.md](docs/CODE_REVIEW.md). La roadmap per fasi e il registro delle sessioni (`ROADMAP_V2.md`, `WORK_PROGRESS.md`) sono stati tolti dall'albero pubblico il 18 settembre 2026: la cronologia Git li conserva.
 
+## 2026-12-28 — Due secondi in meno per ogni chiamata a Ollama su Windows
+
+Senza `OLLAMA_HOST` nel `.env`, Ermes cercava Ollama su `localhost`: Windows prova prima IPv6, dove Ollama non ascolta, e ogni connessione nuova perdeva circa due secondi. Ora il valore predefinito e' `127.0.0.1`. Una risposta con vettori e verifica 9B, sul PC di prova, passa da 8,1 a 4,6 secondi con il modello sul processore; con il modello sulla scheda grafica ne impiega circa 1. Chi ha un `.env` creato da `.env.example` usava gia' `127.0.0.1`.
+
+## 2026-12-28 — Scelta "Qualita' migliore" negli installatori
+
+Chi sceglieva Ollama non arrivava mai alla configurazione migliore misurata: i vettori restavano spenti e la verifica usava il modello piccolo, che scarta molte risposte giuste. Ora l'installer, il setup grafico e la voce del menu Start offrono "Qualita' migliore": vettori e verifica con `qwen3.5:9b` (152 domande su 178, contro 109). Servono 16 GB di memoria: con meno viene impostato il modello locale semplice, con un avviso. La verifica attivata da sola usa ora lo stesso modello che risponde.
+
+Tornando a "solo estratti" i vettori si spengono. Nessuna scelta e' preselezionata.
+
 ## 2026-12-28 — La risposta dice quando non e' stata controllata
 
 Con la verifica delle fonti accesa e Ollama spento, Ermes rispondeva senza controllo e chi leggeva non lo sapeva: il server lo segnalava, l'interfaccia lo ignorava. Ora un avviso compare sopra la risposta, nelle conversazioni riaperte, nelle esportazioni, in Slack, Teams e Telegram, e nel campo `notices` di MCP e webhook. Lo stesso vale per la ricerca per significato quando il modello non risponde. Chi tiene queste funzioni spente non vede niente.

@@ -233,7 +233,7 @@ Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase
                 </Border>
 
                 <CheckBox x:Name="CheckAiVerify" IsEnabled="False" Foreground="White" FontSize="13" Margin="4,4,0,0">
-                    <TextBlock Text="Attiva la verifica dell'evidenza: scarta i passaggi che non rispondono davvero alla domanda. Costa una chiamata al modello per passaggio e scarta anche alcune risposte giuste." TextWrapping="Wrap" Margin="4,0,0,0"/>
+                    <TextBlock x:Name="TxtAiVerify" Text="Attiva la verifica dell'evidenza: scarta i passaggi che non rispondono davvero alla domanda. Costa una chiamata al modello per passaggio e scarta anche alcune risposte giuste." TextWrapping="Wrap" Margin="4,0,0,0"/>
                 </CheckBox>
                 <TextBlock x:Name="TxtAiAdvice" Text="Scegli una delle tre opzioni per continuare." FontSize="12" Foreground="#38BDF8" Margin="4,8,0,0" TextWrapping="Wrap"/>
             </StackPanel>
@@ -452,6 +452,13 @@ function Update-AiChoice {
     # La verifica richiede un modello: con "solo estratti" non c'e'.
     $CheckAiVerify.IsEnabled = ($cloud -or $local)
     if (-not ($cloud -or $local)) { $CheckAiVerify.IsChecked = $false }
+    # In locale la casella accende la combinazione misurata (modo "qualita"):
+    # ricerca per significato e verifica insieme.
+    $TxtAiVerify.Text = if ($local) {
+        "Qualita' migliore: capisce anche domande con parole diverse dal testo e controlla le fonti. Risposte piu' lente; servono almeno 16 GB di memoria."
+    } else {
+        "Attiva la verifica dell'evidenza: scarta i passaggi che non rispondono davvero alla domanda. Costa una chiamata al modello per passaggio e scarta anche alcune risposte giuste."
+    }
 
     if ($local) {
         $ram = Get-RamGb
@@ -559,9 +566,11 @@ function Start-InstallationProcess {
     $TxtInstallStatus.Foreground = [System.Windows.Media.BrushConverter]::new().ConvertFromString("#38BDF8")
 
     $modo = if ($RadioAiCloud.IsChecked) { "cloud" } elseif ($RadioAiLocal.IsChecked) { "locale" } else { "estratti" }
+    $qualita = $modo -eq "locale" -and $CheckAiVerify.IsChecked
+    if ($qualita) { $modo = "qualita" }
     $python = (Get-PythonStatus).Cmd
     $argomenti = "-NoProfile -ExecutionPolicy Bypass -File `"$PSScriptRoot\installa_componenti.ps1`" -Python `"$python`" -Modo $modo"
-    if ($CheckAiVerify.IsChecked) { $argomenti += " -Verifica" }
+    if ($CheckAiVerify.IsChecked -and -not $qualita) { $argomenti += " -Verifica" }
     if ($modo -eq "cloud") { $argomenti += " -ConsensoCloud" }
     if ($RadioDocker.IsChecked) { $argomenti += " -Docker" }
     if ($CheckDesktopShortcut.IsChecked) { $argomenti += " -Collegamento" }

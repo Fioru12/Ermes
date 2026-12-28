@@ -25,6 +25,7 @@ def test_excerpts_only_needs_no_model_and_turns_cloud_and_verification_off():
         "ERMES_LIBRARY_ASSISTANT_MODE": "evidence_only",
         "ERMES_LIBRARY_CLOUD_CONSENT": "0",
         "ERMES_EVIDENCE_VERIFIER": "0",
+        "ERMES_LIBRARY_SEMANTIC_SEARCH": "0",
     }
     assert da_scaricare == []
     assert avvisi, "chi chiede la verifica senza modello deve sapere che non e' stata attivata"
@@ -62,12 +63,40 @@ def test_verification_is_off_unless_asked_for():
         assert variabili["ERMES_EVIDENCE_VERIFIER"] == "0", modo
 
 
-def test_local_verification_adds_the_small_model_once():
-    variabili, _, da_scaricare = piano("locale", verifica=True, ram_gb=8, ollama=True)
+@pytest.mark.parametrize("ram", [8, 32])
+def test_local_verification_uses_the_model_that_answers(ram):
+    """Due modelli diversi occuperebbero piu' memoria, e il piccolo scarta risposte giuste."""
+    variabili, _, da_scaricare = piano("locale", verifica=True, ram_gb=ram, ollama=True)
 
     assert variabili["ERMES_EVIDENCE_VERIFIER"] == "1"
-    assert variabili["ERMES_EVIDENCE_VERIFIER_MODEL"] == configure_ai.MODELLO_VERIFICA_LOCALE
-    assert da_scaricare.count(configure_ai.MODELLO_VERIFICA_LOCALE) == 1
+    assert variabili["ERMES_EVIDENCE_VERIFIER_MODEL"] == variabili["ERMES_DEFAULT_MODEL_ID"]
+    assert da_scaricare == [variabili["ERMES_DEFAULT_MODEL_ID"]]
+
+
+def test_best_quality_is_the_measured_combination():
+    variabili, avvisi, da_scaricare = piano("qualita", ram_gb=15.7, ollama=True)
+
+    assert variabili == {
+        "ERMES_LIBRARY_ASSISTANT_MODE": "local_ollama",
+        "ERMES_LIBRARY_CLOUD_CONSENT": "0",
+        "ERMES_LIBRARY_SEMANTIC_SEARCH": "1",
+        "ERMES_EMBED_MODEL_ID": "embeddinggemma:latest",
+        "ERMES_EVIDENCE_VERIFIER": "1",
+        "ERMES_EVIDENCE_VERIFIER_MODEL": "qwen3.5:9b",
+        "ERMES_DEFAULT_MODEL_ID": "qwen3.5:9b",
+    }
+    assert da_scaricare == ["embeddinggemma:latest", "qwen3.5:9b"]
+    assert avvisi == []
+
+
+def test_best_quality_on_a_small_machine_falls_back_and_says_so():
+    """Vettori senza un verificatore capace citano quasi sempre qualcosa: meglio niente."""
+    variabili, avvisi, da_scaricare = piano("qualita", ram_gb=8, ollama=True)
+
+    assert variabili["ERMES_LIBRARY_SEMANTIC_SEARCH"] == "0"
+    assert variabili["ERMES_EVIDENCE_VERIFIER"] == "0"
+    assert da_scaricare == [configure_ai.MODELLO_LOCALE_PICCOLO]
+    assert "16 GB" in avvisi[0]
 
 
 @pytest.mark.parametrize(
