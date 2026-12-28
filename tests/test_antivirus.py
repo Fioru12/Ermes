@@ -199,7 +199,7 @@ def test_connector_sync_blocked_by_antivirus(tmp_path: Path, monkeypatch):
                 last_modified="2026-09-19T00:00:00Z",
             )
         ]
-        with patch("core.connectors.local_folder.LocalFolderConnector.fetch_documents", return_value=docs):
+        with patch("core.connectors.local_folder.LocalFolderConnector.iter_documents", return_value=iter(docs)):
 
             def _mock_scan(content: bytes, filename: str = "", actor: str = ""):
                 from core.antivirus import ScanResult

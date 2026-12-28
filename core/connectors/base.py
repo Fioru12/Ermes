@@ -6,9 +6,14 @@ Base abstractions for Enterprise Cloud Connectors in Ermes.
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
+from collections.abc import Iterator
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from typing import Any
+
+
+class ConnectorFetchError(RuntimeError):
+    """L'origine non si e' letta per niente: accesso scaduto, indirizzo sbagliato, rete assente."""
 
 
 @dataclass(frozen=True)
@@ -26,6 +31,11 @@ class RemoteDocument:
     # documento resta al proprietario e agli amministratori. Vedi
     # core/connector_ingest.py.
     allowed_principals: tuple[str, ...] | None = None
+    # Versione del file all'origine; vuota se il connettore non la conosce.
+    version: str = ""
+    # Vero: contenuto non riletto (stessa versione gia' importata, o download non
+    # riuscito). `content` e' vuoto e contano solo i permessi.
+    unchanged: bool = False
 
 
 @dataclass(frozen=True)
@@ -72,6 +82,8 @@ class BaseConnector(ABC):
         # elencato tutta l'origine. None: il connettore non lo sa, e i file
         # spariti dall'origine non vengono tolti dopo una scansione completa.
         self.listing: ListingReport | None = None
+        # File non letti nell'ultima scansione completa, da mostrare a chi sincronizza.
+        self.errors: list[str] = []
 
     def source_key(self) -> str:
         """Identifica l'origine (quale cartella, quale bucket) dentro una biblioteca.
@@ -84,6 +96,10 @@ class BaseConnector(ABC):
         """
         return self.__class__.__name__
 
+    def legacy_source_key(self) -> str | None:
+        """La chiave usata da versioni precedenti, se era diversa."""
+        return None
+
     @abstractmethod
     def test_connection(self) -> tuple[bool, str]:
         """Verify authentication and reachability to the remote source."""
@@ -93,6 +109,15 @@ class BaseConnector(ABC):
     def fetch_documents(self) -> list[RemoteDocument]:
         """Fetch updated documents from the remote source."""
         pass
+
+    def iter_documents(self, known_versions: dict[str, str] | None = None) -> Iterator[RemoteDocument]:
+        """Come fetch_documents, ma un documento alla volta.
+
+        `known_versions` (id remoto -> versione importata) permette di non
+        riscaricare i file non cambiati. `listing` e' valorizzato gia' al
+        ritorno, prima di leggere il primo documento.
+        """
+        return iter(self.fetch_documents())
 
     def fetch_delta(self, delta_token: str | None = None) -> DeltaSyncResult:
         """Fetch incremental changes (new/updated documents and deleted document ids) since delta_token.

@@ -14,9 +14,9 @@ from pydantic import BaseModel, Field
 from api.auth import _require_role
 from api.libraries import _reject_source_path_inside_app, _require_library_owner_or_admin, get_library_store
 from config import cfg
-from core.connector_ingest import import_remote_document, prune_missing_documents, remove_remote_documents
+from core.connector_ingest import sync_connector as sync_connector_documents
 from core.connectors import registry
-from core.connectors.base import BaseConnector
+from core.connectors.base import BaseConnector, ConnectorFetchError
 from core.governance import append_audit
 from core.library_store import LibraryAccessError, LibraryNotFoundError, LibraryStore
 from core.storage_provider import get_storage_provider
@@ -102,47 +102,9 @@ def sync_connector(
     connector = _build_connector(request.type, request.config)
 
     try:
-        remote_docs = connector.fetch_documents()
-        imported = 0
-        skipped_duplicates = 0
-        errors: list[str] = []
-
-        storage_provider = get_storage_provider()
-        # Prima si tolgono i file spariti, poi si importano quelli nuovi: un file
-        # rinominato con lo stesso contenuto altrimenti risulterebbe un duplicato
-        # del documento con il nome vecchio, che resterebbe al posto suo.
-        deleted_count = prune_missing_documents(store, request.target_library_id, connector, storage_provider)
-        known_hashes = store.content_hash_index(request.target_library_id)
-
-        from core.antivirus import AntivirusScanError, scan_document
-
-        for rdoc in remote_docs:
-            try:
-                try:
-                    scan_res = scan_document(rdoc.content, filename=rdoc.name, actor=str(_auth.get("username", "")))
-                    if not scan_res.is_clean:
-                        virus = scan_res.virus_name or "minaccia rilevata"
-                        _logger.warning("Antivirus ha bloccato il documento remoto %s: %s", rdoc.name, virus)
-                        errors.append(f"{rdoc.name}: File malevolo bloccato ({virus})")
-                        continue
-                except AntivirusScanError as scan_err:
-                    _logger.error("Servizio antivirus non disponibile durante la sincronizzazione connettore: %s", scan_err)
-                    errors.append(f"{rdoc.name}: Servizio antivirus non disponibile ({scan_err})")
-                    continue
-
-                if (
-                    import_remote_document(
-                        store, request.target_library_id, rdoc, known_hashes, storage_provider, connector.source_key()
-                    )
-                    == "duplicate"
-                ):
-                    skipped_duplicates += 1
-                    continue
-                imported += 1
-
-            except Exception as e:
-                _logger.warning("Errore importazione documento remoto %s: %s", rdoc.name, e)
-                errors.append(f"{rdoc.name}: {e}")
+        report = sync_connector_documents(
+            store, request.target_library_id, connector, get_storage_provider(), actor=str(_auth.get("username", ""))
+        )
 
         append_audit(
             cfg.AUDIT_FILE,
@@ -151,22 +113,24 @@ def sync_connector(
             {
                 "connector_type": request.type,
                 "library_id": request.target_library_id,
-                "imported": imported,
-                "deleted": deleted_count,
-                "skipped_duplicates": skipped_duplicates,
-                "total_found": len(remote_docs),
+                "imported": report.imported,
+                "deleted": report.deleted,
+                "skipped_duplicates": report.duplicates,
+                "total_found": report.found,
             },
         )
 
         return {
             "ok": True,
-            "imported_count": imported,
-            "deleted_count": deleted_count,
-            "skipped_duplicates": skipped_duplicates,
-            "total_found": len(remote_docs),
-            "errors": errors,
+            "imported_count": report.imported,
+            "deleted_count": report.deleted,
+            "skipped_duplicates": report.duplicates,
+            "total_found": report.found,
+            "errors": report.errors,
         }
 
+    except ConnectorFetchError as e:
+        raise HTTPException(status_code=502, detail=str(e)) from e
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Errore sincronizzazione connettore: {e}") from e
 
@@ -192,46 +156,15 @@ def sync_connector_delta(
     connector = _build_connector(request.type, request.config)
 
     try:
-        delta_res = connector.fetch_delta(request.delta_token)
-        imported = 0
-        skipped_duplicates = 0
-        errors: list[str] = list(delta_res.errors)
-
-        storage_provider = get_storage_provider()
-
-        # Rimozione dei documenti cancellati alla sorgente remota. Si cerca
-        # per id remoto collegato, mai per nome file: un caricamento manuale
-        # con lo stesso nome non va toccato.
-        deleted_count = remove_remote_documents(
+        report = sync_connector_documents(
             store,
             request.target_library_id,
-            connector.source_key(),
-            list(delta_res.deleted_document_ids),
-            storage_provider,
+            connector,
+            get_storage_provider(),
+            actor=str(_auth.get("username", "")),
+            incremental=True,
+            delta_token=request.delta_token,
         )
-        # Connettori senza delta nativo: il delta e' una scansione completa.
-        # Prima si tolgono i file spariti, poi si importano quelli nuovi: un file
-        # rinominato con lo stesso contenuto altrimenti risulterebbe un duplicato
-        # del documento con il nome vecchio, che resterebbe al posto suo.
-        deleted_count += prune_missing_documents(store, request.target_library_id, connector, storage_provider)
-        known_hashes = store.content_hash_index(request.target_library_id)
-
-        # Inserimento / Aggiornamento documenti nuovi o modificati
-        for rdoc in delta_res.updated_documents:
-            try:
-                if (
-                    import_remote_document(
-                        store, request.target_library_id, rdoc, known_hashes, storage_provider, connector.source_key()
-                    )
-                    == "duplicate"
-                ):
-                    skipped_duplicates += 1
-                    continue
-                imported += 1
-            except Exception as e:
-                _logger.warning("Errore importazione delta documento %s: %s", rdoc.name, e)
-                errors.append(f"{rdoc.name}: {e}")
-
 
         append_audit(
             cfg.AUDIT_FILE,
@@ -240,22 +173,24 @@ def sync_connector_delta(
             {
                 "connector_type": request.type,
                 "library_id": request.target_library_id,
-                "imported": imported,
-                "deleted": deleted_count,
-                "skipped_duplicates": skipped_duplicates,
-                "next_delta_token": delta_res.next_delta_token,
+                "imported": report.imported,
+                "deleted": report.deleted,
+                "skipped_duplicates": report.duplicates,
+                "next_delta_token": report.next_delta_token,
             },
         )
 
         return {
             "ok": True,
-            "imported_count": imported,
-            "deleted_count": deleted_count,
-            "skipped_duplicates": skipped_duplicates,
-            "next_delta_token": delta_res.next_delta_token,
-            "errors": errors,
+            "imported_count": report.imported,
+            "deleted_count": report.deleted,
+            "skipped_duplicates": report.duplicates,
+            "next_delta_token": report.next_delta_token,
+            "errors": report.errors,
         }
 
+    except ConnectorFetchError as e:
+        raise HTTPException(status_code=502, detail=str(e)) from e
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Errore sincronizzazione incrementale: {e}") from e
 

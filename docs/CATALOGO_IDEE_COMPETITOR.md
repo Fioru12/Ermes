@@ -483,9 +483,12 @@ Valore e costo: **A** alto, **M** medio, **B** basso.
   Esteso lo stesso giorno alle cartelle registrate come fonti, e ai file
   rinominati con lo stesso contenuto (i file spariti si tolgono prima di
   importare i nuovi).
-  Restano: Confluence, e i documenti importati prima della correzione.
+  Restano i documenti importati prima della correzione (Confluence: fatto il 28 dicembre 2026).
 
 #### C-23 · Aggiornare i permessi senza riscaricare i file
+
+> Fatto il 28 dicembre 2026 per tutti i connettori a elenco (`remote_version`),
+> scritto da zero. Test in `tests/test_connector_reliability.py`.
 
 - **Da dove:** Onyx, `SlimConnectorWithPermSync` in `interfaces.py`: elenco
   di identificativi **con i permessi**, senza il contenuto. L'implementazione
@@ -500,6 +503,9 @@ Valore e costo: **A** alto, **M** medio, **B** basso.
 - **Valore M · Costo M.**
 
 #### C-24 · Riprendere una sincronizzazione interrotta e rispettare i limiti delle API
+
+> Fatto il 28 dicembre 2026 (`core/connectors/listing.py`), scritto da zero.
+> Provato con servizi simulati, non ancora con quelli veri.
 
 - **Da dove:** Onyx, `interfaces.py`: `CheckpointedConnector` (riprende da
   dove si era fermato) e `SourceApiLimiter` (rallenta quando la fonte risponde

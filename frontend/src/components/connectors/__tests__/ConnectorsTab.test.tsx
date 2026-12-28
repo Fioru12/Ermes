@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { ThemeProvider } from '../../../hooks/useTheme'
 import ConnectorsTab from '../ConnectorsTab'
@@ -47,6 +47,34 @@ describe('ConnectorsTab', () => {
     await waitFor(() => {
       expect(screen.getByText('Microsoft 365 (SharePoint / OneDrive)')).toBeInTheDocument()
       expect(screen.getByText(/Attivo — 3 sorgenti monitorate/)).toBeInTheDocument()
+    })
+  })
+
+  it('says how many files were imported and which ones were not', async () => {
+    vi.mocked(fetch).mockImplementation(async (input: RequestInfo | URL) => {
+      const url = String(input)
+      if (url === '/api/libraries') {
+        return { ok: true, json: async () => ({ items: [{ id: 'lib-1', name: 'HR Policy' }] }) } as any
+      }
+      if (url === '/api/connectors/sync') {
+        return {
+          ok: true,
+          json: async () => ({ imported_count: 3, skipped_duplicates: 1, errors: ['rotto.docx: illeggibile'] }),
+        } as any
+      }
+      return { ok: false, json: async () => ({}) } as any
+    })
+    renderWithTheme(<ConnectorsTab showNotif={showNotif} />)
+    await screen.findByText('HR Policy (lib-1)')
+
+    fireEvent.change(screen.getByLabelText('Percorso della cartella (locale o di rete)'), { target: { value: 'C:/nas' } })
+    fireEvent.click(screen.getAllByRole('button', { name: 'Sincronizza ora' })[0])
+
+    await waitFor(() => {
+      expect(showNotif).toHaveBeenCalledWith(
+        '3 documenti nuovi, 1 già presenti. 1 problemi: rotto.docx: illeggibile',
+        'error',
+      )
     })
   })
 })

@@ -240,77 +240,42 @@ def run_schedule_sync(schedule_id: str, store: LibraryStore) -> dict[str, Any]:
         raise ValueError(f"Schedule {schedule_id} non trovato")
 
     from api.connectors import _build_connector
-    from core.connector_ingest import import_remote_document, prune_missing_documents, remove_remote_documents
+    from core.connector_ingest import sync_connector
     from core.storage_provider import get_storage_provider
 
     _logger.info("Avvio sincronizzazione schedulata per %s (%s)", schedule.name, schedule.connector_type)
-    connector = _build_connector(schedule.connector_type, schedule.config)
-    storage_provider = get_storage_provider()
-    source_key = connector.source_key()
+    incremental = bool(schedule.next_delta_token)
 
     try:
-        if schedule.next_delta_token:
-            delta_res = connector.fetch_delta(schedule.next_delta_token)
-            deleted_count = remove_remote_documents(
-                store, schedule.target_library_id, source_key, list(delta_res.deleted_document_ids), storage_provider
-            )
-            # Prima si tolgono i file spariti, poi si importano quelli nuovi: un file
-            # rinominato con lo stesso contenuto altrimenti risulterebbe un duplicato
-            # del documento con il nome vecchio, che resterebbe al posto suo.
-            deleted_count += prune_missing_documents(store, schedule.target_library_id, connector, storage_provider)
-            known_hashes = store.content_hash_index(schedule.target_library_id)
-            imported_count = 0
-            for doc in delta_res.updated_documents:
-                if (
-                    import_remote_document(
-                        store, schedule.target_library_id, doc, known_hashes, storage_provider, source_key
-                    )
-                    == "duplicate"
-                ):
-                    continue
-                imported_count += 1
-
-
-            sched_store.update_sync_result(
-                schedule_id=schedule.id,
-                status="success",
-                items_count=imported_count,
-                next_delta_token=delta_res.next_delta_token,
-                error_message=None,
-            )
-            return {
-                "ok": True,
-                "mode": "delta",
-                "imported": imported_count,
-                "deleted": deleted_count,
-                "next_delta_token": delta_res.next_delta_token,
-            }
-        else:
-            docs = connector.fetch_documents()
-            # Prima si tolgono i file spariti, poi si importano quelli nuovi: un file
-            # rinominato con lo stesso contenuto altrimenti risulterebbe un duplicato
-            # del documento con il nome vecchio, che resterebbe al posto suo.
-            deleted_count = prune_missing_documents(store, schedule.target_library_id, connector, storage_provider)
-            known_hashes = store.content_hash_index(schedule.target_library_id)
-            imported_count = 0
-            for doc in docs:
-                if (
-                    import_remote_document(
-                        store, schedule.target_library_id, doc, known_hashes, storage_provider, source_key
-                    )
-                    == "duplicate"
-                ):
-                    continue
-                imported_count += 1
-
-            sched_store.update_sync_result(
-                schedule_id=schedule.id,
-                status="success",
-                items_count=imported_count,
-                next_delta_token=None,
-                error_message=None,
-            )
-            return {"ok": True, "mode": "full", "imported": imported_count, "deleted": deleted_count}
+        report = sync_connector(
+            store,
+            schedule.target_library_id,
+            _build_connector(schedule.connector_type, schedule.config),
+            get_storage_provider(),
+            actor="connector_scheduler",
+            incremental=incremental,
+            delta_token=schedule.next_delta_token,
+        )
+        # "partial": qualcosa e' entrato, ma chi guarda deve sapere cosa manca.
+        error_message = None
+        if report.errors:
+            others = len(report.errors) - 3
+            error_message = "; ".join(report.errors[:3]) + (f"; e altri {others}" if others > 0 else "")
+        sched_store.update_sync_result(
+            schedule_id=schedule.id,
+            status="partial" if report.errors else "success",
+            items_count=report.imported,
+            next_delta_token=report.next_delta_token,
+            error_message=error_message,
+        )
+        result = {
+            "ok": True,
+            "mode": "delta" if incremental else "full",
+            "imported": report.imported,
+            "deleted": report.deleted,
+            "errors": report.errors,
+        }
+        return result | {"next_delta_token": report.next_delta_token} if incremental else result
 
     except Exception as e:
         _logger.exception("Fallimento sincronizzazione per schedule %s: %s", schedule_id, e)

@@ -10,6 +10,7 @@ import pytest
 from core.connector_ingest import import_remote_document, resolve_principals
 from core.connectors.base import RemoteDocument
 from core.connectors.google_drive import GoogleDriveConnector, drive_permissions_to_principals
+from core.connectors.listing import RemoteFile
 from core.connectors.microsoft_graph import MicrosoftGraphConnector, graph_permissions_to_principals
 from core.library_store import LibraryStore
 
@@ -178,4 +179,4 @@ def test_drive_files_carry_who_can_see_them(monkeypatch):
 def test_inheritance_can_be_turned_off_explicitly(monkeypatch):
     connettore = GoogleDriveConnector({"access_token": "token", "inherit_permissions": False})
 
-    assert connettore._file_principals(None, {}, "1") is None  # type: ignore[arg-type]
+    assert connettore._principals(RemoteFile("1", "a.md", "", "", "")) is None

@@ -95,7 +95,10 @@ def real_store(tmp_path, monkeypatch):
 def _connector(**methods):
     connector = MagicMock()
     connector.source_key.return_value = "test-source"
+    connector.legacy_source_key.return_value = None
     connector.listing = None
+    connector.errors = []
+    connector.iter_documents.side_effect = lambda known: iter(connector.fetch_documents())
     for name, value in methods.items():
         getattr(connector, name).return_value = value
     return connector

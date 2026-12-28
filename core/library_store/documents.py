@@ -204,11 +204,15 @@ class DocumentsMixin(StoreBase):
             ).fetchall()
         return {row["content_hash"]: row["id"] for row in rows}
 
-    def link_remote_document(self, library_id: str, source_key: str, remote_id: str, document_id: str) -> str | None:
+    def link_remote_document(
+        self, library_id: str, source_key: str, remote_id: str, document_id: str, version: str = ""
+    ) -> str | None:
         """Registra che `remote_id` dell'origine `source_key` e' il documento `document_id`.
 
         Restituisce l'id del documento a cui il file remoto era collegato
         prima, se era un altro: e' la versione vecchia di un file modificato.
+        `version` e' la versione del file all'origine: se non cambia, la volta
+        dopo non serve riscaricarlo.
         """
         with self._lock, self._connection() as connection:
             row = connection.execute(
@@ -217,15 +221,50 @@ class DocumentsMixin(StoreBase):
             ).fetchone()
             connection.execute(
                 """
-                INSERT INTO connector_documents (library_id, source_key, remote_id, document_id, updated_at)
-                VALUES (?, ?, ?, ?, ?)
+                INSERT INTO connector_documents
+                    (library_id, source_key, remote_id, document_id, updated_at, remote_version)
+                VALUES (?, ?, ?, ?, ?, ?)
                 ON CONFLICT (library_id, source_key, remote_id)
-                DO UPDATE SET document_id = excluded.document_id, updated_at = excluded.updated_at
+                DO UPDATE SET document_id = excluded.document_id, updated_at = excluded.updated_at,
+                    remote_version = excluded.remote_version
                 """,
-                (library_id, source_key, remote_id, document_id, self._timestamp()),
+                (library_id, source_key, remote_id, document_id, self._timestamp(), version),
             )
         previous = str(row["document_id"]) if row else None
         return previous if previous and previous != document_id else None
+
+    def remote_versions(self, library_id: str, source_key: str) -> dict[str, str]:
+        """Id remoto -> versione importata, per i file di cui la si conosce."""
+        with self._connection() as connection:
+            rows = connection.execute(
+                "SELECT remote_id, remote_version FROM connector_documents "
+                "WHERE library_id = ? AND source_key = ? AND remote_version <> ''",
+                (library_id, source_key),
+            ).fetchall()
+        return {str(row["remote_id"]): str(row["remote_version"]) for row in rows}
+
+    def adopt_remote_documents(self, library_id: str, old_key: str, new_key: str, remote_ids: list[str]) -> None:
+        """Passa a `new_key` i collegamenti scritti quando l'origine aveva un'altra chiave.
+
+        Solo i file che l'origine contiene davvero: la chiave vecchia poteva
+        essere condivisa da due cartelle diverse.
+        """
+        with self._lock, self._connection() as connection:
+            old = connection.execute(
+                "SELECT remote_id FROM connector_documents WHERE library_id = ? AND source_key = ?",
+                (library_id, old_key),
+            ).fetchall()
+            for remote_id in {str(row["remote_id"]) for row in old} & set(remote_ids):
+                connection.execute(
+                    """
+                    UPDATE connector_documents SET source_key = ?
+                    WHERE library_id = ? AND source_key = ? AND remote_id = ? AND NOT EXISTS (
+                        SELECT 1 FROM connector_documents c
+                        WHERE c.library_id = ? AND c.source_key = ? AND c.remote_id = ?
+                    )
+                    """,
+                    (new_key, library_id, old_key, remote_id, library_id, new_key, remote_id),
+                )
 
     def remote_document(self, library_id: str, source_key: str, remote_id: str) -> str | None:
         """Id del documento collegato al file remoto, se c'e'."""
