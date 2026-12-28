@@ -2,6 +2,12 @@
 
 Registro leggibile del lavoro su questo progetto. Per i finding tecnici completi, [docs/AUDIT_2026-08-19.md](docs/AUDIT_2026-08-19.md) e [docs/CODE_REVIEW.md](docs/CODE_REVIEW.md). La roadmap per fasi e il registro delle sessioni (`ROADMAP_V2.md`, `WORK_PROGRESS.md`) sono stati tolti dall'albero pubblico il 18 settembre 2026: la cronologia Git li conserva.
 
+## 2026-12-28 — Ognuno sceglie la propria password
+
+Creando un account senza password iniziale, l'amministratore riceve un link da mandare alla persona, che la password se la sceglie da sola. Prima l'amministratore conosceva la password di tutti. Lo stesso link serve a chi l'ha dimenticata ("Link per la password" in Accessi e chiavi API).
+
+Il link vale una volta sola e 72 ore. Sul disco resta solo la sua impronta, e il codice sta nella parte dell'indirizzo che il browser non manda al server. Una password impostata a mano, un link piu' nuovo o un account disattivato lo annullano; usarlo chiude le sessioni aperte. L'amministratore iniziale resta gestito dalla configurazione. Voce C-30 del catalogo.
+
 ## 2026-12-28 — A chi rivolgersi quando la risposta non c'e'
 
 Ogni biblioteca puo' avere un proprio consiglio per quando Ermes non trova la risposta, per esempio "Scrivi all'ufficio del personale" (pagina Biblioteche, "Quando la risposta non c'e'"). La frase che dichiara di non aver trovato evidenza resta sempre. Il testo segue la biblioteca nell'esportazione. Voce C-12 del catalogo.

@@ -14,7 +14,7 @@ import secrets
 import socket
 import tempfile
 import threading
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -529,6 +529,69 @@ def validate_password_strength(password: str) -> tuple[bool, str]:
     return True, ""
 
 
+PASSWORD_LINK_HOURS = 72
+
+
+def _drop_password_link(user: dict) -> None:
+    user.pop("password_link_hash", None)
+    user.pop("password_link_expires", None)
+
+
+def _user_for_password_link(data: dict, token: str) -> dict | None:
+    """L'account attivo a cui appartiene il link, se il link e' ancora valido."""
+    digest = hashlib.sha256(token.encode("utf-8")).hexdigest()
+    for user in data["users"]:
+        if not hmac.compare_digest(str(user.get("password_link_hash", "")), digest):
+            continue
+        try:
+            expires = datetime.fromisoformat(str(user.get("password_link_expires", "")))
+        except ValueError:
+            return None
+        return user if user.get("active", True) and expires > datetime.now(UTC) else None
+    return None
+
+
+def create_password_link(users_file: str, username: str) -> tuple[str, str] | None:
+    """(codice, scadenza) con cui la persona si sceglie la password da sola.
+
+    Si salva solo l'impronta del codice: chi legge il file degli utenti o un
+    backup non puo' usarlo. Un link nuovo annulla il precedente. None se
+    l'account non esiste o e' disattivato.
+    """
+    with _users_lock, _get_users_lock(users_file):
+        data = _load_users(users_file)
+        user = next((u for u in data["users"] if u.get("username") == username), None)
+        if user is None or not user.get("active", True):
+            return None
+        token = secrets.token_urlsafe(32)
+        expires = (datetime.now(UTC) + timedelta(hours=PASSWORD_LINK_HOURS)).isoformat()
+        user["password_link_hash"] = hashlib.sha256(token.encode("utf-8")).hexdigest()
+        user["password_link_expires"] = expires
+        _save_users(users_file, data)
+        return token, expires
+
+
+def password_link_username(users_file: str, token: str) -> str | None:
+    """Di chi e' il link, senza consumarlo. None se non vale."""
+    user = _user_for_password_link(_load_users(users_file), token)
+    return str(user["username"]) if user else None
+
+
+def use_password_link(users_file: str, token: str, password: str) -> str | None:
+    """Imposta la password e consuma il link, in un solo passo sotto lock."""
+    with _users_lock, _get_users_lock(users_file):
+        data = _load_users(users_file)
+        user = _user_for_password_link(data, token)
+        if user is None:
+            return None
+        user["salt"] = ""
+        user["password_hash"] = _new_password_hash(password)
+        user["updated_at"] = datetime.now(UTC).isoformat()
+        _drop_password_link(user)
+        _save_users(users_file, data)
+        return str(user["username"])
+
+
 def create_or_update_user(
     users_file: str,
     username: str,
@@ -556,6 +619,9 @@ def create_or_update_user(
             user["password_hash"] = _new_password_hash(password)
         else:
             user.setdefault("salt", "")
+        if password or not active:
+            # Password decisa altrove o accesso spento: il link in giro non vale piu'.
+            _drop_password_link(user)
         user["updated_at"] = datetime.now(UTC).isoformat()
         _save_users(users_file, data)
 
