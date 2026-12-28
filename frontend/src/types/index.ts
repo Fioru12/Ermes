@@ -10,6 +10,9 @@ export interface Message {
   // raffinamento e' stata riscritta con la conversazione. Va mostrata: chi
   // legge deve poter vedere cosa e' stato chiesto ai documenti.
   searchedAs?: string | null
+  // Funzioni accese che questa volta non hanno risposto (verifica delle fonti,
+  // ricerca per significato). Il testo arriva dal server.
+  notices?: Array<{ code: string; text: string }>
   sources?: Array<{
     document_id: string; filename: string; version: number; locator: string; excerpt: string
     marker?: number; content_hash?: string; chunk_id?: string; relevance_score?: number

@@ -298,6 +298,7 @@ function AppInner() {
                     evidence: parsed.evidence,
                     sources: parsed.citations ?? [],
                     searchedAs: parsed.meta?.conversation?.question_rewritten_to ?? null,
+                    notices: parsed.meta?.notices ?? [],
                     statusStep: null,
                   }
                 : message))

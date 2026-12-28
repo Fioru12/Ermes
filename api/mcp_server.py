@@ -275,6 +275,7 @@ def _dispatch_mcp_tool(
             "answer": ans.get("answer"),
             "evidence_only": ans.get("evidence_only", False),
             "citations": ans.get("citations", []),
+            "notices": ans["meta"]["notices"],
         }
 
     if name == "search_documents":

@@ -123,6 +123,41 @@ def _record_conversation_messages(
         _logger.warning("Errore nel salvataggio della conversazione %s: %s", conversation_id, err)
 
 
+def degradation_notices(candidates: int, evidence_verified: bool, retrieval_profile: dict) -> list[dict[str, str]]:
+    """Cio' che era acceso ma questa volta non ha funzionato, in parole per chi legge.
+
+    Vuota quando tutto ha funzionato e quando una funzione e' spenta per scelta:
+    un avviso su ogni risposta non lo leggerebbe piu' nessuno. Prima il guasto si
+    vedeva solo in /health, nei log e in un campo che l'interfaccia ignorava.
+    """
+    notices = []
+    if candidates and not evidence_verified and cfg.EVIDENCE_VERIFIER_ENABLED:
+        notices.append(
+            {
+                "code": "evidence_not_checked",
+                "text": (
+                    "Risposta non controllata: il modello che verifica le fonti non ha risposto. "
+                    "Controlla che i passaggi citati rispondano davvero alla domanda."
+                ),
+            }
+        )
+    if (
+        cfg.LIBRARY_SEMANTIC_SEARCH_ENABLED
+        and retrieval_profile.get("semantic_indexed_chunks")
+        and not retrieval_profile.get("semantic_used")
+    ):
+        notices.append(
+            {
+                "code": "keyword_only",
+                "text": (
+                    "Ricerca solo per parole: il modello per la ricerca per significato non ha risposto. "
+                    "Prova con le parole usate nel documento, o ripeti la domanda più tardi."
+                ),
+            }
+        )
+    return notices
+
+
 @dataclass
 class _Scope:
     """Cio' che distingue una domanda a una biblioteca da una federata.
@@ -189,6 +224,7 @@ class _Turn:
     original_question: str
     rewrite: Any  # core.question_rewriter.Riscrittura
     started: float = field(default_factory=time.perf_counter)
+    notices: list[dict[str, str]] = field(default_factory=list)
 
     @classmethod
     def start(
@@ -231,6 +267,7 @@ class _Turn:
             "citations": citations,
             "meta": scope.assistant_fields()
             | meta
+            | {"notices": self.notices}
             | {"conversation": self.conversation_meta(), "created_at": datetime.now(UTC).isoformat()},
         }
 
@@ -240,7 +277,8 @@ class _Turn:
             library_id=scope.library_id,
             username=self.actor.get("username", ""),
             question=self.original_question,
-            answer=answer,
+            # Chi riapre la conversazione deve ritrovare anche l'avviso.
+            answer="\n\n".join([answer, *(notice["text"] for notice in self.notices)]),
             citations=citations,
         )
 
@@ -458,12 +496,14 @@ def _answer_question(
         except (LibraryNotFoundError, LibraryAccessError) as error:
             raise HTTPException(status_code=404, detail="Biblioteca non trovata") from error
 
-        with tracer.span("evidence_verification", citations_in=len(citations)) as s_ver:
+        candidates = len(citations)
+        with tracer.span("evidence_verification", citations_in=candidates) as s_ver:
             citations, evidence_verified = verify_citations(
                 question, citations, library["assistant_mode"], library.get("assistant_provider", "")
             )
             s_ver.set_metadata("citations_out", len(citations))
             s_ver.set_metadata("evidence_verified", evidence_verified)
+        turn.notices = degradation_notices(candidates, evidence_verified, retrieval_profile)
 
         citations = _with_tabular_evidence(store, library_id, question, citations, actor)
 
@@ -570,9 +610,11 @@ def _stream_answer(
     citations, retrieval_profile = _retrieve(search, question, hyde_mode)
 
     yield _sse("status", {"step": "verifying"})
+    candidates = len(citations)
     citations, evidence_verified = verify_citations(
         question, citations, scope.assistant_mode, scope.assistant_provider or ""
     )
+    turn.notices = degradation_notices(candidates, evidence_verified, retrieval_profile)
     if tabular is not None:
         citations = tabular(question, citations)
 
