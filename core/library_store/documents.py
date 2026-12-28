@@ -86,6 +86,31 @@ class DocumentsMixin(StoreBase):
             )
         return self.get_document(library_id, document_id)
 
+    def answerable_documents(self, library_id: str, actor: dict | None) -> list[dict]:
+        """I documenti da cui puo' nascere una risposta, per chi legge fuori dalla ricerca.
+
+        Visibili a chi chiede, non esclusi e non tolti dalla conservazione.
+        """
+        return [
+            document
+            for document in self.list_documents(library_id, actor)
+            if not document["excluded"] and document["status"] != "soft_deleted"
+        ]
+
+    def set_excluded(self, library_id: str, document_id: str, excluded: bool) -> dict:
+        """Esclude un documento dalle risposte, o lo riammette. Resta apribile."""
+        self.get_document(library_id, document_id)
+        with self._lock, self._connection() as connection:
+            connection.execute(
+                "UPDATE documents SET excluded = ?, updated_at = ? WHERE id = ? AND library_id = ?",
+                (int(excluded), self._timestamp(), document_id, library_id),
+            )
+            # Come per le restrizioni: il numero di documenti non cambia, e
+            # senza questo la cache continuerebbe a citarlo.
+            self._bump_cache_generation(connection, library_id)
+        get_search_cache().invalidate(library_id)
+        return self.get_document(library_id, document_id)
+
     def documents_due_for_review(self, library_id: str, actor: dict | None, today: str, within_days: int) -> list[dict]:
         """Documenti visibili all'utente con revisione scaduta o in scadenza entro `within_days`.
 

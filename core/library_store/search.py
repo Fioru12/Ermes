@@ -183,9 +183,18 @@ class SearchMixin(StoreBase):
         return results
 
     def search_with_profile(
-        self, library_id: str, query: str, limit: int = 20, actor: dict | None = None
+        self,
+        library_id: str,
+        query: str,
+        limit: int = 20,
+        actor: dict | None = None,
+        include_excluded: bool = False,
     ) -> tuple[list[dict], dict]:
-        """Retrieve chunks with a truthful local retrieval profile."""
+        """Retrieve chunks with a truthful local retrieval profile.
+
+        `include_excluded` serve solo a chi cerca dentro un documento preciso:
+        le risposte non usano mai i documenti esclusi.
+        """
         library = self.get_library(library_id, actor)
         normalized = query.strip()
         if not normalized:
@@ -201,6 +210,8 @@ class SearchMixin(StoreBase):
         if actor and actor.get("public_audience"):
             # Stesso nome utente, visibilita' diversa: non deve condividere la cache.
             scope += "\x00public"
+        if include_excluded:
+            scope += "\x00excluded"
         # Letta da get_library, quindi prima della ricerca: vedi
         # SemanticSearchCache.put().
         generation = library.get("cache_generation", 0)
@@ -211,6 +222,8 @@ class SearchMixin(StoreBase):
         with self._connection() as connection:
             hidden = self._hidden_document_ids(connection, library, actor)
             hidden |= self._soft_deleted_ids(connection, library_id)
+            if not include_excluded:
+                hidden |= self._excluded_ids(connection, library_id)
 
             if self._is_postgres:
                 emb_filter = "(c.embedding_json IS NOT NULL AND c.embedding_json::text <> 'null')"

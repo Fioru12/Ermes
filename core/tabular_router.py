@@ -70,7 +70,7 @@ def enrich_with_tabular_evidence(
         # Recupera l'elenco dei documenti della biblioteca
         # Solo cio' che chi chiede puo' aprire. `actor` non ha un default:
         # dimenticarlo mostrava i fogli riservati a chiunque.
-        docs = store.list_documents(library_id, actor)
+        docs = store.answerable_documents(library_id, actor)
     except Exception as e:
         _logger.warning("Impossibile elencare i documenti della biblioteca %s per routing tabulare: %s", library_id, e)
         return []

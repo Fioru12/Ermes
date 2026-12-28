@@ -132,6 +132,26 @@ describe('DocumentsTab', () => {
     expect(screen.getByText(/Entro due giorni\./)).toBeInTheDocument()
   })
 
+  it('takes a document out of the answers and says so on its card', async () => {
+    let excluded = 0
+    vi.mocked(fetch).mockImplementation(async (input, init) => {
+      const url = String(input)
+      if (url === '/api/libraries') return { ok: true, json: async () => ({ items: [{ id: 'library-1', name: 'Qualita', description: '', visibility: 'private', document_count: 1, access_role: 'owner' }] }) } as Response
+      if (url === '/api/libraries/library-1/documents/document-1/excluded') {
+        excluded = JSON.parse(String(init?.body)).excluded ? 1 : 0
+        return { ok: true, json: async () => ({ id: 'document-1', excluded: true }) } as Response
+      }
+      if (url === '/api/libraries/library-1/documents') return { ok: true, json: async () => ({ items: [{ id: 'document-1', filename: 'vecchia.md', size_bytes: 1200, version: 1, status: 'ready', excluded }] }) } as Response
+      return { ok: true, json: async () => ({ items: [] }) } as Response
+    })
+
+    renderWithTheme(<DocumentsTab showNotif={showNotif} />)
+    fireEvent.click(await screen.findByText('Non usare nelle risposte'))
+
+    expect(await screen.findByText('Non usato nelle risposte')).toBeInTheDocument()
+    expect(screen.getByText('Usa di nuovo nelle risposte')).toBeInTheDocument()
+  })
+
   it('flags documents whose review is overdue', async () => {
     const passed = new Date()
     passed.setDate(passed.getDate() - 5)

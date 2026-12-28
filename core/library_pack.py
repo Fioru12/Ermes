@@ -236,6 +236,8 @@ def import_library_pack(
                 status=doc_meta.get("status", "ready"),
                 chunks=chunk_tuples,
             )
+            if doc_meta.get("excluded"):
+                store.set_excluded(library_id, _doc["id"], True)
 
         return store.get_library(library_id)
     finally:

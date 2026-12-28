@@ -87,10 +87,19 @@ def _m003_sqlite_embedding_blob(connection, is_postgres: bool) -> None:
         _ensure_sqlite_column(connection, "document_chunks", "embedding_blob", "BLOB")
 
 
+def _m004_document_excluded(connection, is_postgres: bool) -> None:
+    """Documenti conservati ma da non usare nelle risposte (voce C-09)."""
+    if is_postgres:
+        connection.execute("ALTER TABLE documents ADD COLUMN IF NOT EXISTS excluded INTEGER NOT NULL DEFAULT 0")
+    else:
+        _ensure_sqlite_column(connection, "documents", "excluded", "INTEGER NOT NULL DEFAULT 0")
+
+
 MIGRATIONS: tuple[Migration, ...] = (
     Migration(1, "initial_columns_and_versions", _m001_initial_columns_and_versions),
     Migration(2, "document_review_due", _m002_document_review_due),
     Migration(3, "sqlite_embedding_blob", _m003_sqlite_embedding_blob),
+    Migration(4, "document_excluded", _m004_document_excluded),
 )
 
 
