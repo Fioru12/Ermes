@@ -49,9 +49,11 @@ from __future__ import annotations
 
 import hashlib
 import logging
+from collections.abc import Iterator
+from dataclasses import dataclass, field, replace
 from typing import Any
 
-from core.connectors.base import ListingReport, RemoteDocument
+from core.connectors.base import BaseConnector, ListingReport, RemoteDocument
 from core.document_parser import extract_source_units
 from core.library_store import LegalHoldError, LibraryNotFoundError, LibraryStore, storage_relative_path
 
@@ -118,7 +120,7 @@ def import_remote_document(
     storage_provider: Any,
     source_key: str | None = None,
 ) -> str:
-    """Importa un documento remoto. Restituisce "imported" o "duplicate".
+    """Importa un documento remoto. Restituisce "imported", "duplicate" o "skipped".
 
     `hash_index` (impronta del contenuto -> id del documento) viene aggiornato,
     cosi' lo stesso file presente due volte nella stessa sincronizzazione
@@ -128,6 +130,12 @@ def import_remote_document(
     versione precedente dello stesso file remoto, se diversa, viene tolta.
     """
     allow_list = source_allow_list(store, library_id, document)
+    if document.unchanged:
+        # Contenuto non riletto: contano solo i permessi.
+        linked = store.remote_document(library_id, source_key, document.id) if source_key else None
+        if linked and allow_list is not None:
+            store.set_document_acl(library_id, linked, allow_list)
+        return "duplicate" if linked else "skipped"
     linked_before = store.remote_document(library_id, source_key, document.id) if source_key else None
     digest = hashlib.sha256(document.content).hexdigest()
     existing = hash_index.get(digest)
@@ -135,7 +143,9 @@ def import_remote_document(
         if allow_list is not None:
             store.set_document_acl(library_id, existing, allow_list)
         if source_key and store.remote_link_count(existing) > 0:
-            link_to_source(store, library_id, source_key, document.id, existing, storage_provider)
+            link_to_source(
+                store, library_id, source_key, document.id, existing, storage_provider, document.version
+            )
         return "duplicate"
 
     units = extract_source_units(document.name, document.content)
@@ -158,7 +168,9 @@ def import_remote_document(
     hash_index[digest] = created["id"]
     if source_key:
         if int(created.get("version", 1)) == 1 or linked_before == created["id"]:
-            link_to_source(store, library_id, source_key, document.id, created["id"], storage_provider)
+            link_to_source(
+                store, library_id, source_key, document.id, created["id"], storage_provider, document.version
+            )
         else:
             # add_document unisce per nome: il file remoto e' diventato una
             # nuova versione di un documento che non era suo (un caricamento
@@ -173,10 +185,16 @@ def import_remote_document(
 
 
 def link_to_source(
-    store: LibraryStore, library_id: str, source_key: str, remote_id: str, document_id: str, storage_provider: Any
+    store: LibraryStore,
+    library_id: str,
+    source_key: str,
+    remote_id: str,
+    document_id: str,
+    storage_provider: Any,
+    version: str = "",
 ) -> None:
     """Collega il documento al file d'origine; toglie la versione vecchia se resta senza file."""
-    previous = store.link_remote_document(library_id, source_key, remote_id, document_id)
+    previous = store.link_remote_document(library_id, source_key, remote_id, document_id, version)
     if previous:
         _delete_if_orphan(store, library_id, previous, storage_provider)
 
@@ -237,3 +255,108 @@ def prune_missing_documents(store: LibraryStore, library_id: str, connector: Any
         remote_id for remote_id in store.remote_documents(library_id, source_key) if remote_id not in listing.seen_ids
     ]
     return remove_remote_documents(store, library_id, source_key, missing, storage_provider)
+
+
+@dataclass
+class SyncReport:
+    """Esito di una sincronizzazione, uguale per l'API e per quella automatica."""
+
+    imported: int = 0
+    duplicates: int = 0
+    deleted: int = 0
+    found: int = 0
+    next_delta_token: str | None = None
+    errors: list[str] = field(default_factory=list)
+
+
+def _malware_error(document: RemoteDocument, actor: str) -> str:
+    """Perche' il documento non va importato, o "" se e' pulito. L'antivirus assente solleva."""
+    from core.antivirus import scan_document
+
+    result = scan_document(document.content, filename=document.name, actor=actor)
+    return "" if result.is_clean else f"File malevolo bloccato ({result.virus_name or 'minaccia rilevata'})"
+
+
+def sync_connector(
+    store: LibraryStore,
+    library_id: str,
+    connector: BaseConnector,
+    storage_provider: Any,
+    actor: str,
+    incremental: bool = False,
+    delta_token: str | None = None,
+) -> SyncReport:
+    """Porta in biblioteca cio' che c'e' all'origine. Unica strada, per API e scheduler.
+
+    Prima erano tre copie: solo una passava l'antivirus, e in un'altra un file
+    illeggibile fermava tutta la sincronizzazione, ogni volta. Un file che non
+    si importa finisce in `errors` e gli altri proseguono.
+    """
+    from core.antivirus import AntivirusScanError
+
+    report = SyncReport()
+    source_key = connector.source_key()
+    legacy_key = connector.legacy_source_key()
+    documents: Iterator[RemoteDocument]
+
+    if incremental:
+        delta = connector.fetch_delta(delta_token)
+        report.errors += delta.errors
+        report.next_delta_token = delta.next_delta_token
+        documents = iter(delta.updated_documents)
+        touched = [*delta.deleted_document_ids, *(d.id for d in delta.updated_documents)]
+        if legacy_key:
+            store.adopt_remote_documents(library_id, legacy_key, source_key, touched)
+        # Si cerca per id remoto collegato, mai per nome: un caricamento
+        # manuale con lo stesso nome non va toccato.
+        report.deleted += remove_remote_documents(
+            store, library_id, source_key, list(delta.deleted_document_ids), storage_provider
+        )
+    else:
+        documents = connector.iter_documents(store.remote_versions(library_id, source_key))
+
+    if legacy_key and connector.listing is not None:
+        store.adopt_remote_documents(library_id, legacy_key, source_key, list(connector.listing.seen_ids))
+    # Prima si tolgono i file spariti, poi si importano quelli nuovi: un file
+    # rinominato con lo stesso contenuto altrimenti risulterebbe un duplicato
+    # del documento con il nome vecchio, che resterebbe al posto suo.
+    report.deleted += prune_missing_documents(store, library_id, connector, storage_provider)
+    known_hashes = store.content_hash_index(library_id)
+
+    def only_permissions(document: RemoteDocument) -> None:
+        # Il nuovo contenuto non entra, ma un accesso tolto all'origine deve
+        # sparire anche dalla versione gia' in biblioteca.
+        import_remote_document(
+            store, library_id, replace(document, content=b"", unchanged=True), known_hashes, storage_provider, source_key
+        )
+
+    for document in documents:
+        report.found += 1
+        try:
+            if not document.unchanged and (malware := _malware_error(document, actor)):
+                _logger.warning("Antivirus ha bloccato il documento remoto %s: %s", document.name, malware)
+                report.errors.append(f"{document.name}: {malware}")
+                only_permissions(document)
+                continue
+            outcome = import_remote_document(store, library_id, document, known_hashes, storage_provider, source_key)
+        except AntivirusScanError as error:
+            _logger.error("Antivirus non disponibile durante la sincronizzazione: %s", error)
+            report.errors.append(f"{document.name}: Servizio antivirus non disponibile ({error})")
+            # Il file non e' entrato per un guasto nostro: va ripreso.
+            report.next_delta_token = delta_token
+            only_permissions(document)
+            continue
+        except Exception as error:
+            _logger.warning("Documento remoto %s non importato: %s", document.name, error)
+            report.errors.append(f"{document.name}: {error}")
+            only_permissions(document)
+            continue
+        if outcome == "imported":
+            report.imported += 1
+        elif outcome == "duplicate":
+            report.duplicates += 1
+
+    if not incremental:
+        # Si leggono alla fine: i file si scaricano uno alla volta qui sopra.
+        report.errors += connector.errors
+    return report

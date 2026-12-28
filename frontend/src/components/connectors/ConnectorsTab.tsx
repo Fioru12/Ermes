@@ -85,6 +85,14 @@ export default function ConnectorsTab({ showNotif }: ConnectorsTabProps) {
     fetchWatcherStatus()
   }, [])
 
+  // I file non importati si dicono: "riuscita" con dei file mancanti inganna.
+  const notifySync = (data: { imported_count?: number; skipped_duplicates?: number; errors?: string[] }) => {
+    const done = `${data.imported_count ?? 0} documenti nuovi, ${data.skipped_duplicates ?? 0} già presenti`
+    const errors = data.errors ?? []
+    if (errors.length) showNotif(`${done}. ${errors.length} problemi: ${errors.slice(0, 3).join('; ')}`, 'error')
+    else showNotif(`Sincronizzazione riuscita: ${done}`, 'success')
+  }
+
   const handleTestFolder = async () => {
     if (!folderPath.trim()) {
       showNotif('Inserisci un percorso cartella valido', 'error')
@@ -141,7 +149,7 @@ export default function ConnectorsTab({ showNotif }: ConnectorsTabProps) {
       })
       const data = await res.json()
       if (res.ok) {
-        showNotif(`Sincronizzati ${data.synced_count} documenti con successo!`, 'success')
+        notifySync(data)
       } else {
         showNotif(data.detail || 'Errore durante la sincronizzazione', 'error')
       }
@@ -280,7 +288,7 @@ export default function ConnectorsTab({ showNotif }: ConnectorsTabProps) {
       })
       const data = await res.json()
       if (res.ok) {
-        showNotif(`Sincronizzati ${data.imported_count} documenti Microsoft 365!`, 'success')
+        notifySync(data)
         // The secret has done its job: it does not stay in component state
         // (React devtools, error boundaries, the next screenshot).
         setMsClientSecret('')
@@ -536,10 +544,10 @@ export default function ConnectorsTab({ showNotif }: ConnectorsTabProps) {
                 onChange={(e) => setMsClientSecret(e.target.value)}
                 className="w-full bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-sm rounded-lg px-3 py-2 focus:outline-hidden focus:ring-2 focus:ring-sky-500"
               />
-              <label className="text-xs font-medium text-slate-600 dark:text-slate-300">Drive ID (opzionale)</label>
+              <label className="text-xs font-medium text-slate-600 dark:text-slate-300">Drive ID</label>
               <input
                 type="text"
-                placeholder="es. 0B7g34... (lascia vuoto per OneDrive personale)" aria-label="ID del sito SharePoint o dell'unità"
+                placeholder="es. b!x7Qk... (obbligatorio)" aria-label="ID del drive (raccolta documenti)"
                 value={msDriveId}
                 onChange={(e) => setMsDriveId(e.target.value)}
                 className="w-full bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-sm rounded-lg px-3 py-2 focus:outline-hidden focus:ring-2 focus:ring-sky-500"

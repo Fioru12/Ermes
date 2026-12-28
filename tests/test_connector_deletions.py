@@ -17,7 +17,7 @@ from pathlib import Path
 import pytest
 
 from core.connector_scheduler import ConnectorScheduleStore, run_schedule_sync
-from core.connectors.base import BaseConnector, DeltaSyncResult, RemoteDocument
+from core.connectors.base import BaseConnector, ConnectorFetchError, DeltaSyncResult, RemoteDocument
 from core.library_store import LibraryStore
 
 
@@ -143,9 +143,12 @@ def test_nothing_is_deleted_when_the_folder_is_unreachable(ambiente):
 
     (cartella / "regolamento.txt").unlink()
     cartella.rmdir()
-    run_schedule_sync(schedule.id, store=store)
+    with pytest.raises(ConnectorFetchError):
+        run_schedule_sync(schedule.id, store=store)
 
     assert _nomi(store, library_id) == {"regolamento.txt"}
+    # E chi amministra lo vede: prima risultava "success".
+    assert sched_store.get_schedule(schedule.id).last_status == "error"
 
 
 def test_a_manual_upload_with_the_same_name_is_never_deleted(ambiente):

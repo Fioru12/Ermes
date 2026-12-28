@@ -95,11 +95,22 @@ def _m004_document_excluded(connection, is_postgres: bool) -> None:
         _ensure_sqlite_column(connection, "documents", "excluded", "INTEGER NOT NULL DEFAULT 0")
 
 
+def _m005_remote_version(connection, is_postgres: bool) -> None:
+    """Versione del file all'origine, per non riscaricare i file non cambiati."""
+    if is_postgres:
+        connection.execute(
+            "ALTER TABLE connector_documents ADD COLUMN IF NOT EXISTS remote_version TEXT NOT NULL DEFAULT ''"
+        )
+    else:
+        _ensure_sqlite_column(connection, "connector_documents", "remote_version", "TEXT NOT NULL DEFAULT ''")
+
+
 MIGRATIONS: tuple[Migration, ...] = (
     Migration(1, "initial_columns_and_versions", _m001_initial_columns_and_versions),
     Migration(2, "document_review_due", _m002_document_review_due),
     Migration(3, "sqlite_embedding_blob", _m003_sqlite_embedding_blob),
     Migration(4, "document_excluded", _m004_document_excluded),
+    Migration(5, "connector_remote_version", _m005_remote_version),
 )
 
 

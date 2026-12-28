@@ -163,7 +163,14 @@ Per far comprendere a Ermes la terminologia interna (sigle, acronimi, gergo cont
    - **File cancellati o rinominati.** Un file tolto dalla cartella sparisce anche da Ermes alla sincronizzazione o scansione successiva, sia per il connettore sia per le fonti; un file rinominato resta solo con il nome nuovo. Se la cartella non e' raggiungibile, o l'elenco si interrompe, Ermes non toglie niente. I documenti caricati a mano non vengono mai tolti. I documenti importati prima del 28 novembre 2026 non sono collegati al loro file: se spariscono dalla cartella vanno tolti a mano.
    - **Da sapere:** un file che diventa leggibile da tutti dopo essere stato riservato resta riservato in Ermes finche' un amministratore non toglie la restrizione dal menu del documento. Nel dubbio Ermes chiude, non apre.
 2. **Microsoft SharePoint / OneDrive**:
-   - Configurare in `.env` le credenziali `MS_GRAPH_TENANT_ID`, `MS_GRAPH_CLIENT_ID`, `MS_GRAPH_CLIENT_SECRET` e `MS_GRAPH_DRIVE_ID`.
+   - Nella pagina **Collegamenti esterni** inserire Tenant ID, Client ID, Client Secret e **Drive ID** (l'identificativo della raccolta documenti, obbligatorio). L'applicazione registrata in Microsoft Entra deve poter leggere quel drive.
+   - **Cartella**: con un percorso (es. `/Personale`) si importano solo quella cartella e le sue sottocartelle; con `/` tutto il drive.
+   - Ogni file porta con se' chi lo puo' vedere su SharePoint, come per le cartelle di rete. Un file cancellato li' sparisce da Ermes alla sincronizzazione successiva.
+3. **Google Drive** (solo tramite API): si importano anche i documenti creati in Google (Documenti, Fogli e Presentazioni, convertiti in Word, Excel e PowerPoint; Google limita questa conversione a 10 MB per file). Il token di accesso va fornito da chi collega e scade: per ora non e' adatto a una sincronizzazione automatica.
+4. **Cosa succede se qualcosa va storto.**
+   - Se il servizio risponde "troppe richieste", Ermes attende quanto gli viene chiesto e riprova.
+   - I file non importati vengono elencati con il motivo; gli altri proseguono. Una sincronizzazione automatica con dei file mancanti risulta `partial`, non `success`.
+   - Una sincronizzazione interrotta riprende da dov'era: i file gia' importati e non cambiati non si riscaricano, ma i loro permessi si rileggono sempre. Nelle cartelle di rete un file si considera non cambiato se data di modifica e dimensione sono le stesse.
 
 ---
 

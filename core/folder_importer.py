@@ -24,6 +24,7 @@ attuali. Si spegne con ERMES_FOLDER_SOURCES_INHERIT_PERMISSIONS=0.
 from __future__ import annotations
 
 import hashlib
+import os
 from pathlib import Path
 
 from core.connectors.ntfs_permissions import ntfs_acl_to_principals, read_ntfs_acl
@@ -94,14 +95,17 @@ def scan_import_source(
     source_key = _source_key(source)
     # Lo stesso storage dei caricamenti: cifratura e S3 valgono anche qui.
     storage_files = get_storage_provider(root=storage_dir)
-    try:
-        all_files = sorted((p for p in root.rglob("*") if p.is_file()), key=lambda p: str(p).lower())
-        complete = True
-    except OSError as error:
-        # Una sottocartella illeggibile o la condivisione che si stacca:
-        # l'elenco non e' completo, quindi non si toglie niente.
-        result["failed"].append({"file": str(root), "error": f"Elenco della cartella interrotto: {error}"})
-        all_files, complete = [], False
+    # os.walk segnala una sottocartella illeggibile o la condivisione che si
+    # stacca; rglob la saltava in silenzio, e i suoi documenti risultavano
+    # cancellati. Con un elenco incompleto non si toglie niente.
+    unreadable: list[OSError] = []
+    all_files = sorted(
+        (Path(folder) / name for folder, _dirs, names in os.walk(root, onerror=unreadable.append) for name in names),
+        key=lambda p: str(p).lower(),
+    )
+    complete = not unreadable
+    for error in unreadable:
+        result["failed"].append({"file": str(error.filename or root), "error": f"Cartella non letta: {error}"})
     files = []
     for candidate in all_files:
         if candidate.suffix.lower() in SUPPORTED_EXTENSIONS:

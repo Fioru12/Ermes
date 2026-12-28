@@ -22,7 +22,8 @@ import sys
 from pathlib import Path
 from typing import Any
 
-from core.connectors.base import BaseConnector, ListingReport, RemoteDocument
+from core.connectors.base import ConnectorFetchError
+from core.connectors.listing import MEDIA_TYPES, SUPPORTED_EXTENSIONS, ListingConnector, RemoteFile
 from core.connectors.ntfs_permissions import ntfs_acl_to_principals, read_ntfs_acl
 
 _logger = logging.getLogger(__name__)
@@ -38,24 +39,8 @@ def ntfs_permissions_readable() -> bool:
         return False
     return True
 
-MEDIA_TYPES = {
-    ".pdf": "application/pdf",
-    ".docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-    ".txt": "text/plain",
-    ".md": "text/markdown",
-    ".markdown": "text/markdown",
-    ".xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-    ".pptx": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
-    ".csv": "text/csv",
-    ".rtf": "application/rtf",
-    ".eml": "message/rfc822",
-    ".msg": "application/vnd.ms-outlook",
-}
 
-SUPPORTED_EXTENSIONS = set(MEDIA_TYPES.keys())
-
-
-class LocalFolderConnector(BaseConnector):
+class LocalFolderConnector(ListingConnector):
     """
     Connettore per scansione ed estrazione da cartelle locali o mount NAS (SMB/NFS).
     """
@@ -63,7 +48,6 @@ class LocalFolderConnector(BaseConnector):
     def __init__(self, config: dict[str, Any]) -> None:
         super().__init__(config)
         self.folder_path = Path(config.get("folder_path", "")).expanduser().resolve()
-        self.max_files = int(config.get("max_files", 200))
         self.recursive = bool(config.get("recursive", True))
         self.allowed_extensions = set(config.get("extensions", list(SUPPORTED_EXTENSIONS)))
         self.inherit_permissions = bool(config.get("inherit_permissions", True))
@@ -92,72 +76,56 @@ class LocalFolderConnector(BaseConnector):
             )
         return True, f"Cartella raggiungibile e leggibile ({self.folder_path})"
 
-    def fetch_documents(self) -> list[RemoteDocument]:
-        self.listing = None
+    def _list_files(self) -> list[RemoteFile]:
         ok, msg = self.test_connection()
         if not ok:
-            _logger.warning("LocalFolderConnector test_connection fallito: %s", msg)
-            return []
+            raise ConnectorFetchError(msg)
 
-        documents: list[RemoteDocument] = []
-        seen: set[str] = set()
-        complete = True
-        walker = self.folder_path.rglob("*") if self.recursive else self.folder_path.glob("*")
+        files: list[RemoteFile] = []
 
-        try:
-            for file_path in walker:
-                if not file_path.is_file():
-                    continue
+        def illeggibile(error: OSError) -> None:
+            # Una sottocartella illeggibile o la condivisione che si stacca a
+            # meta' scansione. os.walk lo segnala; rglob la saltava in silenzio,
+            # e i suoi documenti risultavano cancellati.
+            self._partial_listing(f"Cartella non letta: {error}")
 
+        for folder, subfolders, names in os.walk(self.folder_path, onerror=illeggibile):
+            if not self.recursive:
+                subfolders.clear()
+            for name in names:
+                file_path = Path(folder) / name
                 ext = file_path.suffix.lower()
                 if ext not in self.allowed_extensions:
                     continue
+                try:
+                    files.append(self._describe(file_path, ext))
+                except OSError as error:
+                    self._partial_listing(f"{name}: {error}")
+        return files
 
-                if len(documents) >= self.max_files:
-                    _logger.info("Raggiunto il limite massimo di %d file", self.max_files)
-                    complete = False
-                    break
+    def _describe(self, file_path: Path, ext: str) -> RemoteFile:
+        stat = file_path.stat()
+        rel_path = str(file_path.relative_to(self.folder_path))
+        return RemoteFile(
+            id=f"local_folder:{rel_path}",
+            name=file_path.name,
+            media_type=MEDIA_TYPES.get(ext) or mimetypes.guess_type(file_path.name)[0] or "application/octet-stream",
+            source_url=f"file://{file_path}",
+            last_modified=str(int(stat.st_mtime)),
+            version=f"{stat.st_mtime_ns}:{stat.st_size}",
+            size=stat.st_size,
+            metadata={
+                "relative_path": rel_path,
+                "absolute_path": str(file_path),
+                "file_size": stat.st_size,
+                "extension": ext,
+            },
+        )
 
-                rel_path = str(file_path.relative_to(self.folder_path))
-                doc_id = f"local_folder:{rel_path}"
-                seen.add(doc_id)
-                document = self._read_file(file_path, ext, rel_path, doc_id)
-                if document is not None:
-                    documents.append(document)
-        except OSError as error:
-            # Una sottocartella illeggibile o la condivisione che si stacca a
-            # meta' scansione: l'elenco non e' completo.
-            _logger.warning("Scansione di %s interrotta: %s", self.folder_path, error)
-            complete = False
+    def _download(self, file: RemoteFile) -> bytes:
+        return Path(file.metadata["absolute_path"]).read_bytes()
 
-        self.listing = ListingReport(seen_ids=frozenset(seen), complete=complete)
-        return documents
-
-    def _read_file(self, file_path: Path, ext: str, rel_path: str, doc_id: str) -> RemoteDocument | None:
-        try:
-            stat = file_path.stat()
-            content = file_path.read_bytes()
-            media_type = MEDIA_TYPES.get(ext)
-            if not media_type:
-                guessed, _ = mimetypes.guess_type(file_path.name)
-                media_type = guessed or "application/octet-stream"
-
-            principals = ntfs_acl_to_principals(read_ntfs_acl(file_path)) if self.inherit_permissions else None
-            return RemoteDocument(
-                id=doc_id,
-                name=file_path.name,
-                content=content,
-                media_type=media_type,
-                source_url=f"file://{file_path}",
-                last_modified=str(int(stat.st_mtime)),
-                metadata={
-                    "relative_path": rel_path,
-                    "absolute_path": str(file_path),
-                    "file_size": stat.st_size,
-                    "extension": ext,
-                },
-                allowed_principals=principals,
-            )
-        except Exception as e:
-            _logger.error("Errore durante la lettura del file %s: %s", file_path, e)
+    def _principals(self, file: RemoteFile) -> tuple[str, ...] | None:
+        if not self.inherit_permissions:
             return None
+        return ntfs_acl_to_principals(read_ntfs_acl(Path(file.metadata["absolute_path"])))

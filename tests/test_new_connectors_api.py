@@ -90,7 +90,7 @@ def test_api_connectors_sync_s3_imports_documents(api_test_env):
         metadata={"bucket": "test-bucket"},
     )
 
-    with patch("core.connectors.s3_bucket.S3BucketConnector.fetch_documents", return_value=[mock_doc]):
+    with patch("core.connectors.s3_bucket.S3BucketConnector.iter_documents", return_value=iter([mock_doc])):
         sync_res = client.post(
             "/api/connectors/sync",
             json={

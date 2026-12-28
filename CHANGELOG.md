@@ -2,6 +2,25 @@
 
 Registro leggibile del lavoro su questo progetto. Per i finding tecnici completi, [docs/AUDIT_2026-08-19.md](docs/AUDIT_2026-08-19.md) e [docs/CODE_REVIEW.md](docs/CODE_REVIEW.md). La roadmap per fasi e il registro delle sessioni (`ROADMAP_V2.md`, `WORK_PROGRESS.md`) sono stati tolti dall'albero pubblico il 18 settembre 2026: la cronologia Git li conserva.
 
+## 2026-12-28 — Connettori che non perdono file
+
+Rileggendo i connettori per confrontarli con quelli di Onyx (voci C-23 e C-24 del catalogo) sono emersi difetti che nessun avviso segnalava:
+
+- **Microsoft 365** leggeva solo la prima pagina della cartella principale: niente sottocartelle. La cartella scritta nella pagina Collegamenti era ignorata.
+- **Google Drive** non importava i documenti nati in Google, ne' le sottocartelle della cartella scelta; la sincronizzazione incrementale portava dentro anche file di altre cartelle.
+- **Cartelle di rete, S3 e WebDAV** si fermavano ai primi 200 file, sempre gli stessi. WebDAV (Nextcloud) non leggeva le sottocartelle.
+- Un file non scaricato per "troppe richieste" era perso per sempre dalla sincronizzazione incrementale, e un accesso scaduto risultava "sincronizzazione riuscita".
+- La sincronizzazione automatica non passava l'antivirus, e un solo file illeggibile la fermava tutta, ogni volta.
+- Una sottocartella momentaneamente illeggibile faceva togliere da Ermes i suoi documenti (anche nelle fonti con scansione automatica).
+
+Ora c'e' una sola strada per tutte le sincronizzazioni, che scarica un file alla volta, salta quelli non cambiati rileggendone pero' i permessi, riprende dopo un'interruzione e dice quali file mancano e perche'. Le pagine cancellate in Confluence spariscono anche da Ermes.
+
+I permessi di un file gia' importato si aggiornano anche quando il suo nuovo contenuto non entra (download non riuscito, antivirus): un accesso tolto all'origine non resta valido in Ermes.
+
+Per chi usava gia' i connettori Microsoft 365, Google Drive o Confluence: i documenti vengono riconosciuti alla prima sincronizzazione completa. Quelli gia' spariti dall'origine, o fuori dalla cartella scelta, vanno tolti a mano una volta.
+
+`max_files` vale ora 0 (nessun limite) invece di 200; chi lo ha impostato non vede cambiamenti. Provato con servizi simulati a livello HTTP (`tests/test_connector_reliability.py`), **non** con un vero Microsoft 365, Google Drive o Confluence.
+
 ## 2026-12-28 — Documenti da conservare ma non da citare
 
 Una procedura superata va spesso tenuta, ma non deve piu' comparire nelle risposte: finora l'unico modo era cancellarla. Ora, nel menu "Altro..." di ogni documento, "Non usare nelle risposte" lo toglie da assistente, ricerca nella biblioteca, domande sulle tabelle, Studio, canali di chat e MCP. Resta in archivio, si apre e ci si puo' cercare dentro. La scelta vale per tutti, passa alle versioni successive, segue la biblioteca esportata e finisce nel registro attivita'.
