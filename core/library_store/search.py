@@ -130,6 +130,7 @@ class SearchMixin(StoreBase):
                     query_embedding,
                     top_k=_MAX_SEMANTIC_CANDIDATES,
                     exclude_document_ids=list(hidden) or None,
+                    embedding_model=cfg.EMBED_MODEL_ID,
                 )
                 if pg_rows:
                     return {
@@ -144,8 +145,9 @@ class SearchMixin(StoreBase):
             emb_rows = connection.execute(
                 "SELECT c.id, c.document_id, c.embedding_json FROM document_chunks c "
                 "JOIN documents d ON d.id = c.document_id "
-                "WHERE d.library_id = ? AND c.embedding_json IS NOT NULL AND c.embedding_json::text <> 'null'",
-                (library_id,),
+                "WHERE d.library_id = ? AND c.embedding_json IS NOT NULL AND c.embedding_json::text <> 'null' "
+                "AND c.embedding_model = ?",
+                (library_id, cfg.EMBED_MODEL_ID),
             ).fetchall()
             candidates = [
                 (str(r["id"]), r["embedding_json"])
@@ -157,8 +159,9 @@ class SearchMixin(StoreBase):
                 "SELECT c.id, c.document_id, c.embedding_blob, "
                 "CASE WHEN c.embedding_blob IS NULL THEN c.embedding_json ELSE '' END AS fallback_json "
                 "FROM document_chunks c JOIN documents d ON d.id = c.document_id "
-                "WHERE d.library_id = ? AND (c.embedding_blob IS NOT NULL OR c.embedding_json <> '')",
-                (library_id,),
+                "WHERE d.library_id = ? AND (c.embedding_blob IS NOT NULL OR c.embedding_json <> '') "
+                "AND c.embedding_model = ?",
+                (library_id, cfg.EMBED_MODEL_ID),
             ).fetchall()
             candidates = [
                 (str(r["id"]), r["embedding_blob"] if r["embedding_blob"] is not None else r["fallback_json"])
@@ -214,9 +217,12 @@ class SearchMixin(StoreBase):
             else:
                 emb_filter = "c.embedding_json <> ''"
 
+            # Solo i vettori del modello attuale: quelli di un altro modello
+            # misurano uno spazio diverso, e a parita' di lunghezza darebbero
+            # punteggi privi di senso invece di un errore.
             row = connection.execute(
-                f"SELECT COUNT(c.id) AS count FROM document_chunks c JOIN documents d ON d.id = c.document_id WHERE d.library_id = ? AND {emb_filter}",  # nosec B608
-                (library_id,),
+                f"SELECT COUNT(c.id) AS count FROM document_chunks c JOIN documents d ON d.id = c.document_id WHERE d.library_id = ? AND {emb_filter} AND c.embedding_model = ?",  # nosec B608
+                (library_id, cfg.EMBED_MODEL_ID),
             ).fetchone()
             indexed_count = row.get("count", 0) if isinstance(row, dict) else row[0]
 
@@ -401,6 +407,10 @@ class SearchMixin(StoreBase):
             "semantic_indexed_chunks": indexed_count,
             "semantic_used": semantic_used,
         }
+        # I vettori ci sono ma il modello non ha risposto: e' un guasto
+        # momentaneo, e memorizzarlo lo farebbe durare fino alla scadenza.
+        if indexed_count and not semantic_used and cfg.LIBRARY_SEMANTIC_SEARCH_ENABLED:
+            return results, profile
         # Store in semantic cache (per-user scope, come sopra)
         cache.put(library_id, normalized, doc_count, results, profile, scope, generation=generation)
         return results, profile

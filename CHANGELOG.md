@@ -2,6 +2,17 @@
 
 Registro leggibile del lavoro su questo progetto. Per i finding tecnici completi, [docs/AUDIT_2026-08-19.md](docs/AUDIT_2026-08-19.md) e [docs/CODE_REVIEW.md](docs/CODE_REVIEW.md). La roadmap per fasi e il registro delle sessioni (`ROADMAP_V2.md`, `WORK_PROGRESS.md`) sono stati tolti dall'albero pubblico il 18 settembre 2026: la cronologia Git li conserva.
 
+## 2026-12-28 — Vettori che si completano da soli
+
+Con la ricerca semantica accesa, quattro casi lasciavano documenti senza vettori, trovabili solo per parole, senza che niente lo dicesse:
+
+- un gruppo di passaggi oltre i 10 secondi (un PC senza scheda grafica) lasciava senza vettori l'intero documento, che risultava pronto;
+- "Reindicizza" mandava tutti i passaggi in una richiesta sola: su un documento lungo toglieva i vettori che c'erano;
+- i documenti caricati prima di accendere la ricerca semantica non li ricevevano mai;
+- dopo un cambio di modello i vettori vecchi venivano confrontati con quelli nuovi.
+
+Ora `core/embedding_backfill.py` li completa in sottofondo, i vettori di un altro modello sono esclusi dalla ricerca, una ricerca degradata da un guasto momentaneo non resta in cache, e la pagina di stato dice quanti documenti mancano. Provato con `embeddinggemma`: 300 passaggi in 54 secondi. Con la ricerca semantica spenta, il default, non cambia niente.
+
 ## 2026-12-28 — Vettori e verifica misurati sulle risposte complete
 
 - Con `qwen3.5:9b` la suite PMI passa 152 domande su 178 (parole chiave: 109): dirette 1.000, parafrasi 0.691, astensione 0.891. Il prompt `v2` non migliora. Nessun default cambia: l'astensione e' sotto la soglia di 0.9 per una domanda.

@@ -283,14 +283,22 @@ class DocumentsMixin(StoreBase):
         document_id: str,
         embeddings: list[list[float]],
         model_id: str,
+        chunk_ids: list[str] | None = None,
     ) -> int:
-        """Persist vectors derived from the current chunks; originals remain the source of truth."""
+        """Persist vectors derived from the current chunks; originals remain the source of truth.
+
+        Con ``chunk_ids`` si salva solo se i passaggi sono ancora quelli: chi
+        calcola i vettori in sottofondo non deve attribuirli a un testo che nel
+        frattempo e' stato sostituito.
+        """
         self.get_document(library_id, document_id)
         with self._lock, self._connection() as connection:
             rows = connection.execute(
                 "SELECT id FROM document_chunks WHERE document_id = ? ORDER BY ordinal", (document_id,)
             ).fetchall()
             if len(rows) != len(embeddings):
+                return 0
+            if chunk_ids is not None and [str(row["id"]) for row in rows] != chunk_ids:
                 return 0
             if self._is_postgres and self._pgvector_enabled:
                 from core.postgres_backend import format_vector_for_sql

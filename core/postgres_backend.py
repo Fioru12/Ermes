@@ -295,6 +295,7 @@ def search_chunks_vector(
     top_k: int = 20,
     document_ids: list[str] | None = None,
     exclude_document_ids: list[str] | None = None,
+    embedding_model: str | None = None,
 ) -> list[dict]:
     """Esegue nearest-neighbor search su PostgreSQL tramite pgvector e similarità coseno (<=>).
 
@@ -320,6 +321,9 @@ def search_chunks_vector(
     if exclude_document_ids:
         where_parts.append("NOT (c.document_id = ANY(%(exclude_doc_ids)s))")
         params["exclude_doc_ids"] = exclude_document_ids
+    if embedding_model is not None:
+        where_parts.append("c.embedding_model = %(embedding_model)s")
+        params["embedding_model"] = embedding_model
 
     where_clause = " AND ".join(where_parts)
     # where_parts sono frammenti letterali fissi, mai costruiti da input: i valori

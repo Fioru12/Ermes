@@ -67,7 +67,7 @@ def test_sqlite_store_writes_blob_and_searches_legacy_json_and_respects_acl(tmp_
         "ferie.txt",
         chunks=[("Testo sulle vacanze estive.", "Pag. 1")],
     )
-    store.store_chunk_embeddings(lib_id, doc1["id"], [[1.0, 0.0, 0.0, 0.0]], "test-embed")
+    store.store_chunk_embeddings(lib_id, doc1["id"], [[1.0, 0.0, 0.0, 0.0]], config.cfg.EMBED_MODEL_ID)
 
     # Document 2: legacy row with ONLY embedding_json (embedding_blob IS NULL)
     doc2 = store.add_document(
@@ -78,7 +78,7 @@ def test_sqlite_store_writes_blob_and_searches_legacy_json_and_respects_acl(tmp_
         "legacy.txt",
         chunks=[("Vecchio documento senza blob.", "Pag. 1")],
     )
-    store.store_chunk_embeddings(lib_id, doc2["id"], [[0.8, 0.6, 0.0, 0.0]], "test-embed")
+    store.store_chunk_embeddings(lib_id, doc2["id"], [[0.8, 0.6, 0.0, 0.0]], config.cfg.EMBED_MODEL_ID)
     with sqlite3.connect(db_path) as conn:
         conn.execute("UPDATE document_chunks SET embedding_blob = NULL WHERE document_id = ?", (doc2["id"],))
         blob_row = conn.execute(
@@ -96,7 +96,7 @@ def test_sqlite_store_writes_blob_and_searches_legacy_json_and_respects_acl(tmp_
         chunks=[("Documento riservato.", "Pag. 1")],
         allowed_usernames=["admin"],
     )
-    store.store_chunk_embeddings(lib_id, doc3["id"], [[1.0, 0.0, 0.0, 0.0]], "test-embed")
+    store.store_chunk_embeddings(lib_id, doc3["id"], [[1.0, 0.0, 0.0, 0.0]], config.cfg.EMBED_MODEL_ID)
 
     monkeypatch.setattr(config, "cfg", config.cfg.replace(LIBRARY_SEMANTIC_SEARCH_ENABLED=True, RERANKER_ENABLED=False))
     monkeypatch.setattr("core.library_store.search.cfg", config.cfg)

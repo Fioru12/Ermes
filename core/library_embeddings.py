@@ -8,10 +8,11 @@ from __future__ import annotations
 
 import array
 import json
+import logging
 import math
 import re
 import sys
-from collections.abc import Iterable, Sequence
+from collections.abc import Callable, Iterable, Sequence
 from pathlib import Path
 from typing import Any
 
@@ -21,6 +22,15 @@ try:
     import numpy as _np
 except ImportError:  # pragma: no cover - optional acceleration
     _np = None  # type: ignore[assignment]
+
+_logger = logging.getLogger("ermes.embeddings")
+
+# Una domanda ha un utente che aspetta; un gruppo di passaggi no. Con lo stesso
+# limite di 10 secondi un PC senza scheda grafica non finiva mai un gruppo, e il
+# documento restava senza vettori pur risultando pronto.
+_QUERY_TIMEOUT_SECONDS = 10.0
+_BATCH_TIMEOUT_SECONDS = 180.0
+_BATCH_SIZE = 16
 
 
 def encode_vector_blob(vector: Sequence[float]) -> bytes:
@@ -177,15 +187,44 @@ def embed_texts(texts: list[str]) -> list[list[float]]:
         response = httpx.post(
             f"{base_url}/api/embed",
             json={"model": cfg.EMBED_MODEL_ID, "input": texts},
-            timeout=10,
+            timeout=_QUERY_TIMEOUT_SECONDS if len(texts) == 1 else _BATCH_TIMEOUT_SECONDS,
         )
         response.raise_for_status()
         embeddings: list[list[float]] = response.json().get("embeddings", [])
         if len(embeddings) == len(texts) and all(isinstance(item, list) for item in embeddings):
             return embeddings
-    except (httpx.HTTPError, ValueError, TypeError):
-        pass
+        _logger.warning("Il modello di embedding ha restituito %d vettori per %d testi", len(embeddings), len(texts))
+    except (httpx.HTTPError, ValueError, TypeError) as error:
+        _logger.warning("Embedding non riuscito (%d testi): %s", len(texts), type(error).__name__)
     return []
+
+
+def embed_passages(
+    chunks: Sequence[tuple[str, str]],
+    filename: str,
+    on_progress: Callable[[int], None] | None = None,
+    embed: Callable[[list[str]], list[list[float]]] | None = None,
+) -> list[list[float]]:
+    """Vettori di tutti i passaggi (testo, sezione) di un documento, o [].
+
+    A gruppi, e tutto o niente: un gruppo mancante sposterebbe i vettori dei
+    successivi sui passaggi sbagliati. Al primo insuccesso si smette di chiamare
+    il modello; ci riprova ``core/embedding_backfill.py``.
+    """
+    embed = embed or embed_texts
+    vectors: list[list[float]] = []
+    failed = False
+    for start in range(0, len(chunks), _BATCH_SIZE):
+        batch = [
+            format_chunk_for_embedding(text, filename, locator) for text, locator in chunks[start : start + _BATCH_SIZE]
+        ]
+        if not failed:
+            result = embed(batch)
+            failed = len(result) != len(batch)
+            vectors.extend(result)
+        if on_progress is not None:
+            on_progress(start + len(batch))
+    return [] if failed else vectors
 
 
 def min_semantic_score() -> float:

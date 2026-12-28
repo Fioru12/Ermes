@@ -204,6 +204,26 @@ class IngestionMixin(StoreBase):
             ).fetchall()
         return [self._row(row) for row in rows]
 
+    def documents_missing_embeddings(self, model_id: str) -> list[dict]:
+        """Documenti pronti con almeno un passaggio senza vettore del modello indicato."""
+        with self._connection() as connection:
+            rows = connection.execute(
+                "SELECT DISTINCT d.library_id, d.id AS document_id, d.filename FROM documents d "
+                "JOIN document_chunks c ON c.document_id = d.id "
+                "WHERE d.status = 'ready' AND c.embedding_model <> ? ORDER BY d.id",
+                (model_id,),
+            ).fetchall()
+        return [self._row(row) for row in rows]
+
+    def chunks_for_embedding(self, document_id: str) -> list[dict]:
+        """Passaggi di un documento nell'ordine in cui vanno salvati i vettori."""
+        with self._connection() as connection:
+            rows = connection.execute(
+                "SELECT id, text, source_locator FROM document_chunks WHERE document_id = ? ORDER BY ordinal",
+                (document_id,),
+            ).fetchall()
+        return [self._row(row) for row in rows]
+
     def verify_index_consistency(self, storage_root: str | Path, expected_embed_model: str | None = None) -> dict:
         """Cross-check database rows against originals and the derived index.
 
@@ -290,6 +310,15 @@ class IngestionMixin(StoreBase):
             }
         )
 
+        # Non e' un problema da contare: core/embedding_backfill.py li completa
+        # da solo. Si riporta perche' finche' non ha finito quei documenti si
+        # trovano solo per parole.
+        awaiting_vectors = (
+            [row["document_id"] for row in self.documents_missing_embeddings(expected_embed_model)]
+            if expected_embed_model and cfg.LIBRARY_SEMANTIC_SEARCH_ENABLED
+            else []
+        )
+
         issue_count = (
             len(missing_originals)
             + len(orphan_files)
@@ -306,6 +335,7 @@ class IngestionMixin(StoreBase):
             "ready_without_chunks": ready_without_chunks,
             "partially_embedded_documents": partially_embedded,
             "embedding_model_mismatch_documents": mismatched_models,
+            "documents_awaiting_vectors": awaiting_vectors,
         }
 
     def recover_stale_ingestion_jobs(self) -> int:

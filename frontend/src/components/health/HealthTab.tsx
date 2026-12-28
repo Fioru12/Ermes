@@ -23,6 +23,7 @@ interface ConsistencyReport {
   ready_without_chunks: string[]
   partially_embedded_documents: string[]
   embedding_model_mismatch_documents: string[]
+  documents_awaiting_vectors?: string[]
 }
 
 /** Il valore dell'API ("healthy", "degraded") non va mostrato com'e': e' inglese e non dice cosa fare. */
@@ -167,6 +168,11 @@ export default function HealthTab() {
               Documenti verificati: <span className="font-medium text-slate-300">{consistency.checked_documents}</span>
               {' '}&middot; Problemi: <span className="font-medium text-slate-300">{consistency.issue_count}</span>
             </p>
+            {(consistency.documents_awaiting_vectors?.length ?? 0) > 0 && (
+              <p className={`text-xs mt-2 ${t.cardDesc}`}>
+                In preparazione per la ricerca per significato: {consistency.documents_awaiting_vectors?.length}. Intanto questi documenti si trovano solo per parole.
+              </p>
+            )}
             {consistency.issue_count > 0 && (
               <ul className={`text-xs mt-2 space-y-1 ${t.cardDesc}`}>
                 <li>Originali mancanti: {consistency.missing_originals.length}</li>

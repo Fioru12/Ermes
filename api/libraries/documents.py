@@ -21,7 +21,7 @@ from core.ingestion_worker import run_ingestion_job
 from core.input_validator import (
     validate_and_scan_document,
 )
-from core.library_embeddings import embed_texts, format_chunk_for_embedding
+from core.library_embeddings import embed_passages, embed_texts
 from core.library_store import (
     DocumentNameTakenError,
     LegalHoldError,
@@ -567,9 +567,7 @@ def reindex_library_document(
     # chunk da zero (embedding_json persi), quindi il profilo semantico va
     # ricalcolato qui, altrimenti un reindex degraderebbe silenziosamente la
     # biblioteca da "hybrid_local" a "keyword".
-    embeddings = embed_texts(
-        [format_chunk_for_embedding(text, document["filename"], locator) for text, locator in chunks]
-    )
+    embeddings = embed_passages(chunks, document["filename"], embed=embed_texts)
     if embeddings:
         store.store_chunk_embeddings(library_id, document_id, embeddings, cfg.EMBED_MODEL_ID)
 
