@@ -470,6 +470,14 @@ class StoreBase:
         ).fetchall()
         return {row["id"] for row in rows}
 
+    @staticmethod
+    def _excluded_ids(connection: Any, library_id: str) -> set[str]:
+        """Conservati ma da non usare nelle risposte, per chiunque (`set_excluded`)."""
+        rows = connection.execute(
+            "SELECT id FROM documents WHERE library_id = ? AND excluded <> 0", (library_id,)
+        ).fetchall()
+        return {row["id"] for row in rows}
+
     def _hidden_document_ids(self, connection: sqlite3.Connection, library: dict, actor: dict | None) -> set[str]:
         if self._actor_bypasses_document_acl(library, actor):
             return set()

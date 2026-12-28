@@ -374,7 +374,9 @@ def search_single_document(
         raise HTTPException(status_code=422, detail="Inserisci almeno 2 caratteri per cercare")
     try:
         store.get_document(library_id, document_id, actor=_auth)
-        items, retrieval_profile = store.search_with_profile(library_id, q, limit=50, actor=_auth)
+        items, retrieval_profile = store.search_with_profile(
+            library_id, q, limit=50, actor=_auth, include_excluded=True
+        )
     except (LibraryNotFoundError, LibraryAccessError) as error:
         raise HTTPException(status_code=404, detail="Documento non trovato") from error
     filtered = [item for item in items if item["document_id"] == document_id]
@@ -418,6 +420,34 @@ def summarize_library_document(
         "document": {"id": document["id"], "filename": document["filename"], "version": document.get("version")},
         **result,
     }
+
+
+class ExcludedRequest(BaseModel):
+    excluded: bool
+
+
+@router.put("/{library_id}/documents/{document_id}/excluded")
+def set_document_excluded(
+    library_id: str,
+    document_id: str,
+    request: ExcludedRequest,
+    _auth: dict = Depends(_require_role("editor")),
+    store: LibraryStore = Depends(get_library_store),
+):
+    """Toglie un documento dalle risposte senza cancellarlo, o lo riammette."""
+    try:
+        store.get_library(library_id, _auth, write=True)
+        store.get_document(library_id, document_id, _auth)
+        document = store.set_excluded(library_id, document_id, request.excluded)
+    except (LibraryNotFoundError, LibraryAccessError) as error:
+        raise HTTPException(status_code=404, detail="Documento non trovato") from error
+    append_audit(
+        cfg.AUDIT_FILE,
+        "document_excluded_changed",
+        _auth["username"],
+        {"library_id": library_id, "document_id": document_id, "excluded": request.excluded},
+    )
+    return {"id": document["id"], "excluded": bool(document["excluded"])}
 
 
 class ReviewDueRequest(BaseModel):

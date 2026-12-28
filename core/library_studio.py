@@ -103,7 +103,7 @@ def raccogli_passaggi(store, library_id: str, actor: dict | None) -> list[Passag
     """
     # Nessun filtro sullo stato: un documento ancora in coda o fallito non ha
     # passaggi, e conta solo quello.
-    documenti = store.list_documents(library_id, actor)
+    documenti = store.answerable_documents(library_id, actor)
     per_documento: list[tuple[dict, list[dict]]] = []
     for documento in documenti:
         chunks = [

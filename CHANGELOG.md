@@ -2,6 +2,12 @@
 
 Registro leggibile del lavoro su questo progetto. Per i finding tecnici completi, [docs/AUDIT_2026-08-19.md](docs/AUDIT_2026-08-19.md) e [docs/CODE_REVIEW.md](docs/CODE_REVIEW.md). La roadmap per fasi e il registro delle sessioni (`ROADMAP_V2.md`, `WORK_PROGRESS.md`) sono stati tolti dall'albero pubblico il 18 settembre 2026: la cronologia Git li conserva.
 
+## 2026-12-28 — Documenti da conservare ma non da citare
+
+Una procedura superata va spesso tenuta, ma non deve piu' comparire nelle risposte: finora l'unico modo era cancellarla. Ora, nel menu "Altro..." di ogni documento, "Non usare nelle risposte" lo toglie da assistente, ricerca nella biblioteca, domande sulle tabelle, Studio, canali di chat e MCP. Resta in archivio, si apre e ci si puo' cercare dentro. La scelta vale per tutti, passa alle versioni successive, segue la biblioteca esportata e finisce nel registro attivita'.
+
+Corretto anche un difetto trovato qui: un documento tolto dalla conservazione poteva ancora comparire, per amministratore e proprietario, nelle domande sulle tabelle e nello Studio.
+
 ## 2026-12-28 — Due secondi in meno per ogni chiamata a Ollama su Windows
 
 Senza `OLLAMA_HOST` nel `.env`, Ermes cercava Ollama su `localhost`: Windows prova prima IPv6, dove Ollama non ascolta, e ogni connessione nuova perdeva circa due secondi. Ora il valore predefinito e' `127.0.0.1`. Una risposta con vettori e verifica 9B, sul PC di prova, passa da 8,1 a 4,6 secondi con il modello sul processore; con il modello sulla scheda grafica ne impiega circa 1. Chi ha un `.env` creato da `.env.example` usava gia' `127.0.0.1`.

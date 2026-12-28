@@ -235,6 +235,10 @@ Valore e costo: **A** alto, **M** medio, **B** basso.
 
 ### C-09 · Nascondere o promuovere un documento dall'amministratore
 
+> Fatto il 28 dicembre 2026 (`excluded`, "Non usare nelle risposte"), senza
+> "preferire". Test in `tests/test_excluded_documents.py`. Scritto da zero:
+> dall'idea di Onyx, nessun codice copiato.
+
 - **Da dove:** Onyx, `backend/onyx/db/feedback.py`: `boost` e "hide" per
   documento.
 - **Ermes oggi.** Non c'è. Esistono le date di revisione e lo storico versioni.
