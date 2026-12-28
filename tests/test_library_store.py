@@ -151,7 +151,7 @@ def test_semantic_score_can_return_a_chunk_without_keyword_overlap(tmp_path: Pat
         "/tmp/ferie",
         chunks=[("Le assenze programmate richiedono approvazione.", "Sezione: Assenze")],
     )
-    assert store.store_chunk_embeddings(library["id"], document["id"], [[1.0, 0.0]], "test") == 1
+    assert store.store_chunk_embeddings(library["id"], document["id"], [[1.0, 0.0]], cfg.EMBED_MODEL_ID) == 1
     monkeypatch.setattr(library_store_search, "embed_texts", lambda _: [[1.0, 0.0]])
 
     results, profile = store.search_with_profile(library["id"], "vacanze")

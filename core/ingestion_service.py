@@ -7,7 +7,7 @@ from pathlib import Path
 
 from config import cfg
 from core.document_parser import DocumentParseError, chunk_source_units, extract_source_units
-from core.library_embeddings import embed_texts, format_chunk_for_embedding
+from core.library_embeddings import embed_passages, embed_texts
 from core.library_store import LibraryStore, resolve_storage_path
 
 
@@ -61,19 +61,16 @@ def process_claimed_job(store: LibraryStore, job: dict, storage_root: str | Path
             chunks,
         )
 
-        batch_size = 16
-        all_embeddings = []
-        for i in range(0, total_chunks, batch_size):
-            batch = [
-                format_chunk_for_embedding(text, document["filename"], locator)
-                for text, locator in chunks[i : i + batch_size]
-            ]
-            batch_embs = embed_texts(batch)
-            all_embeddings.extend(batch_embs)
-            store.update_job_progress(
-                job_id, processed_chunks=min(total_chunks, i + len(batch)), total_chunks=total_chunks
-            )
-
+        # Se il modello non risponde il documento resta trovabile per parole, e i
+        # vettori li completa core/embedding_backfill.py.
+        all_embeddings = embed_passages(
+            chunks,
+            document["filename"],
+            on_progress=lambda fatti: store.update_job_progress(
+                job_id, processed_chunks=fatti, total_chunks=total_chunks
+            ),
+            embed=embed_texts,
+        )
         if all_embeddings:
             store.store_chunk_embeddings(job["library_id"], document_id, all_embeddings, cfg.EMBED_MODEL_ID)
 

@@ -380,12 +380,15 @@ def test_pg_vectors_indexed_before_pgvector_are_still_found(pg_store):
             chunks=[f"contenuto di {name}"],
         )
 
+    from config import cfg
+
+    embed_model = cfg.EMBED_MODEL_ID
     old, new = add("vecchio.txt"), add("nuovo.txt")
     add("senza-vettore.txt")
     pg_store._pgvector_enabled = False  # come prima dell'aggiornamento
-    pg_store.store_chunk_embeddings(lib["id"], old["id"], [[1.0, 0.0, 0.0]], "prova")
+    pg_store.store_chunk_embeddings(lib["id"], old["id"], [[1.0, 0.0, 0.0]], embed_model)
     pg_store._pgvector_enabled = True
-    pg_store.store_chunk_embeddings(lib["id"], new["id"], [[0.9, 0.1, 0.0]], "prova")
+    pg_store.store_chunk_embeddings(lib["id"], new["id"], [[0.9, 0.1, 0.0]], embed_model)
 
     restarted = LibraryStore(database_url=_os.environ.get("ERMES_TEST_DATABASE_URL", DEFAULT_PG_DSN))
 

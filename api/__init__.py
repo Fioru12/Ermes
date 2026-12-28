@@ -210,7 +210,19 @@ async def lifespan(app: FastAPI):
     except Exception as sched_err:
         _logger.warning("Impossibile avviare Connector Scheduler thread: %s", sched_err)
 
+    # ── Completa i vettori mancanti (solo con la ricerca semantica accesa) ──
+    _backfill_stop_event = threading.Event()
+    try:
+        from api.libraries import get_library_store
+        from core.embedding_backfill import start_backfill_thread
+
+        start_backfill_thread(get_library_store(), _backfill_stop_event)
+    except Exception as backfill_err:
+        _logger.warning("Impossibile avviare il completamento dei vettori: %s", backfill_err)
+
     yield
+
+    _backfill_stop_event.set()
 
     if _scheduler_stop_event is not None:
         _scheduler_stop_event.set()
