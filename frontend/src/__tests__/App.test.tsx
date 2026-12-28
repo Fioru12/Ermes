@@ -133,6 +133,18 @@ describe('App — SSE answer stream', () => {
     expect(parsedBody.conversation_id).toBeDefined()
   })
 
+  it('shows the notice when the sources could not be checked', async () => {
+    const text = 'Risposta non controllata: il modello che verifica le fonti non ha risposto.'
+    routes['/api/libraries/hr/ask/stream'] = () => sse([
+      ['done', { answer_id: 'srv-3', answer: ANSWER, citations: [CITATION], evidence: { status: 'supported' }, meta: { notices: [{ code: 'evidence_not_checked', text }] } }],
+    ], 'split')
+    await renderAuthenticated()
+
+    await ask('Con quanto anticipo chiedo le ferie?')
+
+    await screen.findByText(text)
+  })
+
   it('accumulates multiple answer chunks progressively during stream', async () => {
     routes['/api/libraries/hr/ask/stream'] = () => sse([
       ['status', { step: 'retrieving' }],

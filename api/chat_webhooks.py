@@ -111,6 +111,9 @@ async def _resolve_answer_text(store: LibraryStore, platform: str, external_chan
     filenames = sorted({item["filename"] for item in result["citations"]})
     if filenames:
         answer = f"{answer}\n\n📎 Fonti: {', '.join(filenames)}"
+    # In testa e non in coda: Telegram taglia i messaggi lunghi dal fondo.
+    for notice in reversed(result["meta"]["notices"]):
+        answer = f"⚠️ {notice['text']}\n\n{answer}"
     return answer
 
 

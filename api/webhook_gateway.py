@@ -98,6 +98,7 @@ def automation_ask(
         "evidence_only_mode": res.get("evidence_only", False),
         "citations": citations,
         "sources_summary": list(set(sources_summary)),
+        "notices": res["meta"]["notices"],
     }
 
 

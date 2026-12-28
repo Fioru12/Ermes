@@ -35,6 +35,15 @@ describe('ChatArea', () => {
     expect(screen.getByText('ferie.md')).toBeInTheDocument()
   })
 
+  it('says when the answer could not be checked, and nothing when it was', () => {
+    const answer = { id: 'a', role: 'assistant' as const, content: 'Cinque giorni prima.', timestamp: '10:01', evidence: { coverage: 'supported' as const } }
+    const { unmount } = renderChat({ messages: [{ ...answer, notices: [{ code: 'evidence_not_checked', text: 'Risposta non controllata: controlla le fonti.' }] }] })
+    expect(screen.getByRole('status')).toHaveTextContent('Risposta non controllata')
+    unmount()
+    renderChat({ messages: [{ ...answer, notices: [] }] })
+    expect(screen.queryByRole('status')).not.toBeInTheDocument()
+  })
+
   it('opens the original document from a citation, scoped to the selected library', () => {
     const openSpy = vi.spyOn(window, 'open').mockImplementation(() => null)
     renderChat({ selectedLibraryId: 'hr', messages: [

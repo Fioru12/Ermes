@@ -230,6 +230,7 @@ export default function ChatArea({
         md += `### 👤 Domanda (${msg.timestamp})\n\n${msg.content}\n\n`
       } else {
         md += `### 🤖 Risposta Ermes (${msg.timestamp})\n\n${msg.content}\n\n`
+        msg.notices?.forEach(notice => { md += `> ⚠️ ${notice.text}\n\n` })
         if (msg.sources && msg.sources.length > 0) {
           md += `#### 📚 Fonti ed Evidenze:\n`
           msg.sources.forEach(src => {
@@ -331,7 +332,7 @@ export default function ChatArea({
     const sourcesHtml = msg.sources && msg.sources.length > 0
       ? `<div class="sources-list"><strong>Fonti Citata:</strong> ${msg.sources.map(s => `[${s.marker ?? '•'}] ${escapeHtml(s.filename)} (${escapeHtml(s.locator)})`).join(' · ')}</div>`
       : ''
-    return `<div class="bot-a"><strong>&#129302; Risposta Ermes:</strong><br/>${escapeHtml(msg.content).replace(/\n/g, '<br/>')}${sourcesHtml}</div></div>`
+    return `<div class="bot-a"><strong>&#129302; Risposta Ermes:</strong><br/>${(msg.notices ?? []).map(notice => `<em>${escapeHtml(notice.text)}</em><br/>`).join('')}${escapeHtml(msg.content).replace(/\n/g, '<br/>')}${sourcesHtml}</div></div>`
   }).join('')}
 
   ${allSources.length > 0 ? `
@@ -363,7 +364,7 @@ export default function ChatArea({
   ` : ''}
 
   <div class="footer">
-    <span>Ermes Knowledge Hub v2.5.0 &mdash; Documentazione riservata a uso aziendale interno</span>
+    <span>Ermes Knowledge &mdash; Documentazione riservata a uso aziendale interno</span>
     <span>Generato il ${new Date().toISOString()}</span>
   </div>
 
@@ -460,6 +461,12 @@ export default function ChatArea({
                     {m.evidence.reason ? <span className="text-slate-400 font-normal"> - {m.evidence.reason}</span> : ''}
                   </div>
                 )}
+                {m.role === 'assistant' && m.notices?.map(notice => (
+                  <p key={notice.code} role="status" className="mb-3 flex items-start gap-2 rounded-md border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-200">
+                    <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-400" aria-hidden="true" />
+                    <span>{notice.text}</span>
+                  </p>
+                ))}
                 <div className="whitespace-pre-wrap">{m.role === 'assistant' && m.sources && m.sources.length > 0
                   ? <AnswerBody text={m.content} sources={m.sources} onCitation={(source, marker) => setActiveCitation({ source, marker })} />
                   : <InlineMarkdown text={m.content} />}</div>
