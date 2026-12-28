@@ -6,7 +6,7 @@ Registro leggibile del lavoro su questo progetto. Per i finding tecnici completi
 
 Una procedura superata va spesso tenuta, ma non deve piu' comparire nelle risposte: finora l'unico modo era cancellarla. Ora, nel menu "Altro..." di ogni documento, "Non usare nelle risposte" lo toglie da assistente, ricerca nella biblioteca, domande sulle tabelle, Studio, canali di chat e MCP. Resta in archivio, si apre e ci si puo' cercare dentro. La scelta vale per tutti, passa alle versioni successive, segue la biblioteca esportata e finisce nel registro attivita'.
 
-Corretto anche un difetto trovato qui: un documento tolto dalla conservazione poteva ancora comparire, per amministratore e proprietario, nelle domande sulle tabelle e nello Studio.
+Corretto anche un difetto trovato qui: un documento tolto dalla conservazione poteva ancora comparire, per amministratore e proprietario, nelle domande sulle tabelle e nello Studio. E il menu "Altro..." non esce piu' dallo schermo nelle finestre strette.
 
 ## 2026-12-28 — Due secondi in meno per ogni chiamata a Ollama su Windows
 
