@@ -2,6 +2,12 @@
 
 Registro leggibile del lavoro su questo progetto. Per i finding tecnici completi, [docs/AUDIT_2026-08-19.md](docs/AUDIT_2026-08-19.md) e [docs/CODE_REVIEW.md](docs/CODE_REVIEW.md). La roadmap per fasi e il registro delle sessioni (`ROADMAP_V2.md`, `WORK_PROGRESS.md`) sono stati tolti dall'albero pubblico il 18 settembre 2026: la cronologia Git li conserva.
 
+## 2026-12-28 — Scelta "Qualita' migliore" negli installatori
+
+Chi sceglieva Ollama non arrivava mai alla configurazione migliore misurata: i vettori restavano spenti e la verifica usava il modello piccolo, che scarta molte risposte giuste. Ora l'installer, il setup grafico e la voce del menu Start offrono "Qualita' migliore": vettori e verifica con `qwen3.5:9b` (152 domande su 178, contro 109). Servono 16 GB di memoria: con meno viene impostato il modello locale semplice, con un avviso. La verifica attivata da sola usa ora lo stesso modello che risponde.
+
+Tornando a "solo estratti" i vettori si spengono. Nessuna scelta e' preselezionata.
+
 ## 2026-12-28 — La risposta dice quando non e' stata controllata
 
 Con la verifica delle fonti accesa e Ollama spento, Ermes rispondeva senza controllo e chi leggeva non lo sapeva: il server lo segnalava, l'interfaccia lo ignorava. Ora un avviso compare sopra la risposta, nelle conversazioni riaperte, nelle esportazioni, in Slack, Teams e Telegram, e nel campo `notices` di MCP e webhook. Lo stesso vale per la ricerca per significato quando il modello non risponde. Chi tiene queste funzioni spente non vede niente.

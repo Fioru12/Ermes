@@ -1,6 +1,6 @@
 """Scelta del modello di intelligenza artificiale, al momento dell'installazione.
 
-Tre possibilita', da scegliere esplicitamente (nessuna e' preselezionata):
+Quattro possibilita', da scegliere esplicitamente (nessuna e' preselezionata):
 
 - ``estratti``: nessun modello. Ermes mostra i passaggi pertinenti con la
   fonte e non genera testo. Funziona su qualunque computer e nessun dato
@@ -8,13 +8,18 @@ Tre possibilita', da scegliere esplicitamente (nessuna e' preselezionata):
 - ``locale``: un modello che gira sul computer con Ollama. Nessun dato esce,
   ma servono memoria e tempo di calcolo; lo script controlla la RAM e
   scarica il modello.
+- ``qualita``: come ``locale``, con in piu' la ricerca per significato e la
+  verifica delle fonti con il modello grande. E' la combinazione con piu'
+  risposte giuste fra quelle misurate (docs/RETRIEVAL_EVALUATION.md, 28 dicembre
+  2026: 152 domande su 178 contro 109 della ricerca per parole), ma ogni
+  risposta costa qualche secondo in piu' e servono almeno 16 GB di memoria.
 - ``cloud``: un modello raggiungibile via API pubblica (OpenRouter). Va bene
   anche su un computer modesto, ma i passaggi dei documenti pertinenti a ogni
   domanda vengono inviati al provider: serve il consenso esplicito.
 
-La verifica dell'evidenza (il controllo che fa dire "non lo so" invece di
-citare un passaggio sbagliato) resta una scelta separata e spenta di
-default: fa dire molto piu' spesso "non lo so" ma scarta anche risposte giuste
+Fuori da ``qualita`` la verifica dell'evidenza (il controllo che fa dire "non lo
+so" invece di citare un passaggio sbagliato) resta una scelta separata e spenta
+di default: fa dire molto piu' spesso "non lo so" ma scarta anche risposte giuste
 (docs/RETRIEVAL_EVALUATION.md, suite PMI).
 
 Lo script scrive solo le variabili che riguardano la scelta, lasciando
@@ -26,6 +31,7 @@ Uso
     python scripts/configure_ai.py                       # domande a console
     python scripts/configure_ai.py --modo estratti
     python scripts/configure_ai.py --modo locale --verifica
+    python scripts/configure_ai.py --modo qualita
     set ERMES_SETUP_OPENROUTER_KEY=sk-or-...             # la chiave non va sulla riga di comando
     python scripts/configure_ai.py --modo cloud --modello <id> --consenso-cloud
 
@@ -53,18 +59,19 @@ ENV_EXAMPLE = ROOT / ".env.example"
 KEY_ENV_VAR = "ERMES_SETUP_OPENROUTER_KEY"
 
 # Stessi modelli che il progetto documenta e ha misurato (.env.example,
-# docs/RETRIEVAL_EVALUATION.md). Il piu' piccolo e' anche quello consigliato
-# per la verifica: e' una domanda si/no ripetuta per ogni passaggio.
+# docs/RETRIEVAL_EVALUATION.md). Chi verifica e' lo stesso modello che risponde:
+# il piccolo scarta molte risposte giuste, e due modelli diversi occuperebbero
+# piu' memoria di uno solo.
 MODELLO_LOCALE_GRANDE = "qwen3.5:9b"
 MODELLO_LOCALE_PICCOLO = "qwen3.5:4b"
-MODELLO_VERIFICA_LOCALE = "qwen3.5:4b"
+MODELLO_VETTORI = "embeddinggemma:latest"
 
 RAM_MINIMA_GB = 8
 # 15 e non 16: un computer venduto con 16 GB ne riporta circa 15,7 (memoria
 # riservata al sistema e alla grafica integrata).
 RAM_PER_MODELLO_GRANDE_GB = 15
 
-MODI = ("estratti", "locale", "cloud")
+MODI = ("estratti", "locale", "cloud", "qualita")
 
 
 class SceltaNonValidaError(ValueError):
@@ -133,6 +140,7 @@ def piano(
         "ERMES_LIBRARY_ASSISTANT_MODE": "evidence_only",
         "ERMES_LIBRARY_CLOUD_CONSENT": "0",
         "ERMES_EVIDENCE_VERIFIER": "0",
+        "ERMES_LIBRARY_SEMANTIC_SEARCH": "0",
     }
 
     if modo == "estratti":
@@ -143,7 +151,18 @@ def piano(
             )
         return variabili, avvisi, da_scaricare
 
-    if modo == "locale":
+    if modo in ("locale", "qualita"):
+        if modo == "qualita":
+            if ram_gb is not None and ram_gb < RAM_PER_MODELLO_GRANDE_GB:
+                avvisi.append(
+                    f"'Qualita' migliore' richiede almeno 16 GB di memoria e qui ce ne sono {ram_gb:g}: "
+                    "impostato il modello locale semplice."
+                )
+            else:
+                verifica = True
+                variabili["ERMES_LIBRARY_SEMANTIC_SEARCH"] = "1"
+                variabili["ERMES_EMBED_MODEL_ID"] = MODELLO_VETTORI
+                da_scaricare.append(MODELLO_VETTORI)
         modello_scelto = modello or (
             MODELLO_LOCALE_PICCOLO
             if ram_gb is not None and ram_gb < RAM_PER_MODELLO_GRANDE_GB
@@ -171,9 +190,7 @@ def piano(
             )
         if verifica:
             variabili["ERMES_EVIDENCE_VERIFIER"] = "1"
-            variabili["ERMES_EVIDENCE_VERIFIER_MODEL"] = MODELLO_VERIFICA_LOCALE
-            if MODELLO_VERIFICA_LOCALE not in da_scaricare:
-                da_scaricare.append(MODELLO_VERIFICA_LOCALE)
+            variabili["ERMES_EVIDENCE_VERIFIER_MODEL"] = modello_scelto
         return variabili, avvisi, da_scaricare
 
     # cloud
@@ -265,8 +282,11 @@ def _chiedi(domanda: str, ammesse: tuple[str, ...]) -> str:
 
 def _interattivo() -> argparse.Namespace:
     print(__doc__.split("Lo script scrive")[0])
-    scelta = _chiedi("Quale modalita'? [1] solo estratti  [2] modello locale  [3] API cloud: ", ("1", "2", "3"))
-    modo = {"1": "estratti", "2": "locale", "3": "cloud"}[scelta]
+    scelta = _chiedi(
+        "Quale modalita'? [1] solo estratti  [2] modello locale  [3] API cloud  [4] qualita' migliore, locale: ",
+        ("1", "2", "3", "4"),
+    )
+    modo = {"1": "estratti", "2": "locale", "3": "cloud", "4": "qualita"}[scelta]
     args = argparse.Namespace(modo=modo, verifica=False, consenso_cloud=False, modello="", senza_download=False)
     if modo == "cloud":
         print("\nI passaggi pertinenti di ogni domanda verranno inviati a OpenRouter.")
@@ -277,7 +297,7 @@ def _interattivo() -> argparse.Namespace:
             os.environ[KEY_ENV_VAR] = getpass.getpass("Chiave OpenRouter (non viene mostrata): ")
         if args.consenso_cloud:
             args.modello = input("ID del modello OpenRouter: ").strip()
-    if modo != "estratti":
+    if modo in ("locale", "cloud"):
         print(
             "\nVerifica dell'evidenza: un secondo controllo che scarta i passaggi che non rispondono "
             "davvero.\nCosta una chiamata al modello per passaggio e scarta anche alcune risposte giuste."
@@ -346,6 +366,7 @@ def _applica(args: argparse.Namespace) -> int:
         "ok": True,
         "modo": args.modo,
         "verifica": variabili["ERMES_EVIDENCE_VERIFIER"] == "1",
+        "ricerca_per_significato": variabili["ERMES_LIBRARY_SEMANTIC_SEARCH"] == "1",
         "avvisi": avvisi,
         "modelli_da_scaricare": [m for m in da_scaricare if args.senza_download or not ollama or m in non_scaricati],
     }

@@ -580,11 +580,14 @@ jobs:
           }
           Write-Host "Disinstallato: programma tolto, dati conservati"
 
-          # Modello locale senza Ollama, in una cartella con spazi: si installa,
+          # Qualita' migliore senza Ollama, in una cartella con spazi: si installa,
           # avvisa e lascia una configurazione valida.
-          $p = Start-Process $setup '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /AI=locale "/DIR=C:\Prova con spazi\Ermes" /LOG=setup-locale.log' -PassThru -Wait
+          $p = Start-Process $setup '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /AI=qualita "/DIR=C:\Prova con spazi\Ermes" /LOG=setup-locale.log' -PassThru -Wait
           if ($p.ExitCode -ne 0) { throw "Installazione con modello locale: codice $($p.ExitCode)" }
           if (-not (Select-String -Quiet "^ERMES_LIBRARY_ASSISTANT_MODE=local_ollama" "C:\Prova con spazi\Ermes\.env")) { throw "Scelta locale non salvata" }
+          foreach ($riga in "ERMES_LIBRARY_SEMANTIC_SEARCH=1", "ERMES_EVIDENCE_VERIFIER=1", "ERMES_EVIDENCE_VERIFIER_MODEL=qwen3.5:9b") {
+            if (-not (Select-String -Quiet "^$riga" "C:\Prova con spazi\Ermes\.env")) { throw "Qualita' migliore: manca $riga" }
+          }
           if (-not (Select-String -Quiet "Ollama non e' installato" setup-locale.log)) { throw "Manca l'avviso su Ollama" }
           # Fuori dal profilo la cartella erediterebbe la lettura per tutti.
           $permessi = (Get-Acl "C:\Prova con spazi\Ermes\.env").Access.IdentityReference.Value
@@ -597,6 +600,7 @@ jobs:
           "1`n`n" | & $lnk.TargetPath ($lnk.Arguments -split ' ')
           Pop-Location
           if (-not (Select-String -Quiet "^ERMES_LIBRARY_ASSISTANT_MODE=evidence_only" "C:\Prova con spazi\Ermes\.env")) { throw "La voce del menu Start non cambia la modalita'" }
+          if (-not (Select-String -Quiet "^ERMES_LIBRARY_SEMANTIC_SEARCH=0" "C:\Prova con spazi\Ermes\.env")) { throw "Tornando agli estratti la ricerca per significato e' rimasta accesa" }
           Start-Process "C:\Prova con spazi\Ermes\unins000.exe" "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART" -Wait
           Write-Host "Modello locale senza Ollama: installato con avviso"
       - name: Use the setup windows

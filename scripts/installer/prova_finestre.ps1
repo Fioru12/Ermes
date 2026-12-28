@@ -87,7 +87,7 @@ Save-Immagine "icona"; Invoke-Clic "^Avanti"
 # Nessuna scelta e' preselezionata: "Avanti" deve fermarsi e chiederla.
 $elenco = Find-Controllo "TNewCheckListBox" ""
 Invoke-Clic "^Avanti"
-[void](Find-Controllo "Static|#32770|Text" "Scegli una delle tre"); Save-Immagine "scelta-mancante"; Invoke-Clic "^OK$"
+[void](Find-Controllo "Static|#32770|Text" "Scegli una delle poss"); Save-Immagine "scelta-mancante"; Invoke-Clic "^OK$"
 [void][Finestre]::SendMessage($elenco.H, 0x0186, [IntPtr]2, [IntPtr]::Zero)      # LB_SETCURSEL
 [void][Finestre]::PostMessage($elenco.H, 0x0100, [IntPtr]0x20, [IntPtr]::Zero)    # barra spaziatrice
 [void][Finestre]::PostMessage($elenco.H, 0x0101, [IntPtr]0x20, [IntPtr]::Zero)

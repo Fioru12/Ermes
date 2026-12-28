@@ -140,9 +140,12 @@ Push-Location frontend; npm.cmd install; Pop-Location
 
 `configure_ai.py` asks how Ermes should answer — nothing is preselected:
 **excerpts only** (no model, nothing leaves the machine), **local model**
-with Ollama (it checks RAM and downloads the model), or a **public API**
+with Ollama (it checks RAM and downloads the model), a **public API**
 (OpenRouter: asks for the key and an explicit consent to send the relevant
-passages). Evidence verification is a separate opt-in and stays off: it
+passages), or **best quality** (local, 16 GB of RAM: semantic search plus
+evidence verification with `qwen3.5:9b`, the combination that answered 152 of
+178 test questions correctly against 109 for keywords). Outside best quality,
+evidence verification is a separate opt-in and stays off: it
 makes Ermes refuse far more often when the answer is missing, but also drops
 some correct answers ([measured](docs/RETRIEVAL_EVALUATION.md)). The graphical setup (`SETUP_WIZARD.bat`)
 and `INSTALLA_ERMES.bat` ask the same question; run the script again to change
