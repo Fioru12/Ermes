@@ -277,6 +277,9 @@ Valore e costo: **A** alto, **M** medio, **B** basso.
 
 ### C-12 · Messaggio di astensione configurabile per biblioteca
 
+> Fatto il 28 dicembre 2026: si personalizza il consiglio, non la frase che
+> dichiara l'astensione. Test in `tests/test_no_answer_hint.py`.
+
 - **Da dove:** RAGFlow, `internal/agent/component/universe_a_wrappers.go`:
   parametro `empty_response`.
 - **Ermes oggi.** L'astensione c'è ed è il principio centrale; il testo non è

@@ -34,6 +34,10 @@ class AssistantPolicyRequest(BaseModel):
     provider_name: str = Field(default="", max_length=120, pattern=r"^[A-Za-z0-9 ._:-]*$")
 
 
+class NoAnswerHintRequest(BaseModel):
+    hint: str = Field(default="", max_length=500)
+
+
 class LibraryMemberRequest(BaseModel):
     username: str = Field(min_length=1, max_length=120)
     role: str = Field(pattern="^(viewer|reviewer|editor|manager)$")
@@ -118,6 +122,23 @@ def set_library_assistant_policy(
         "assistant_mode": updated["assistant_mode"],
         "assistant_provider": updated.get("assistant_provider", ""),
     }
+
+
+@router.put("/{library_id}/no-answer-hint")
+def set_library_no_answer_hint(
+    library_id: str,
+    request: NoAnswerHintRequest,
+    _auth: dict = Depends(_require_role("editor")),
+    store: LibraryStore = Depends(get_library_store),
+):
+    """Cosa consigliare quando la biblioteca non contiene la risposta (per esempio a chi scrivere)."""
+    try:
+        store.get_library(library_id, _auth, write=True)
+        updated = store.set_no_answer_hint(library_id, request.hint)
+    except (LibraryNotFoundError, LibraryAccessError) as error:
+        raise HTTPException(status_code=404, detail="Biblioteca non trovata") from error
+    append_audit(cfg.AUDIT_FILE, "library_no_answer_hint_changed", _auth["username"], {"library_id": library_id})
+    return {"id": updated["id"], "no_answer_hint": updated["no_answer_hint"]}
 
 
 def _get_approved_cloud_provider(name: str):

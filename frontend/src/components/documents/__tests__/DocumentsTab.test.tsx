@@ -167,4 +167,21 @@ describe('DocumentsTab', () => {
 
     expect(await screen.findByText('Revisione scaduta da 5 gg')).toBeInTheDocument()
   })
+
+  it('saves what to suggest when the library has no answer', async () => {
+    const library = { id: 'library-1', name: 'Procedure HR', description: '', visibility: 'private', document_count: 0, access_role: 'owner' }
+    vi.mocked(fetch).mockImplementation(async (input, init) => {
+      const url = String(input)
+      if (init?.method === 'PUT') return { ok: true, json: async () => ({ id: 'library-1', no_answer_hint: 'Scrivi a HR' }) } as Response
+      if (url === '/api/libraries') return { ok: true, json: async () => ({ items: [library] }) } as Response
+      return { ok: true, json: async () => ({ items: [] }) } as Response
+    })
+    renderWithTheme(<DocumentsTab showNotif={showNotif} />)
+
+    fireEvent.change(await screen.findByLabelText(/Ermes dice che non ha trovato/), { target: { value: 'Scrivi a HR' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Salva', hidden: true }))
+
+    await waitFor(() => expect(showNotif).toHaveBeenCalledWith('Messaggio salvato'))
+    expect(fetch).toHaveBeenCalledWith('/api/libraries/library-1/no-answer-hint', expect.objectContaining({ method: 'PUT', body: JSON.stringify({ hint: 'Scrivi a HR' }) }))
+  })
 })

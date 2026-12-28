@@ -2,6 +2,10 @@
 
 Registro leggibile del lavoro su questo progetto. Per i finding tecnici completi, [docs/AUDIT_2026-08-19.md](docs/AUDIT_2026-08-19.md) e [docs/CODE_REVIEW.md](docs/CODE_REVIEW.md). La roadmap per fasi e il registro delle sessioni (`ROADMAP_V2.md`, `WORK_PROGRESS.md`) sono stati tolti dall'albero pubblico il 18 settembre 2026: la cronologia Git li conserva.
 
+## 2026-12-28 — A chi rivolgersi quando la risposta non c'e'
+
+Ogni biblioteca puo' avere un proprio consiglio per quando Ermes non trova la risposta, per esempio "Scrivi all'ufficio del personale" (pagina Biblioteche, "Quando la risposta non c'e'"). La frase che dichiara di non aver trovato evidenza resta sempre. Il testo segue la biblioteca nell'esportazione. Voce C-12 del catalogo.
+
 ## 2026-12-28 — Connettori che non perdono file
 
 Rileggendo i connettori per confrontarli con quelli di Onyx (voci C-23 e C-24 del catalogo) sono emersi difetti che nessun avviso segnalava:
