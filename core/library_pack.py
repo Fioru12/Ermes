@@ -63,6 +63,7 @@ def export_library_pack(
             "assistant_mode": library.get("assistant_mode", "evidence_only"),
             "assistant_provider": library.get("assistant_provider", "local_ollama"),
             "assistant_model": library.get("assistant_model", ""),
+            "no_answer_hint": library.get("no_answer_hint", ""),
         },
         "document_count": len(documents),
     }
@@ -195,6 +196,8 @@ def import_library_pack(
                     mode=mode,
                     provider_name=provider,
                 )
+
+        store.set_no_answer_hint(library_id, str(lib_meta.get("no_answer_hint") or "")[:500])
 
         # Extract files and recreate documents
         storage = get_storage_provider(root=storage_root)

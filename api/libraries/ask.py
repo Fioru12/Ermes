@@ -184,9 +184,12 @@ class _Scope:
             library={"id": library["id"], "name": library["name"]},
             assistant_mode=library["assistant_mode"],
             assistant_provider=library.get("assistant_provider", ""),
-            abstain_answer=(
-                "Non ho trovato evidenza sufficiente nella biblioteca selezionata. "
-                "Prova con parole più specifiche oppure carica il documento pertinente."
+            # La prima frase non si cambia: il testo di una biblioteca non deve
+            # poter far passare un "non lo so" per una risposta.
+            abstain_answer="Non ho trovato evidenza sufficiente nella biblioteca selezionata. "
+            + (
+                library.get("no_answer_hint")
+                or "Prova con parole più specifiche oppure carica il documento pertinente."
             ),
             abstain_fallback_reason=_NO_PASSAGE,
             default_rerank_mode="unknown",

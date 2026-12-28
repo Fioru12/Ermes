@@ -352,6 +352,20 @@ class StoreBase:
             raise LibraryNotFoundError(library_id)
         return self.get_library(library_id)
 
+    def set_no_answer_hint(self, library_id: str, hint: str) -> dict:
+        """Cosa consigliare a chi non trova la risposta. Vuoto: il consiglio predefinito."""
+        hint = hint.strip()
+        if len(hint) > 500:
+            raise ValueError("Il messaggio può contenere al massimo 500 caratteri.")
+        with self._lock, self._connection() as connection:
+            updated = connection.execute(
+                "UPDATE libraries SET no_answer_hint = ?, updated_at = ? WHERE id = ?",
+                (hint, self._timestamp(), library_id),
+            ).rowcount
+        if not updated:
+            raise LibraryNotFoundError(library_id)
+        return self.get_library(library_id)
+
     def get_library(self, library_id: str, actor: dict | None = None, write: bool = False) -> dict:
         with self._connection() as connection:
             row = connection.execute(

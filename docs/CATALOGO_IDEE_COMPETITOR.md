@@ -10,10 +10,10 @@ può riusare il codice o solo l'idea, e come si misura.
 > ha aggiunto lettura dei PDF, robustezza dei file, valutazione, riscrittura
 > della domanda, reranker, connettori e organizzazione del codice. Le ricerche
 > sono mirate: sono stati letti commenti, impostazioni e funzioni chiave, non i
-> progetti interi. Mancano ancora: AnythingLLM (codice del server non trovato
-> nel repository scaricato), Dify, PrivateGPT, i framework (LlamaIndex,
-> Haystack), e nei quattro progetti letti l'interfaccia, la sicurezza delle API
-> e l'installazione.
+> progetti interi. Il terzo (C-30…C-33, 28 dicembre 2026) ha guardato
+> AnythingLLM e PrivateGPT; di Dify solo la descrizione. Mancano ancora i
+> framework (LlamaIndex, Haystack), e nei progetti letti l'interfaccia e
+> l'installazione.
 
 Chi lavora su Ermes usa questo catalogo **insieme a**
 [`FASI_DI_LAVORO.md`](FASI_DI_LAVORO.md): il catalogo dice *cosa* vale la pena
@@ -276,6 +276,9 @@ Valore e costo: **A** alto, **M** medio, **B** basso.
 - **Fase:** non pianificata.
 
 ### C-12 · Messaggio di astensione configurabile per biblioteca
+
+> Fatto il 28 dicembre 2026: si personalizza il consiglio, non la frase che
+> dichiara l'astensione. Test in `tests/test_no_answer_hint.py`.
 
 - **Da dove:** RAGFlow, `internal/agent/component/universe_a_wrappers.go`:
   parametro `empty_response`.
@@ -591,6 +594,62 @@ Valore e costo: **A** alto, **M** medio, **B** basso.
 
 ---
 
+## Terzo giro (28 dicembre 2026)
+
+Letti: AnythingLLM (MIT, commit `14df84a`) e PrivateGPT (Apache 2.0, commit
+`a140cf5`), solo i file indicati sotto. Dify (commit `d37a006`) ha una licenza
+Apache modificata con condizioni aggiuntive: **solo idee**, letta solo la
+descrizione del progetto.
+
+#### C-30 · Invito con link per i nuovi utenti
+
+- **Da dove:** AnythingLLM, `server/models/invite.js`: un codice monouso, con
+  ruolo e biblioteche già scelti; chi lo apre si sceglie la password.
+- **Ermes oggi.** L'amministratore crea l'account e sceglie la password iniziale
+  (`api/users.py`), quindi la conosce e deve comunicarla.
+- **Cosa fare.** Link monouso con scadenza (nel codice letto di AnythingLLM non
+  c'è), salvato come impronta e non in chiaro. Chi usa SSO non ne ha bisogno.
+- **Riuso:** idea. **Valore A per le PMI senza SSO · Costo M.**
+
+#### C-31 · Ermes dentro strumenti che parlano "come OpenAI"
+
+- **Da dove:** AnythingLLM, `server/endpoints/api/openai/index.js`: ogni spazio
+  di lavoro appare come un "modello" in `/v1/openai/models` e risponde a
+  `/chat/completions`.
+- **Ermes oggi.** Ha MCP, webhook, Slack, Teams e Telegram, non questo formato.
+- **Cosa fare.** Biblioteca = modello, con gli stessi permessi, la stessa
+  verifica e le fonti nella risposta. Un "non lo so" deve restare tale.
+- **Riuso:** idea. **Valore M · Costo M.**
+
+#### C-32 · Riquadro di domande da mettere in un sito o nella intranet
+
+- **Da dove:** AnythingLLM, `server/utils/middleware/embedMiddleware.js`:
+  interruttore, elenco dei siti ammessi, limite di domande al giorno e per
+  sessione. Senza elenco accetta **qualunque** sito, salvo impostazione.
+- **Ermes oggi.** Non c'è.
+- **Cosa fare.** Solo per biblioteche dichiarate pubbliche, chiuso se l'elenco
+  dei siti è vuoto. Il controllo del sito d'origine ferma i browser, non chi
+  scrive un programma: ciò che è nella biblioteca va considerato pubblico.
+- **Riuso:** idea. **Valore M · Costo A.** Decide Nicolò: è la prima strada
+  senza accesso personale.
+
+#### C-33 · Accorgersi di una tabella letta male
+
+- **Da dove:** PrivateGPT, `private_gpt/components/ingest/page_quality.py`:
+  controlli semplici per pagina (frasi spezzate nelle celle, numeri incollati
+  come `0.3830.207`, celle quasi tutte vuote) che fanno passare a un lettore
+  più accurato.
+- **Ermes oggi.** Controlli del genere non risultano in `core/pdf_text.py`.
+- **Cosa fare.** Prima raccogliere PDF veri con tabelle e misurare quante
+  risposte sbagliano; poi un avviso nel documento. Collegata a C-08 e C-17.
+- **Riuso:** idea. **Valore M · Costo M.**
+
+**Dove Ermes è già più prudente.** AnythingLLM smette di aggiornare un documento
+collegato dopo cinque errori di fila (`server/jobs/sync-watched-documents.js`,
+`maxRepeatFailures`) e lo scrive nel registro: il documento resta con il contenuto
+vecchio. In Ermes la sincronizzazione continua a riprovare e risulta `partial`.
+In quel file non c'è nemmeno un aggiornamento dei permessi.
+
 ## Cosa **non** prendere, e perché
 
 | Idea | Chi la usa | Perché no, per ora |
@@ -624,7 +683,10 @@ nemmeno Onyx a pagamento fa.
 | 10 | C-08 o C-17 | 5–6 | Tabelle nei PDF: confrontare le due strade |
 | 11 | C-25 | 5 | Prima del connettore IMAP |
 | sempre | C-26, C-27 | 7 | Piccole PR di pulizia, quando c'è tempo |
-| poi | C-02, C-09, C-12, C-18, C-23, C-10, C-11, C-20, C-24 | — | Secondo le misure e le richieste degli utenti pilota |
+| poi | C-02, C-18, C-10, C-11, C-20 | — | Secondo le misure e le richieste degli utenti pilota |
+| poi | C-30 | — | Utile alle PMI senza SSO, dopo la prima installazione vera |
+| poi | C-31, C-33 | — | Se le chiede un utente pilota; C-33 dopo una misura |
+| decide Nicolò | C-32 | — | Apre una strada senza accesso personale |
 | decide Nicolò | C-28 | 7 | Cambia lo stile dei commenti di tutto il progetto |
 
 ## Come aggiornare questo catalogo
