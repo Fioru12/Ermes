@@ -142,8 +142,9 @@ Push-Location frontend; npm.cmd install; Pop-Location
 **excerpts only** (no model, nothing leaves the machine), **local model**
 with Ollama (it checks RAM and downloads the model), or a **public API**
 (OpenRouter: asks for the key and an explicit consent to send the relevant
-passages). Evidence verification is a separate opt-in and stays off until it
-is measured on realistic questions. The graphical setup (`SETUP_WIZARD.bat`)
+passages). Evidence verification is a separate opt-in and stays off: it
+makes Ermes refuse far more often when the answer is missing, but also drops
+some correct answers ([measured](docs/RETRIEVAL_EVALUATION.md)). The graphical setup (`SETUP_WIZARD.bat`)
 and `INSTALLA_ERMES.bat` ask the same question; run the script again to change
 the answer. It applies to new libraries; existing ones are changed per library.
 
@@ -206,7 +207,7 @@ The default's abstention degrades as a library grows (see above). The fix that w
 docker compose -f docker-compose.yml -f docker-compose.verified.yml up --build
 ```
 
-The first start downloads about 3 GB (`qwen3.5:4b` and `embeddinggemma`); a small model is enough, the 4B and 9B variants scored identically on the golden set. On CPU expect several seconds per question. See [docker-compose.verified.yml](docker-compose.verified.yml) for what it changes.
+The first start downloads about 3 GB (`qwen3.5:4b` and `embeddinggemma`); the 4B and 9B variants scored identically on the small golden set, but on the 178 realistic questions the 4B rejects many correct answers (paraphrases 0.294 against 0.691 with `qwen3.5:9b`, which needs about 6 GB of memory). On CPU expect several seconds per question. See [docker-compose.verified.yml](docker-compose.verified.yml) for what it changes.
 
 Runtime documents and the SQLite library database are mounted in `storage/` and are intentionally ignored by Git. The container runs as a non-root user (UID 10001); on native Linux, Docker creates a bind-mounted host directory that doesn't exist yet as `root`, which that user then can't write into — `/health` stays `degraded` forever. Create and own the mounted directories before the first `up` on Linux (Docker Desktop on macOS/Windows doesn't need this — its VM handles the translation):
 

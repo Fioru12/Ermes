@@ -14,7 +14,7 @@ Tre possibilita', da scegliere esplicitamente (nessuna e' preselezionata):
 
 La verifica dell'evidenza (il controllo che fa dire "non lo so" invece di
 citare un passaggio sbagliato) resta una scelta separata e spenta di
-default: su domande realistiche non e' ancora misurata
+default: fa dire molto piu' spesso "non lo so" ma scarta anche risposte giuste
 (docs/RETRIEVAL_EVALUATION.md, suite PMI).
 
 Lo script scrive solo le variabili che riguardano la scelta, lasciando
@@ -280,7 +280,7 @@ def _interattivo() -> argparse.Namespace:
     if modo != "estratti":
         print(
             "\nVerifica dell'evidenza: un secondo controllo che scarta i passaggi che non rispondono "
-            "davvero.\nCosta una chiamata al modello per passaggio e su domande realistiche non e' ancora misurata."
+            "davvero.\nCosta una chiamata al modello per passaggio e scarta anche alcune risposte giuste."
         )
         args.verifica = _chiedi("Attivarla? [s/n]: ", ("s", "n")) == "s"
     return args

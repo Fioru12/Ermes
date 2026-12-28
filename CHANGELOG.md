@@ -2,6 +2,11 @@
 
 Registro leggibile del lavoro su questo progetto. Per i finding tecnici completi, [docs/AUDIT_2026-08-19.md](docs/AUDIT_2026-08-19.md) e [docs/CODE_REVIEW.md](docs/CODE_REVIEW.md). La roadmap per fasi e il registro delle sessioni (`ROADMAP_V2.md`, `WORK_PROGRESS.md`) sono stati tolti dall'albero pubblico il 18 settembre 2026: la cronologia Git li conserva.
 
+## 2026-12-28 — Vettori e verifica misurati sulle risposte complete
+
+- Con `qwen3.5:9b` la suite PMI passa 152 domande su 178 (parole chiave: 109): dirette 1.000, parafrasi 0.691, astensione 0.891. Il prompt `v2` non migliora. Nessun default cambia: l'astensione e' sotto la soglia di 0.9 per una domanda.
+- Corretti i testi che consigliavano il modello piccolo per la verifica o la dicevano non misurata.
+
 ## v2.8.1 — Installer: Python aggiornato e cartella protetta
 
 Note di versione in [docs/RELEASE_NOTES_2.8.1.md](docs/RELEASE_NOTES_2.8.1.md).

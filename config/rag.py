@@ -89,9 +89,9 @@ class RAGConfig:
             os.environ.get("ERMES_EVIDENCE_VERIFIER", "0").strip().lower() in {"1", "true", "yes", "on"}
         )
     )
-    # Vuoto = usa ERMES_DEFAULT_MODEL_ID. Un modello piccolo basta: sul golden
-    # set qwen3.5:4b e qwen3.5:9b danno lo stesso risultato, e conviene
-    # proprio il piccolo (vedi .env.example).
+    # Vuoto = usa ERMES_DEFAULT_MODEL_ID. Sulla suite PMI qwen3.5:9b tiene
+    # molte piu' risposte giuste di qwen3.5:4b, ma pesa di piu' (vedi
+    # .env.example).
     EVIDENCE_VERIFIER_MODEL: str = field(default_factory=lambda: os.environ.get("ERMES_EVIDENCE_VERIFIER_MODEL", ""))
     # Voce C-05 del catalogo: il verificatore legge anche il passaggio prima e
     # quello dopo dello stesso documento, cosi' una risposta spezzata fra due
