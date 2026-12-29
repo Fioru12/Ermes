@@ -131,6 +131,21 @@ def _modello() -> str:
     return getattr(config.cfg, "EVIDENCE_VERIFIER_MODEL", "") or config.cfg.DEFAULT_MODEL_ID
 
 
+def _leggi_verdetto(testo: str) -> bool | None:
+    """True se il modello dice si', False se dice altro, None se non dice niente.
+
+    Il vuoto non e' un "no". Un modello che ragiona anche con `think: false`
+    (misurato: gpt-oss:20b) spende tutti i token della risposta nel
+    ragionamento e restituisce testo vuoto. Leggerlo come "no" scartava ogni
+    citazione e dichiarava la verifica eseguita: Ermes non rispondeva mai.
+    """
+    testo = testo.strip().upper()
+    if not testo:
+        _logger.warning("Il modello che verifica ha dato una risposta vuota: scegline uno che non ragioni sempre")
+        return None
+    return testo.startswith(("SI", "SÌ", "YES"))
+
+
 def _passaggio_risponde(domanda: str, passaggio: str) -> bool | None:
     """True/False secondo il modello, None se la verifica non e' eseguibile."""
     try:
@@ -149,7 +164,7 @@ def _passaggio_risponde(domanda: str, passaggio: str) -> bool | None:
             timeout=_TIMEOUT_SECONDI,
         )
         risposta.raise_for_status()
-        testo = str(risposta.json().get("response", "")).strip().upper()
+        testo = str(risposta.json().get("response") or "")
     except Exception as errore:
         # Volutamente ampio. La verifica e' un miglioramento facoltativo: un
         # suo guasto deve degradare al comportamento senza verifica, mai far
@@ -157,7 +172,7 @@ def _passaggio_risponde(domanda: str, passaggio: str) -> bool | None:
         # lasciava passare, fra le altre, l'AttributeError qui sopra.
         _logger.warning("Verifica dell'evidenza non eseguibile: %s", errore)
         return None
-    return testo.startswith(("SI", "SÌ", "YES"))
+    return _leggi_verdetto(testo)
 
 
 _CLOUD_MODES = {"approved_openrouter", "approved_provider"}
@@ -181,7 +196,7 @@ def _passaggio_risponde_cloud(domanda: str, passaggio: str, mode: str, provider_
         # comportamento senza verifica e lo dichiara, non fa fallire la domanda.
         _logger.warning("Verifica dell'evidenza via %s non eseguibile: %s", mode, type(errore).__name__)
         return None
-    return testo.strip().upper().startswith(("SI", "SÌ", "YES"))
+    return _leggi_verdetto(testo or "")
 
 
 def _giudice(mode: str, provider_name: str):

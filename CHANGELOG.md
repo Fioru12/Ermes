@@ -2,6 +2,10 @@
 
 Registro leggibile del lavoro su questo progetto. Per i finding tecnici completi, [docs/AUDIT_2026-08-19.md](docs/AUDIT_2026-08-19.md) e [docs/CODE_REVIEW.md](docs/CODE_REVIEW.md). La roadmap per fasi e il registro delle sessioni (`ROADMAP_V2.md`, `WORK_PROGRESS.md`) sono stati tolti dall'albero pubblico il 18 settembre 2026: la cronologia Git li conserva.
 
+## 2026-12-29 — Un modello che non risponde non vale come un "no"
+
+Alcuni modelli (provato: `gpt-oss:20b`) ragionano anche quando si chiede loro di non farlo e danno una risposta vuota. Il controllo delle risposte leggeva il vuoto come "no": scartava tutte le fonti e segnava la risposta come controllata. Ora la verifica risulta non eseguita, e chi legge vede l'avviso.
+
 ## v2.9.0 — Connettori affidabili e risposte piu' controllate
 
 Note di versione in [docs/RELEASE_NOTES_2.9.0.md](docs/RELEASE_NOTES_2.9.0.md).
