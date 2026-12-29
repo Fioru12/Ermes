@@ -182,3 +182,23 @@ def test_ocr_enabled_without_tesseract_is_degraded(istanza, ollama, monkeypatch)
     istanza(OCR_ENABLED=False, **spenti)
     corpo = TestClient(app).get("/health").json()
     assert corpo["status"] == "healthy", corpo["warnings"]
+
+
+def test_with_a_decision_model_the_memory_needs_the_general_model(istanza, ollama, monkeypatch):
+    """Un modello decisorio non scrive: a riscrivere le domande e' quello generale,
+    quindi e' la sua assenza che /health deve segnalare."""
+    import core.evidence_verifier as verificatore
+
+    monkeypatch.setattr(verificatore, "_decisori", {(config.cfg.OLLAMA_HOST.rstrip("/"), "decisore:8b"): True})
+    ollama.modelli.add("decisore:8b")
+    istanza(
+        EVIDENCE_VERIFIER_ENABLED=True,
+        CONVERSATION_MEMORY_ENABLED=True,
+        EVIDENCE_VERIFIER_MODEL="decisore:8b",
+        DEFAULT_MODEL_ID="generale:1b",
+    )
+
+    avvisi = TestClient(app).get("/health").json()["warnings"]
+
+    assert [a for a in avvisi if "memoria conversazionale" in a and "generale:1b" in a]
+    assert not [a for a in avvisi if "verifica dell'evidenza" in a]

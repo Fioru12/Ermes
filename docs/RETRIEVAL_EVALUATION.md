@@ -738,3 +738,44 @@ Senza scheda grafica (Ollama forzato sul processore, Ryzen 9 7900X a 12 core), i
 Dal 28 dicembre gli installatori offrono questa combinazione come scelta esplicita ("Qualita' migliore", `scripts/configure_ai.py --modo qualita`). Il default resta senza modelli.
 
 Non misurato: `qwen3.5:9b` con il reranker `bge-reranker-v2-m3`, i documenti di un'azienda vera. Il corpus e le domande sono scritti da noi.
+
+### Modelli recenti e modelli decisori come verificatori (29 dicembre 2026)
+
+I modelli "decisori" non scrivono: danno in un solo passaggio la probabilita' di un si'. Ermes li riconosce dalle capacita' dichiarate da Ollama (0.35 o successivo) e usa `/v1/systemone`. La soglia, 0,5, e' stata fissata prima della misura. Ollama 0.40.25, Radeon RX 6700 XT, embeddinggemma, reranker spento, prompt `v1` per i modelli che scrivono.
+
+Le 229 coppie di `verifier_cases.json`, una chiamata alla volta:
+
+| Modello | accuratezza | richiamo | specificita' | states_missing | durata |
+|---|---|---|---|---|---|
+| **`nemotron-3.5-decision:8b`** | **0.952** | **0.985** | 0.907 | 6/10 | 381 s |
+| `gemma4:12b` | 0.904 | 0.879 | 0.938 | 8/10 | 329 s |
+| `qwen3.5:9b` | 0.882 | 0.886 | 0.876 | 8/10 | 165 s |
+| `granite4.2:8b` | 0.795 | 0.659 | 0.979 | 10/10 | 129 s |
+| `granite4:tiny-h` (MoE) | 0.690 | 0.674 | 0.711 | 4/10 | 298 s |
+
+La riga di Nemotron viene da uno script di prova con la stessa richiesta poi entrata in `core/evidence_verifier.py`. `gpt-oss:20b` (MoE) non e' misurabile: ragiona anche con `think: false` e non risponde entro i token previsti. `pplx-decider-flash:4b` richiede MLX e non gira su Windows.
+
+Le 178 domande della suite PMI, stesso giorno e stesso codice:
+
+```powershell
+$env:ERMES_EMBED_MODEL_ID="embeddinggemma:latest"; $env:ERMES_EVIDENCE_VERIFIER_MODEL="nemotron-3.5-decision:8b"   # poi "qwen3.5:9b"
+.\.venv-ermes\Scripts\python.exe evaluation/run_library_eval.py --suite pmi --semantic --verify
+```
+
+| | Vettori + `qwen3.5:9b` | **Vettori + `nemotron-3.5-decision:8b`** |
+|---|---|---|
+| passate | 152 | **167** |
+| dirette | 1.000 (64/64) | 1.000 (64/64) |
+| parafrasi | 0.691 (47/68) | **0.882** (60/68) |
+| astensione | 0.891 (41/46) | **0.935** (43/46) |
+| citation coverage | 0.871 | 0.947 |
+| colloquial | 32/49 | 41/49 |
+| trap | 18/21 | 20/21 |
+| cross_library | 10/11 | 9/11 |
+| durata della corsa | 314 s | 693 s |
+
+Controlli: vettori usati in 178 domande su 178, nessuna verifica saltata. Nemotron guadagna 17 domande e ne perde 2 che `qwen3.5:9b` passava ("Quanto vale il buono pasto?" e il file delle buste paga mandato per errore).
+
+Regola di decisione (passo 0.3), astensione >= 0.9 e dirette >= 0.95: **rispettata, per la prima volta su questa suite**. Il default resta comunque senza modelli: accendere la verifica richiede un modello da scaricare, e questa scelta spetta a Nicolò.
+
+Limiti: una sola corsa per modello; corpus e domande scritti da noi; circa il doppio del tempo e 8,9 GB da scaricare; tempi senza scheda grafica non misurati; peggiore quando il passaggio dichiara che l'informazione manca. Licenza del modello: OpenMDW 1.1.

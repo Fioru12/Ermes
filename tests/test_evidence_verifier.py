@@ -581,3 +581,90 @@ def test_an_empty_cloud_reply_is_not_a_no(attivo, monkeypatch, vuota):
 
     assert superstiti == citazioni
     assert verificata is False
+
+
+# ============================================================
+# Modelli decisori: danno una probabilita', non una parola
+# ============================================================
+
+
+@pytest.fixture
+def decisorio(attivo, monkeypatch):
+    """Sostituisce solo la rete. Restituisce (richieste, stato modificabile)."""
+    monkeypatch.setattr(verificatore, "_decisori", {})
+    monkeypatch.setattr(config, "cfg", config.cfg.replace(EVIDENCE_VERIFIER_MODEL="decisore:8b"))
+    richieste = []
+    stato = {"capacita": ["decision"], "noul": 0.9, "show_ok": True}
+
+    class Risposta:
+        def __init__(self, dati):
+            self.dati = dati
+
+        def raise_for_status(self):
+            pass
+
+        def json(self):
+            return self.dati
+
+    def post(url, json=None, timeout=None):
+        richieste.append((url.split("11434", 1)[-1], json))
+        if url.endswith("/api/show"):
+            if not stato["show_ok"]:
+                raise verificatore.httpx.ConnectError("spento")
+            return Risposta({"capabilities": stato["capacita"]})
+        if url.endswith("/v1/systemone"):
+            return Risposta({"answers": {"risponde": {"type": "noul", "noul": stato["noul"]}}})
+        return Risposta({"response": "SI"})
+
+    monkeypatch.setattr(verificatore.httpx, "post", post)
+    return richieste, stato
+
+
+@pytest.mark.parametrize(("probabilita", "tenuta"), [(0.98, True), (0.5, True), (0.49, False), (0.0, False)])
+def test_a_decision_model_keeps_what_probably_answers(decisorio, probabilita, tenuta):
+    richieste, stato = decisorio
+    stato["noul"] = probabilita
+    citazione = _citazione("Le ferie si chiedono con quindici giorni di anticipo.")
+
+    superstiti, verificata = verify_citations("come chiedo le ferie?", [citazione])
+
+    assert superstiti == ([citazione] if tenuta else [])
+    assert verificata is True
+    inviato = richieste[-1][1]
+    assert inviato["model"] == "decisore:8b"
+    assert inviato["state"] == {"domanda": "come chiedo le ferie?", "passaggio": citazione["excerpt"]}
+
+
+@pytest.mark.parametrize("rotta", [None, "alta", 7, float("nan")])
+def test_a_broken_probability_is_not_a_verdict(decisorio, rotta):
+    decisorio[1]["noul"] = rotta
+    citazione = _citazione("Le ferie si chiedono con quindici giorni di anticipo.")
+
+    assert verify_citations("come chiedo le ferie?", [citazione]) == ([citazione], False)
+
+
+def test_a_model_that_writes_is_asked_as_before(decisorio):
+    richieste, stato = decisorio
+    stato["capacita"] = ["completion", "thinking"]
+
+    verify_citations("come chiedo le ferie?", [_citazione("Le ferie si chiedono prima.")])
+
+    assert [url.rsplit("/", 1)[-1] for url, _ in richieste] == ["show", "generate"]
+
+
+def test_an_unreadable_capability_is_asked_again(decisorio):
+    """Ollama spento all'avvio non deve fissare per sempre il tipo sbagliato."""
+    _, stato = decisorio
+    stato["show_ok"] = False
+    assert verificatore.model_only_decides("decisore:8b") is False
+    stato["show_ok"] = True
+    assert verificatore.model_only_decides("decisore:8b") is True
+
+
+def test_a_decision_model_does_not_rewrite_questions(decisorio):
+    import core.question_rewriter as riscrittore
+
+    assert riscrittore._modello() == config.cfg.DEFAULT_MODEL_ID
+    verificatore._decisori.clear()
+    decisorio[1]["capacita"] = ["completion"]
+    assert riscrittore._modello() == "decisore:8b"
