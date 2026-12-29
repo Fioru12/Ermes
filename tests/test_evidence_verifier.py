@@ -544,3 +544,40 @@ def test_verifier_prompt_variant_selection(monkeypatch):
 
     monkeypatch.setattr(config, "cfg", config.cfg.replace(EVIDENCE_VERIFIER_PROMPT="inesistente"))
     assert verificatore._prompt_name() == "v1"
+
+
+@pytest.mark.parametrize("vuota", ["", "  \n", None])
+def test_an_empty_reply_is_not_a_no(attivo, monkeypatch, vuota):
+    """gpt-oss:20b ragiona anche con think=false e finisce i token senza rispondere.
+
+    Il vuoto letto come "no" scartava tutte le citazioni e dichiarava la
+    risposta controllata: con quel modello Ermes non rispondeva mai.
+    """
+
+    class Risposta:
+        def raise_for_status(self):
+            pass
+
+        def json(self):
+            return {"response": vuota, "thinking": "Question: \"Rispon", "done_reason": "length"}
+
+    monkeypatch.setattr(verificatore.httpx, "post", lambda *a, **k: Risposta())
+    citazioni = [_citazione("Le ferie si chiedono al responsabile."), _citazione("Il badge si ritira all'ingresso.")]
+
+    superstiti, verificata = verify_citations("come chiedo le ferie?", citazioni)
+
+    assert superstiti == citazioni
+    assert verificata is False
+
+
+@pytest.mark.parametrize("vuota", ["", None])
+def test_an_empty_cloud_reply_is_not_a_no(attivo, monkeypatch, vuota):
+    import core.evidence_assistant as assistente
+
+    monkeypatch.setattr(assistente, "openrouter_chat", lambda *a: vuota)
+    citazioni = [_citazione("Le ferie si chiedono al responsabile.")]
+
+    superstiti, verificata = verify_citations("come chiedo le ferie?", citazioni, "approved_openrouter")
+
+    assert superstiti == citazioni
+    assert verificata is False
