@@ -146,9 +146,60 @@ def _leggi_verdetto(testo: str) -> bool | None:
     return testo.startswith(("SI", "SÌ", "YES"))
 
 
+# Modelli "decisori" (Ollama 0.35+): non scrivono, danno la probabilita' di un
+# si'. La soglia e' 0,5, fissata prima della misura e non ritoccata dopo.
+_SOGLIA_DECISIONE = 0.5
+_DOMANDA_DECISIONE = {
+    "type": "noul",
+    "instructions": "Il passaggio contiene la risposta alla domanda?",
+    "criteria": {
+        "true": "Il passaggio dice cio' che la domanda chiede, anche con parole diverse.",
+        "false": "Il passaggio parla d'altro, oppure tratta lo stesso argomento senza dare la risposta.",
+    },
+}
+# (host, modello) -> e' un modello decisorio. Si ricorda solo cio' che Ollama ha
+# risposto: un errore di rete non deve fissare una risposta sbagliata.
+_decisori: dict[tuple[str, str], bool] = {}
+
+
+def model_only_decides(modello: str) -> bool:
+    """True se Ollama dichiara che il modello decide e non sa scrivere testo."""
+    host = config.cfg.OLLAMA_HOST.rstrip("/")
+    chiave = (host, modello)
+    if chiave not in _decisori:
+        try:
+            risposta = httpx.post(f"{host}/api/show", json={"model": modello}, timeout=5.0)
+            risposta.raise_for_status()
+            capacita = risposta.json().get("capabilities") or []
+        except Exception as errore:
+            _logger.debug("Capacita' del modello %s non leggibili: %s", modello, errore)
+            return False
+        _decisori[chiave] = "decision" in capacita and "completion" not in capacita
+    return _decisori[chiave]
+
+
+def _decide(domanda: str, passaggio: str) -> bool:
+    risposta = httpx.post(
+        f"{config.cfg.OLLAMA_HOST.rstrip('/')}/v1/systemone",
+        json={
+            "model": _modello(),
+            "state": {"domanda": domanda, "passaggio": passaggio},
+            "questions": {"risponde": _DOMANDA_DECISIONE},
+        },
+        timeout=_TIMEOUT_SECONDI,
+    )
+    risposta.raise_for_status()
+    probabilita = float(risposta.json()["answers"]["risponde"]["noul"])
+    if not 0 <= probabilita <= 1:
+        raise ValueError(f"probabilita' fuori scala: {probabilita}")
+    return probabilita >= _SOGLIA_DECISIONE
+
+
 def _passaggio_risponde(domanda: str, passaggio: str) -> bool | None:
     """True/False secondo il modello, None se la verifica non e' eseguibile."""
     try:
+        if model_only_decides(_modello()):
+            return _decide(domanda, passaggio)
         risposta = httpx.post(
             f"{config.cfg.OLLAMA_HOST.rstrip('/')}/api/generate",
             json={

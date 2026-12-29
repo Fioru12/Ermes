@@ -80,9 +80,16 @@ def _model_dependent_warnings(reachable: bool, names: set[str]) -> list[str]:
             f"(modello {verifier_model}): le citazioni non vengono controllate e l'astensione "
             "torna al comportamento senza verifica"
         )
-    if getattr(cfg, "CONVERSATION_MEMORY_ENABLED", False) and manca(verifier_model):
+    rewriter_model = verifier_model
+    if getattr(cfg, "CONVERSATION_MEMORY_ENABLED", False) and reachable:
+        from core.evidence_verifier import model_only_decides
+
+        # Un modello decisorio non scrive: la riscrittura usa quello generale.
+        if model_only_decides(verifier_model):
+            rewriter_model = cfg.DEFAULT_MODEL_ID
+    if getattr(cfg, "CONVERSATION_MEMORY_ENABLED", False) and manca(rewriter_model):
         avvisi.append(
-            f"memoria conversazionale attiva ma non eseguibile (modello {verifier_model}): "
+            f"memoria conversazionale attiva ma non eseguibile (modello {rewriter_model}): "
             "le domande di raffinamento non vengono riscritte"
         )
     embed_model = getattr(cfg, "EMBED_MODEL_ID", "")

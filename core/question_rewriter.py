@@ -73,8 +73,14 @@ class Riscrittura:
 
 def _modello() -> str:
     """Lo stesso modello del verificatore d'evidenza, con lo stesso ripiego:
-    e' un compito piccolo e ripetuto, e vuole un modello piccolo."""
-    return getattr(config.cfg, "EVIDENCE_VERIFIER_MODEL", "") or config.cfg.DEFAULT_MODEL_ID
+    e' un compito piccolo e ripetuto, e vuole un modello piccolo. Un modello
+    decisorio pero' non sa scrivere: in quel caso si usa quello generale."""
+    from core.evidence_verifier import model_only_decides
+
+    modello: str = getattr(config.cfg, "EVIDENCE_VERIFIER_MODEL", "")
+    if not modello or model_only_decides(modello):
+        modello = config.cfg.DEFAULT_MODEL_ID
+    return modello
 
 
 def _conversazione(history: list[dict]) -> str:
