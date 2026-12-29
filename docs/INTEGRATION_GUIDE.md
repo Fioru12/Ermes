@@ -20,6 +20,7 @@ predefinita è `8502` (`ERMES_PORT`).
 7. [MCP per agenti AI](#7-mcp-per-agenti-ai)
 8. [Connettori custom](#8-connettori-custom)
 9. [SCIM 2.0](#9-scim-20)
+10. [Strumenti compatibili con OpenAI](#10-strumenti-compatibili-con-openai)
 
 ---
 
@@ -227,3 +228,42 @@ Comportamenti voluti:
   erediterebbe l'accesso senza che l'IdP lo abbia deciso;
 - un `PATCH` con un'operazione non valida non applica nemmeno le altre;
 - eliminare un utente lo toglie da tutti i gruppi.
+
+## 10. Strumenti compatibili con OpenAI
+
+Un programma che permette di indicare un indirizzo "compatibile con OpenAI" può
+interrogare Ermes. Ogni biblioteca appare come un modello.
+
+| Impostazione | Valore |
+|---|---|
+| Indirizzo (base URL) | `https://ermes.azienda.example/api/openai/v1` |
+| Chiave | una chiave API di Ermes |
+| Modello | l'id della biblioteca, da `GET /api/openai/v1/models` |
+
+```bash
+curl https://ermes.azienda.example/api/openai/v1/chat/completions \
+  -H "Authorization: Bearer $ERMES_API_KEY" -H "Content-Type: application/json" \
+  -d '{"model": "ID_BIBLIOTECA", "messages": [{"role": "user", "content": "Come si richiedono le ferie?"}]}'
+```
+
+La risposta è la stessa della pagina web: stesse fonti (in fondo al testo),
+stessi avvisi, stesso "non lo so". Il campo `ermes` riporta anche esito e
+citazioni complete.
+
+**Una chiave condivisa dà a tutti gli stessi permessi.** Ermes vede il
+proprietario della chiave, non la persona che scrive: se un programma usa una
+chiave sola per tutto l'ufficio, chiunque lo usi legge ciò che legge quella
+chiave, e nel registro compare solo quel nome. Usa una chiave per persona, o un
+account che vede solo le biblioteche aperte a tutti.
+
+Differenze da un modello generico:
+
+- istruzioni di sistema, `temperature`, `tools` e simili vengono ignorati;
+- delle conversazioni si usano solo le ultime tre domande, e solo con la memoria
+  conversazionale accesa;
+- una domanda ha da 2 a 2000 caratteri, solo testo: un'immagine viene rifiutata;
+- con `stream: true` la risposta arriva intera, dopo i controlli;
+- `usage` vale zero: Ermes non conta i token;
+- alcuni programmi mandano al modello anche richieste proprie, per esempio per dare
+  un titolo alla conversazione. Per Ermes sono domande come le altre: conviene
+  spegnerle o affidarle a un altro modello.

@@ -2,6 +2,10 @@
 
 Registro leggibile del lavoro su questo progetto. Per i finding tecnici completi, [docs/AUDIT_2026-08-19.md](docs/AUDIT_2026-08-19.md) e [docs/CODE_REVIEW.md](docs/CODE_REVIEW.md). La roadmap per fasi e il registro delle sessioni (`ROADMAP_V2.md`, `WORK_PROGRESS.md`) sono stati tolti dall'albero pubblico il 18 settembre 2026: la cronologia Git li conserva.
 
+## 2026-12-29 — Ermes negli strumenti compatibili con OpenAI
+
+Un programma che accetta un indirizzo "compatibile con OpenAI" puo' interrogare le biblioteche di Ermes (`/api/openai/v1`), con gli stessi permessi, controlli e fonti della pagina web. Guida in [docs/INTEGRATION_GUIDE.md](docs/INTEGRATION_GUIDE.md#10-strumenti-compatibili-con-openai).
+
 ## 2026-12-29 — Modelli decisori per controllare le risposte
 
 Il controllo delle risposte puo' usare i modelli "decisori" di Ollama, che danno la probabilita' di un si' invece di scrivere. Con `ERMES_EVIDENCE_VERIFIER_MODEL=nemotron-3.5-decision:8b` la suite PMI passa da 152 a 167 domande su 178, in circa il doppio del tempo. Nessun default cambia. Misure in [docs/RETRIEVAL_EVALUATION.md](docs/RETRIEVAL_EVALUATION.md).
