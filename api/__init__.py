@@ -384,6 +384,7 @@ from api.health import router as health_router
 from api.libraries import router as libraries_router
 from api.mcp_server import router as mcp_server_router
 from api.models import router as models_router
+from api.openai_compat import router as openai_compat_router
 from api.pii import router as pii_router
 from api.privacy import router as privacy_router
 from api.providers import router as providers_router
@@ -412,6 +413,7 @@ app.include_router(retention_router)
 app.include_router(tabular_router)
 app.include_router(chat_webhooks_router)
 app.include_router(mcp_server_router)
+app.include_router(openai_compat_router)
 app.include_router(privacy_router)
 app.include_router(synonyms_router)
 app.include_router(webhook_gateway_router)
@@ -428,7 +430,7 @@ _V1_ROUTERS = (
     auth_router, pii_router, backup_router, users_router, scim_router,
     audit_router, analytics_router, connectors_router, conversations_router, models_router,
     providers_router, libraries_router, retention_router, tabular_router,
-    chat_webhooks_router, mcp_server_router, privacy_router, synonyms_router,
+    chat_webhooks_router, mcp_server_router, openai_compat_router, privacy_router, synonyms_router,
     webhook_gateway_router, shutdown_router,
 )
 for _router in _V1_ROUTERS:

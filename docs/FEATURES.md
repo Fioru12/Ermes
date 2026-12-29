@@ -24,6 +24,7 @@ Teams often have procedures, policies, manuals, contracts and internal know-how 
 - Prometheus metrics at `/metrics` (auth required): request latency, RAG questions, rerank mode, ingestion outcomes, and counters for the features that fail silently — evidence verification that could not run, question rewrites that fell back, passages quarantined for injection. `/health` reports `degraded` (not just `healthy`/down) with a reason when an enabled feature cannot work because its model is unreachable.
 - Rate-limit counters on the shared store by default (`ERMES_RATE_LIMIT_BACKEND`), so instances behind a load balancer share one threshold instead of multiplying it — like sessions and login attempts, without a separate component.
 - Enterprise Connectors: Local NAS / Network Shared Folders (`local_folder`), Web Scraper, and Microsoft Graph (SharePoint / OneDrive) — all configurable from the React UI, with a folder-watcher status bar and one-click sync.
+- OpenAI-compatible endpoint (`/api/openai/v1`): each library appears as a model, with the same permissions, checks and sources as the web page.
 - Model Context Protocol (MCP) Server: native JSON-RPC 2.0 (`/api/mcp/rpc`) and REST (`/api/mcp/tools`) for AI agents (Claude Desktop, Cursor, Antigravity, LangChain).
 - Automation Webhook Gateway: API Key-authenticated REST endpoints (`/api/integrations/automation/ask` and `/ingest`) tailored for n8n, Zapier, Make, and microservices.
 - Multi-channel Chat Integrations: Slack Slash Commands / Events, Microsoft Teams Outgoing Webhooks, and Telegram Bot API.
