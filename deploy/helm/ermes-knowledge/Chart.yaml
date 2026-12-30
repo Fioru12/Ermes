@@ -2,8 +2,8 @@ apiVersion: v2
 name: ermes-knowledge
 description: Enterprise Sovereign Document Intelligence and Evidence-First RAG Platform
 type: application
-version: 2.9.0
-appVersion: "2.9.0"
+version: 2.10.0
+appVersion: "2.10.0"
 keywords:
   - rag
   - document-intelligence
