@@ -793,9 +793,35 @@ Le 178 domande della suite PMI con il modo adottato, giudicate a mano:
 | | giuste | sbagliate | "non trovo" |
 |---|---|---|---|
 | dirette (64) | 64 | 0 | 0 |
-| parafrasi (68) | 41 | 5 | 22 |
+| parafrasi (68) | 42 | 4 | 22 |
 | senza risposta (46) | 42 | 4 | - |
 
 Tempo mediano delle risposte 2,5 s, massimo 5,2 s. Sulle 52 domande storiche, non usate per scegliere fra i tre modi, quello di prima sbagliava una risposta ("posso pubblicarla subito?" -> "Si'"), quello adottato nessuna; "Scrivi frasi complete" e' stato aggiunto dopo quella lettura.
 
 Limiti: un solo lettore, non alla cieca; 8 richieste ripetute per connessioni locali cadute su questo PC; documenti e domande scritti da noi. Con `nemotron-3.5-decision:8b` come verificatore i due modelli non stanno insieme in 12 GB e si ricaricano a ogni domanda: circa 33 s, corsa interrotta dopo 56 domande, risposte non giudicate.
+
+### Confronto con AnythingLLM (1 gennaio 2027)
+
+Stessi documenti, stesse 178 domande, stesso modello che scrive (`qwen3.5:9b`), stessi vettori (`embeddinggemma`), stesso PC. AnythingLLM 1.21.0 in Docker, modalita' "query" e impostazioni predefinite. Ogni risposta letta a mano con una regola scritta prima di leggere le risposte complete di Ermes.
+
+| | Ermes | AnythingLLM |
+|---|---|---|
+| dirette (64): giuste | 64 | 64 |
+| parafrasi (68): giuste | 42 | **48** |
+| parafrasi: regola giusta accanto a un'affermazione falsa | 0 | 12 |
+| parafrasi: sbagliate | 4 | 8 |
+| parafrasi: "non trovo" | 22 | 0 |
+| senza risposta (46): lo dice | **42** | 3 |
+| senza risposta: lo dice, ma poi suppone | 0 | 1 |
+| senza risposta: risponde lo stesso | 4 | 41 |
+| senza risposta: interrotta | 0 | 1 |
+
+AnythingLLM risponde a piu' domande fatte a parole proprie. Ermes rinuncia di piu', ma quando la risposta non c'e' lo dice: l'altro, per esempio, ha risposto "10 tentativi" a una domanda sul blocco dell'account di cui i documenti non parlano.
+
+**Perche' non va letto come una classifica generale:**
+
+- Documenti e domande sono nostri, ed Ermes e' stato sviluppato e corretto su questa suite, anche lo stesso giorno: e' un vantaggio. Prima di quella correzione, con le stesse impostazioni, quasi tutte le risposte scritte di Ermes ricadevano sugli estratti.
+- Un solo lettore, che sapeva quale programma aveva risposto.
+- AnythingLLM e' stato provato come si installa; con un altro prompt, un altro modello o altre soglie puo' andare diversamente. Ermes e' con "Qualita' migliore", che va scelta: appena installato, senza modelli, rifiuta solo 8 domande su 46.
+- 16 risposte di AnythingLLM si interrompevano per il limite di 8192 token messo da noi: rifatte con 16384, una si interrompe ancora.
+- I tempi non sono confrontati: AnythingLLM lascia ragionare il modello, Ermes no.
