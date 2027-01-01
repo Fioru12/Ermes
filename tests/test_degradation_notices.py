@@ -50,7 +50,12 @@ def _rispondi(store, library_id, stream: bool) -> dict:
 @pytest.mark.parametrize("stream", [False, True])
 @pytest.mark.parametrize(
     ("accesa", "verdetto", "codici"),
-    [(True, None, ["evidence_not_checked"]), (True, True, []), (True, False, []), (False, None, [])],
+    [
+        (True, None, ["evidence_not_checked"]),
+        (True, True, []),
+        (True, False, ["unconfirmed_sections"]),
+        (False, None, []),
+    ],
     ids=["modello muto", "controllata", "scartata", "spenta per scelta"],
 )
 def test_the_reader_is_told_only_when_the_check_failed(biblioteca, monkeypatch, stream, accesa, verdetto, codici):
@@ -106,3 +111,42 @@ def test_chat_channels_put_the_notice_first(biblioteca, monkeypatch):
 
     assert testo.startswith("⚠️ Risposta non controllata")
     assert "spese.md" in testo
+
+
+def test_a_refusal_names_where_to_look_without_becoming_an_answer(biblioteca, monkeypatch):
+    store, library_id, accendi = biblioteca
+    accendi(EVIDENCE_VERIFIER_ENABLED=True)
+    monkeypatch.setattr(verificatore, "_passaggio_risponde", lambda d, p: False)
+
+    risposta = _rispondi(store, library_id, stream=False)
+
+    avviso = risposta["meta"]["notices"][0]["text"]
+    assert risposta["status"] == "abstained"
+    assert risposta["citations"] == []
+    assert "spese.md (Sezione: Scadenze)" in avviso
+    assert "quinto giorno" not in avviso + risposta["answer"]
+    assert "Nessun passaggio" not in risposta["evidence"]["reason"]
+
+
+def test_a_refusal_never_names_a_document_the_reader_cannot_open(biblioteca, monkeypatch):
+    store, library_id, accendi = biblioteca
+    accendi(EVIDENCE_VERIFIER_ENABLED=True)
+    monkeypatch.setattr(verificatore, "_passaggio_risponde", lambda d, p: False)
+    riservato = store.add_document(
+        library_id,
+        "stipendi.md",
+        "text/markdown",
+        b"y",
+        "y/stipendi.md",
+        chunks=[("La nota spese dei dirigenti va consegnata entro il mese.", "Sezione: Dirigenti")],
+    )
+    store.set_document_acl(library_id, riservato["id"], ["bob"])
+    store.set_library_member(library_id, "carla", "viewer")
+
+    carla = {"username": "carla", "role": "viewer"}
+    risposta = ask._answer_question(store, library_id, DOMANDA, 3, carla)
+    di_alice = ask._answer_question(store, library_id, DOMANDA, 3, ALICE)
+
+    assert "stipendi.md" in json.dumps(di_alice)
+    assert "spese.md" in json.dumps(risposta)
+    assert "stipendi.md" not in json.dumps(risposta)

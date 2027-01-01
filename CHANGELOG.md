@@ -2,6 +2,10 @@
 
 Registro leggibile del lavoro su questo progetto. Per i finding tecnici completi, [docs/AUDIT_2026-08-19.md](docs/AUDIT_2026-08-19.md) e [docs/CODE_REVIEW.md](docs/CODE_REVIEW.md). La roadmap per fasi e il registro delle sessioni (`ROADMAP_V2.md`, `WORK_PROGRESS.md`) sono stati tolti dall'albero pubblico il 18 settembre 2026: la cronologia Git li conserva.
 
+## 2027-01-01 — Quando Ermes non risponde, dice dove guardare
+
+Se la verifica scarta tutti i passaggi trovati, Ermes continua a dire che non ha una risposta, ma ora nomina le sezioni che potrebbero parlarne, senza riportarne il testo. Nelle prove quella giusta c'era in 14 rinunce sbagliate su 17. Nomina solo documenti che la persona puo' leggere.
+
 ## 2027-01-01 — Le risposte scritte dal modello locale arrivano, e riportano la regola
 
 Con "Qualita' migliore" il modello ragionava fino a superare il tempo limite: quasi sempre si vedevano solo gli estratti, dopo un minuto. Ora la risposta arriva in pochi secondi e riporta la regola del documento invece di trarre conclusioni, che a volte erano sbagliate. Stessa correzione del ragionamento per riassunti e HyDE. Misure e limiti in [docs/RETRIEVAL_EVALUATION.md](docs/RETRIEVAL_EVALUATION.md).
