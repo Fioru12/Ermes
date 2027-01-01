@@ -106,6 +106,20 @@ Per postazioni workstation o singoli professionisti/reparti:
    La disinstallazione chiede se cancellare documenti, utenti e backup; se non si risponde, restano.
 3. L'eseguibile gestisce l'intero ciclo di vita in background (motore AI locale e API di retrieval) e apre l'interfaccia in una finestra propria (Edge o Chrome in modalita' app, senza barra degli indirizzi) e resta nell'area di notifica; non mostra finestre di terminale.
 
+#### Usarlo anche dagli altri PC dell'ufficio
+
+Appena installato, Ermes risponde solo sul PC dove si trova. Per farlo usare ai colleghi, senza un server con Docker:
+
+1. Su quel PC: menu Start, "Ermes sugli altri PC dell'ufficio", rispondere `s`. Windows chiede il permesso di un amministratore per aprire il firewall. Poi chiudere Ermes dall'icona vicino all'orologio e riaprirlo.
+2. Dare ai colleghi la cartella `per-i-colleghi` (in quella di installazione). Ognuno apre una volta "Collega questo PC a Ermes.bat" e confronta l'identificazione mostrata da Windows con quella comunicata a voce. Senza questo passaggio Ermes si apre lo stesso, ma il browser mostra un avviso.
+3. Creare gli accessi da "Accessi e chiavi API": il link per scegliere la password contiene gia' l'indirizzo giusto.
+
+Che cosa si apre: solo `https://<nome del PC>:8543`, cifrato, sulle reti che Windows considera private o di dominio e solo dalla stessa sottorete. L'indirizzo locale `http://127.0.0.1:8502` resta chiuso agli altri. Si entra soltanto con nome utente e password; con una password dell'amministratore debole l'attivazione si rifiuta. Il certificato vale solo per quel PC e non puo' firmarne altri; la chiave privata resta in `security\rete`. Dura 825 giorni: dopo si riattiva la funzione e si ridistribuisce la cartella.
+
+Per spegnerlo: la stessa voce del menu Start. Farlo anche prima di disinstallare, cosi' si toglie la regola del firewall. Se il firewall lo gestisce l'IT: `python\python.exe scripts\rete_ufficio.py --attiva --senza-firewall`.
+
+Limiti: il PC deve restare acceso, non sospeso e con Ermes aperto; da altre sedi o sottoreti serve una regola dell'IT; se il PC cambia nome i colleghi vanno ricollegati. Per molte persone, o se Ermes deve rispondere sempre, resta consigliato un server (opzione A).
+
 ---
 
 ## 4. Configurazione della Sicurezza e Conformità GDPR

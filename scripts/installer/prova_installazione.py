@@ -2,13 +2,16 @@
 
 Lo esegue la CI con il Python incluso nell'installazione. Con --verifica-dati
 controlla solo che la biblioteca creata prima ci sia ancora (dopo un aggiornamento).
+Con --rete entra dall'indirizzo per i colleghi (scripts/rete_ufficio.py).
 """
 
 from __future__ import annotations
 
 import argparse
 import io
+import json
 import re
+import ssl
 import time
 from pathlib import Path
 
@@ -31,14 +34,36 @@ def pdf_scansionato() -> bytes:
     return uscita.getvalue()
 
 
+def prova_rete(cartella: Path, password: str) -> None:
+    """Come un collega: indirizzo cifrato, certificato riconosciuto, link che punta li'."""
+    rete = cartella / "security" / "rete"
+    indirizzo = json.loads((rete / "attiva.json").read_text(encoding="utf-8"))["indirizzo"]
+    fiducia = ssl.create_default_context(cafile=str(rete / "certificato.pem"))
+    with httpx.Client(base_url=indirizzo, verify=fiducia, timeout=60, trust_env=False) as client:
+        pagina = client.get("/")
+        assert '<div id="root"' in pagina.text, "interfaccia non servita"
+        assert "strict-transport-security" not in pagina.headers
+        assert client.get("/api/libraries").status_code == 401, "biblioteche visibili senza accesso"
+        entrata = client.post("/api/auth/login", json={"username": "admin", "password": password})
+        assert "secure" in entrata.raise_for_status().headers["set-cookie"].lower()
+        assert NOME in [b["name"] for b in client.get("/api/libraries").raise_for_status().json()["items"]]
+        nuovo = client.post("/api/accounts", json={"username": "collega", "role": "viewer"}).raise_for_status().json()
+        assert nuovo["password_link_base"] == indirizzo, nuovo
+    print(f"RETE_OK: accesso da {indirizzo}")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("cartella", type=Path, help="Dove e' installato Ermes")
     parser.add_argument("--verifica-dati", action="store_true")
+    parser.add_argument("--rete", action="store_true")
     args = parser.parse_args()
     accesso = (args.cartella / "LOCAL_LOGIN.txt").read_text(encoding="utf-8")
     password = re.search(r"^Password: (.+)$", accesso, re.MULTILINE)
     assert password, "LOCAL_LOGIN.txt senza password"
+    if args.rete:
+        prova_rete(args.cartella, password.group(1).strip())
+        return 0
 
     with httpx.Client(base_url="http://127.0.0.1:8502", timeout=60) as client:
         avvisi = client.get("/health").json()["warnings"]

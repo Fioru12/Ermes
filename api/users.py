@@ -103,10 +103,10 @@ def _new_password_link(username: str, actor: dict) -> dict:
     if link is None:
         raise HTTPException(404, "Account locale non trovato o disattivato")
     # Il codice non va nel registro: chi lo legge potrebbe usarlo.
-    append_audit(
-        cfg.AUDIT_FILE, "password_link_created", actor.get("username", "admin"), {"username": username}
-    )
-    return {"password_link_token": link[0], "password_link_expires": link[1]}
+    append_audit(cfg.AUDIT_FILE, "password_link_created", actor.get("username", "admin"), {"username": username})
+    result = {"password_link_token": link[0], "password_link_expires": link[1]}
+    public_url = getattr(cfg, "PUBLIC_URL", "")
+    return result | ({"password_link_base": public_url} if public_url else {})
 
 
 @router.post(

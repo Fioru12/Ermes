@@ -2,6 +2,14 @@
 
 Registro leggibile del lavoro su questo progetto. Per i finding tecnici completi, [docs/AUDIT_2026-08-19.md](docs/AUDIT_2026-08-19.md) e [docs/CODE_REVIEW.md](docs/CODE_REVIEW.md). La roadmap per fasi e il registro delle sessioni (`ROADMAP_V2.md`, `WORK_PROGRESS.md`) sono stati tolti dall'albero pubblico il 18 settembre 2026: la cronologia Git li conserva.
 
+## 2027-01-01 — Ermes dagli altri PC dell'ufficio, senza un server
+
+L'Ermes installato su Windows si usava solo dal PC dove si trova: per farlo usare ai colleghi serviva un server con Docker. Ora la voce "Ermes sugli altri PC dell'ufficio" del menu Start apre un secondo ingresso, solo cifrato e solo per la rete locale, con un certificato di quel PC e la regola di Windows Firewall. Resta spento finche' qualcuno non lo attiva, e si rifiuta con una password dell'amministratore debole. Istruzioni e limiti in [docs/GUIDA_OPERATIVA_AZIENDA.md](docs/GUIDA_OPERATIVA_AZIENDA.md).
+
+Il link con cui una persona sceglie la password usa ora l'indirizzo che quella persona puo' raggiungere (`ERMES_PUBLIC_URL`, impostato da solo in questo caso) e non piu' sempre quello aperto dall'amministratore.
+
+In CI un nuovo push su una pull request ferma i controlli di quello precedente.
+
 ## v2.10.0 — Ermes dentro gli strumenti che usi gia'
 
 Note di versione in [docs/RELEASE_NOTES_2.10.0.md](docs/RELEASE_NOTES_2.10.0.md).

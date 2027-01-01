@@ -16,6 +16,8 @@ class ServerConfig:
     # Cambia in 0.0.0.0 SOLO se c'e' un reverse proxy davanti.
     HOST: str = field(default_factory=lambda: os.environ.get("ERMES_HOST", "127.0.0.1"))
     PORT: int = field(default_factory=lambda: int(os.environ.get("ERMES_PORT", "8502")))
+    # L'indirizzo che usano le persone, se non e' quello da cui lavora l'amministratore.
+    PUBLIC_URL: str = field(default_factory=lambda: os.environ.get("ERMES_PUBLIC_URL", "").strip().rstrip("/"))
 
     # ---------------------------------------------------------
     # LOGGING

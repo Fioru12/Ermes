@@ -14,6 +14,12 @@ on:
         type: boolean
         default: false
 
+# Un nuovo push sulla stessa pull request ferma i controlli di quello vecchio.
+# Su main e sui tag no: li si pubblica, e un giro a meta' non si interrompe.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
 env:
   # Deve corrispondere al Dockerfile (python:3.11-slim), a requires-python
   # in pyproject.toml e al prerequisito documentato nel README. Con 3.14 la
@@ -560,7 +566,37 @@ jobs:
           & $python scripts\installer\prova_installazione.py $env:ERMES_APP
           if ($LASTEXITCODE -ne 0) { throw "Prova d'uso non riuscita" }
           if (-not (Select-String -Quiet "Uvicorn running" "$env:ERMES_APP\logs\lanciatore-backend.log")) { throw "Il registro di avvio e' vuoto" }
+          if (Get-NetTCPConnection -LocalPort 8543 -State Listen -ErrorAction SilentlyContinue) { throw "La rete e' aperta senza che nessuno l'abbia chiesto" }
           Stop-Ermes
+
+          # Dagli altri PC dell'ufficio, come dal menu Start: si risponde "s".
+          function Invoke-Rete {
+            $lnk = (New-Object -ComObject WScript.Shell).CreateShortcut((Get-ChildItem "$([Environment]::GetFolderPath('Programs'))\Ermes Knowledge\*altri PC*.lnk").FullName)
+            Push-Location $lnk.WorkingDirectory
+            "s`n`n" | & $lnk.TargetPath ($lnk.Arguments -split ' ')
+            $codice = $LASTEXITCODE
+            Pop-Location
+            if ($codice -ne 0) { throw "Rete dell'ufficio: codice $codice" }
+          }
+          Invoke-Rete
+          $regola = Get-NetFirewallRule -DisplayName "Ermes - rete ufficio"
+          if (($regola | Get-NetFirewallAddressFilter).RemoteAddress -ne "LocalSubnet") { throw "La regola non e' limitata alla rete locale" }
+          if ("$($regola.Profile)" -match "Public|Any") { throw "La regola vale anche sulle reti pubbliche" }
+          Start-Ermes
+          & $python scripts\installer\prova_installazione.py $env:ERMES_APP --rete
+          if ($LASTEXITCODE -ne 0) { throw "Ermes non si usa dall'indirizzo per i colleghi" }
+          # Un browser vero con il certificato installato: nessun avviso. Nell'archivio del
+          # computer e non dell'utente, che chiederebbe conferma in una finestra.
+          certutil.exe -addstore Root "$env:ERMES_APP\per-i-colleghi\Ermes.cer" | Out-Null
+          $indirizzo = (Get-Content "$env:ERMES_APP\security\rete\attiva.json" | ConvertFrom-Json).indirizzo
+          $edge = "${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe"
+          Start-Process $edge "--headless --disable-gpu --no-first-run --user-data-dir=$env:TEMP\edge --virtual-time-budget=15000 --dump-dom $indirizzo/" -RedirectStandardOutput edge.html -Wait
+          if (-not (Select-String -Quiet 'id="root"' edge.html)) { Get-Content edge.html -TotalCount 40; throw "Edge non apre l'indirizzo per i colleghi" }
+          Write-Host "Edge apre $indirizzo senza avvisi"
+          Stop-Ermes
+          Get-NetTCPConnection -LocalPort 8543 -State Listen -ErrorAction SilentlyContinue | ForEach-Object { throw "La porta 8543 e' rimasta aperta" }
+          Invoke-Rete
+          if (Get-NetFirewallRule -DisplayName "Ermes - rete ufficio" -ErrorAction SilentlyContinue) { throw "La regola del firewall e' rimasta" }
 
           # Reinstallare sopra e' un aggiornamento: dati e password restano,
           # il codice della versione precedente no.

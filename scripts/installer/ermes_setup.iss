@@ -56,6 +56,7 @@ Source: "{#Pacchetto}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs 
 [Icons]
 Name: "{group}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; IconFilename: "{app}\Ermes.ico"
 Name: "{group}\Cambia come risponde Ermes"; Filename: "{app}\python\python.exe"; Parameters: "scripts\configure_ai.py --pausa"; WorkingDir: "{app}"; IconFilename: "{app}\Ermes.ico"
+Name: "{group}\Ermes sugli altri PC dell'ufficio"; Filename: "{app}\python\python.exe"; Parameters: "scripts\rete_ufficio.py --pausa"; WorkingDir: "{app}"; IconFilename: "{app}\Ermes.ico"
 Name: "{group}\{cm:UninstallProgram,{#MyAppName}}"; Filename: "{uninstallexe}"
 Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; IconFilename: "{app}\Ermes.ico"; Tasks: desktopicon
 
@@ -254,7 +255,7 @@ begin
   if SuppressibleMsgBox('Vuoi cancellare anche i documenti, le biblioteche, gli utenti e i backup di Ermes?'
       + #13#10 + 'Non si possono recuperare. Con "No" restano in ' + ExpandConstant('{app}') + '.',
       mbConfirmation, MB_YESNO or MB_DEFBUTTON2, IDNO) <> IDYES then Exit;
-  Nomi := ['data', 'storage', 'security', 'logs', 'backups', 'documenti', 'chroma_db', 'config'];
+  Nomi := ['data', 'storage', 'security', 'logs', 'backups', 'documenti', 'chroma_db', 'config', 'per-i-colleghi'];
   for I := 0 to GetArrayLength(Nomi) - 1 do
     DelTree(ExpandConstant('{app}\') + Nomi[I], True, True, True);
   DeleteFile(ExpandConstant('{app}\.env'));

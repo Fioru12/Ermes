@@ -61,11 +61,11 @@ export default function UserManagement({ showNotif }: { showNotif: (m: string, t
 
   // Il codice sta dopo il #: il browser non lo manda al server, quindi non
   // finisce nei registri di accesso.
-  const revealPasswordLink = (data: { username: string; password_link_token: string; password_link_expires: string }) => {
+  const revealPasswordLink = (data: { username: string; password_link_token: string; password_link_expires: string; password_link_base?: string }) => {
     setCopied(false);
     setRevealedKey({
       username: data.username,
-      value: `${window.location.origin}/#password=${data.password_link_token}`,
+      value: `${data.password_link_base ?? window.location.origin}/#password=${data.password_link_token}`,
       expires: new Date(data.password_link_expires).toLocaleString('it-IT', { dateStyle: 'long', timeStyle: 'short' }),
     });
   };

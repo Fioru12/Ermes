@@ -117,3 +117,13 @@ def test_only_an_administrator_prepares_links_and_not_for_the_first_admin(ambien
 def test_guessing_links_is_slowed_down(ambiente):
     esiti = {_usa("x" * 43).status_code for _ in range(61)}
     assert esiti == {410, 429}
+
+
+def test_the_link_uses_the_address_other_people_can_reach(ambiente, monkeypatch):
+    """Chi amministra lavora su 127.0.0.1: quel link, sul PC di un collega, non si apre."""
+    capo, test_cfg = ambiente
+    _crea(capo)
+    assert "password_link_base" not in capo.post("/api/accounts/maria/password-link").json()
+    monkeypatch.setattr("api.users.cfg", test_cfg.replace(PUBLIC_URL="https://pc-ufficio:8543"))
+    risposta = capo.post("/api/accounts/maria/password-link").json()
+    assert risposta["password_link_base"] == "https://pc-ufficio:8543"

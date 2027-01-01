@@ -43,6 +43,21 @@ describe('UserManagement', () => {
     expect(showNotif).toHaveBeenCalledWith(expect.not.stringContaining('StrongUser!123'), 'success')
   })
 
+  it('builds the password link with the address colleagues can reach', async () => {
+    const created = { username: 'maria', password_link_token: 'codice', password_link_expires: '2027-01-04T10:00:00Z', password_link_base: 'https://pc-ufficio:8543' }
+    vi.mocked(fetch)
+      .mockResolvedValueOnce({ ok: true, json: async () => ({ users: [] }) } as Response)
+      .mockResolvedValueOnce({ ok: true, json: async () => ({ users: [] }) } as Response)
+      .mockResolvedValueOnce({ ok: true, json: async () => created } as Response)
+      .mockResolvedValue({ ok: true, json: async () => ({ users: [] }) } as Response)
+
+    render(<UserManagement showNotif={showNotif} />)
+    fireEvent.change(screen.getByPlaceholderText('Username account'), { target: { value: 'maria' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Crea account' }))
+
+    expect(await screen.findByRole('dialog')).toHaveTextContent('https://pc-ufficio:8543/#password=codice')
+  })
+
   it('updates a local account without exposing its new password in notifications', async () => {
     vi.mocked(fetch)
       .mockResolvedValueOnce({ ok: true, json: async () => ({ users: [] }) } as Response)
