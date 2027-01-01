@@ -2,6 +2,10 @@
 
 Registro leggibile del lavoro su questo progetto. Per i finding tecnici completi, [docs/AUDIT_2026-08-19.md](docs/AUDIT_2026-08-19.md) e [docs/CODE_REVIEW.md](docs/CODE_REVIEW.md). La roadmap per fasi e il registro delle sessioni (`ROADMAP_V2.md`, `WORK_PROGRESS.md`) sono stati tolti dall'albero pubblico il 18 settembre 2026: la cronologia Git li conserva.
 
+## v2.11.0 — Ermes dagli altri PC dell'ufficio
+
+Note di versione in [docs/RELEASE_NOTES_2.11.0.md](docs/RELEASE_NOTES_2.11.0.md).
+
 ## 2027-01-01 — Quando Ermes non risponde, dice dove guardare
 
 Se la verifica scarta tutti i passaggi trovati, Ermes continua a dire che non ha una risposta, ma ora nomina le sezioni che potrebbero parlarne, senza riportarne il testo. Nelle prove quella giusta c'era in 14 rinunce sbagliate su 17. Nomina solo documenti che la persona puo' leggere.
