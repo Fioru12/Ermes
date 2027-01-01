@@ -364,7 +364,9 @@ confidential third-party document was purged from it entirely.
 Residual risk: the session cookie is not marked `Secure` when the host is
 `0.0.0.0` or localhost, because local development is served over plain HTTP.
 **A deployment reachable beyond localhost must terminate TLS in front of the
-application**; the `public` Compose profile provides Caddy for this.
+application**; the `public` Compose profile provides Caddy for this. On Windows,
+the optional office entrance (`scripts/rete_ufficio.py`) is HTTPS only, with a
+self-signed certificate for that PC, and limited by the firewall to the local subnet.
 
 ### T7b — The restore path wrote wherever the archive said
 

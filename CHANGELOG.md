@@ -2,6 +2,12 @@
 
 Registro leggibile del lavoro su questo progetto. Per i finding tecnici completi, [docs/AUDIT_2026-08-19.md](docs/AUDIT_2026-08-19.md) e [docs/CODE_REVIEW.md](docs/CODE_REVIEW.md). La roadmap per fasi e il registro delle sessioni (`ROADMAP_V2.md`, `WORK_PROGRESS.md`) sono stati tolti dall'albero pubblico il 18 settembre 2026: la cronologia Git li conserva.
 
+## 2027-01-01 — Le risposte scritte dal modello locale arrivano, e riportano la regola
+
+Con "Qualita' migliore" il modello ragionava fino a superare il tempo limite: quasi sempre si vedevano solo gli estratti, dopo un minuto. Ora la risposta arriva in pochi secondi e riporta la regola del documento invece di trarre conclusioni, che a volte erano sbagliate. Stessa correzione del ragionamento per riassunti e HyDE. Misure e limiti in [docs/RETRIEVAL_EVALUATION.md](docs/RETRIEVAL_EVALUATION.md).
+
+Riscritti `docs/DESCRIZIONE_PROGETTO.md` e `docs/ONE_PAGER.md`: contenevano affermazioni non vere.
+
 ## 2027-01-01 — Ermes dagli altri PC dell'ufficio, senza un server
 
 L'Ermes installato su Windows si usava solo dal PC dove si trova: per farlo usare ai colleghi serviva un server con Docker. Ora la voce "Ermes sugli altri PC dell'ufficio" del menu Start apre un secondo ingresso, solo cifrato e solo per la rete locale, con un certificato di quel PC e la regola di Windows Firewall. Resta spento finche' qualcuno non lo attiva, e si rifiuta con una password dell'amministratore debole. Istruzioni e limiti in [docs/GUIDA_OPERATIVA_AZIENDA.md](docs/GUIDA_OPERATIVA_AZIENDA.md).

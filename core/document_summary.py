@@ -74,6 +74,7 @@ def _call_ollama_summary(prompt: str) -> str | None:
             json={
                 "model": cfg.DEFAULT_MODEL_ID,
                 "stream": False,
+                "think": False,
                 "messages": [
                     {"role": "system", "content": _SUMMARY_SYSTEM_PROMPT},
                     {"role": "user", "content": prompt},
