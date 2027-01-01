@@ -105,9 +105,7 @@ def certificato_da_rifare(percorso: Path, nome: str) -> bool:
         nomi = certificato.extensions.get_extension_for_class(x509.SubjectAlternativeName).value
     except (ValueError, x509.ExtensionNotFound):
         return True
-    scade_presto = certificato.not_valid_after_utc - dt.datetime.now(dt.UTC) < dt.timedelta(
-        days=RINNOVA_SOTTO_GIORNI
-    )
+    scade_presto = certificato.not_valid_after_utc - dt.datetime.now(dt.UTC) < dt.timedelta(days=RINNOVA_SOTTO_GIORNI)
     return scade_presto or nome not in nomi.get_values_for_type(x509.DNSName)
 
 
@@ -152,7 +150,7 @@ def prepara_per_i_colleghi(radice: Path, nome: str, ip: str | None) -> str:
 
     certificato = x509.load_pem_x509_certificate((cartella_rete(radice) / "certificato.pem").read_bytes())
     # SHA-1 perche' e' l'impronta che mostra la finestra di Windows.
-    impronta = certificato.fingerprint(hashes.SHA1()).hex().upper()  # noqa: S303
+    impronta = certificato.fingerprint(hashes.SHA1()).hex().upper()  # noqa: S303  # nosec B303
     leggibile = " ".join(impronta[i : i + 8] for i in range(0, 40, 8))
     cartella = cartella_colleghi(radice)
     cartella.mkdir(exist_ok=True)
