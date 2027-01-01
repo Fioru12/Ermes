@@ -104,7 +104,8 @@ Per postazioni workstation o singoli professionisti/reparti:
    Per cambiare come risponde Ermes (solo estratti, Ollama, API pubblica): menu Start, "Cambia come risponde Ermes", poi riavviarlo.
    Fuori dal profilo dell'utente (per esempio `C:\Ermes`) l'installer toglie agli altri utenti del computer l'accesso alla cartella.
    La disinstallazione chiede se cancellare documenti, utenti e backup; se non si risponde, restano.
-3. L'eseguibile gestisce l'intero ciclo di vita in background (motore AI locale e API di retrieval) e apre l'interfaccia in una finestra propria (Edge o Chrome in modalita' app, senza barra degli indirizzi) e resta nell'area di notifica; non mostra finestre di terminale.
+3. L'eseguibile gestisce l'intero ciclo di vita in background (motore AI locale e API di retrieval) e apre l'interfaccia in una finestra propria (Edge o Chrome in modalita' app, senza barra degli indirizzi) e un'icona vicino all'orologio; non mostra finestre di terminale.
+4. **Per chiudere basta la X della finestra**: si spengono anche il motore e Ollama, se l'ha avviato Ermes (un Ollama gia' acceso prima resta acceso). Lo stesso fa "Esci da Ermes" dall'icona vicino all'orologio. Fa eccezione il PC che serve i colleghi (sotto): li' la X chiude solo la finestra e Ermes lo dice. Prima di chiudere, aspettare la fine dei caricamenti e delle sincronizzazioni in corso.
 
 #### Usarlo anche dagli altri PC dell'ufficio
 

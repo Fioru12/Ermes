@@ -554,8 +554,23 @@ jobs:
           }
           function Stop-Ermes {
             Stop-Process -Id $script:app.Id -Force
-            Get-NetTCPConnection -LocalPort 8502 -State Listen -ErrorAction SilentlyContinue | ForEach-Object { Stop-Process -Id $_.OwningProcess -Force }
             Start-Sleep 3
+            if (Get-NetTCPConnection -LocalPort 8502 -State Listen -ErrorAction SilentlyContinue) { throw "Il motore e' rimasto acceso senza il lanciatore" }
+          }
+          # La X della finestra, come la preme una persona: deve spegnere tutto.
+          function Close-Finestra {
+            $finestra = $null
+            foreach ($i in 1..60) {
+              $finestra = Get-Process msedge, chrome -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowTitle -like "Ermes*" } | Select-Object -First 1
+              if ($finestra) { break }
+              Start-Sleep 1
+            }
+            if (-not $finestra) { throw "La finestra di Ermes non si e' aperta" }
+            Start-Sleep 5
+            $finestra.CloseMainWindow() | Out-Null
+            if (-not $script:app.WaitForExit(20000)) { throw "Chiusa la finestra, Ermes e' rimasto acceso" }
+            Start-Sleep 2
+            if (Get-NetTCPConnection -LocalPort 8502 -State Listen -ErrorAction SilentlyContinue) { throw "Chiusa la finestra, il motore e' rimasto acceso" }
           }
 
           $orologio = [Diagnostics.Stopwatch]::StartNew()
@@ -567,7 +582,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "Prova d'uso non riuscita" }
           if (-not (Select-String -Quiet "Uvicorn running" "$env:ERMES_APP\logs\lanciatore-backend.log")) { throw "Il registro di avvio e' vuoto" }
           if (Get-NetTCPConnection -LocalPort 8543 -State Listen -ErrorAction SilentlyContinue) { throw "La rete e' aperta senza che nessuno l'abbia chiesto" }
-          Stop-Ermes
+          Close-Finestra
 
           # Dagli altri PC dell'ufficio, come dal menu Start: si risponde "s".
           function Invoke-Rete {
