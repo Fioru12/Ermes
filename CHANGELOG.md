@@ -2,6 +2,10 @@
 
 Registro leggibile del lavoro su questo progetto. Per i finding tecnici completi, [docs/AUDIT_2026-08-19.md](docs/AUDIT_2026-08-19.md) e [docs/CODE_REVIEW.md](docs/CODE_REVIEW.md). La roadmap per fasi e il registro delle sessioni (`ROADMAP_V2.md`, `WORK_PROGRESS.md`) sono stati tolti dall'albero pubblico il 18 settembre 2026: la cronologia Git li conserva.
 
+## v2.11.1 — La X spegne davvero Ermes
+
+Note di versione in [docs/RELEASE_NOTES_2.11.1.md](docs/RELEASE_NOTES_2.11.1.md).
+
 ## 2027-01-01 — La X spegne davvero Ermes
 
 Chiudendo la finestra restavano accesi, nascosti, il motore e Ollama; "Esci da Ermes" lasciava acceso Ollama. Ora la X spegne tutto cio' che Ermes ha avviato, e lo fa Windows anche se il programma si blocca. Un Ollama gia' acceso prima non viene toccato. Sul PC che serve i colleghi la X chiude solo la finestra, con un avviso.
