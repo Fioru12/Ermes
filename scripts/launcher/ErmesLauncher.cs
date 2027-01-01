@@ -221,7 +221,11 @@ namespace Ermes
 
             ProcessStartInfo psi = new ProcessStartInfo();
             psi.FileName = pythonExe;
-            psi.Arguments = "-m uvicorn api:app --host 127.0.0.1 --port " + BackendPort;
+            // Scelto dal menu Start ("Ermes sugli altri PC dell'ufficio"): scripts/rete_ufficio.py.
+            bool reteUfficio = File.Exists(Path.Combine(baseDir, @"security\rete\attiva.json"));
+            psi.Arguments = reteUfficio
+                ? "scripts\\rete_ufficio.py --avvia"
+                : "-m uvicorn api:app --host 127.0.0.1 --port " + BackendPort;
             psi.WorkingDirectory = baseDir;
 
             // L'installer include Tesseract in questa cartella: il backend lo cerca nel PATH.

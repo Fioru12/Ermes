@@ -6,6 +6,7 @@
 chroma_db/
 logs/
 backups/
+per-i-colleghi/
 security/
 *.bak
 *.db

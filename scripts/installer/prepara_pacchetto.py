@@ -40,6 +40,7 @@ SORGENTI = (
     "config",
     "scripts/provision_local_demo_auth.py",
     "scripts/configure_ai.py",
+    "scripts/rete_ufficio.py",
     ".env.example",
     "requirements.txt",
     "pyproject.toml",
@@ -67,7 +68,16 @@ TESSDATA = {
 }
 
 NOMI_VIETATI = {".env", ".env.monitoring", "local_login.txt", ".venv-ermes", ".git"}
-CARTELLE_VIETATE = {"data", "storage", "security", "logs", "backups", "documenti", "chroma_db"}  # solo in radice
+CARTELLE_VIETATE = {
+    "data",
+    "storage",
+    "security",
+    "logs",
+    "backups",
+    "documenti",
+    "chroma_db",
+    "per-i-colleghi",
+}  # solo in radice
 SUFFISSI_VIETATI = (".sqlite3", ".sqlite", ".db", ".pem", ".key", ".log")
 # Certificati pubblici delle autorita', distribuiti dentro le librerie Python.
 PEM_PUBBLICI = {"cacert.pem"}
