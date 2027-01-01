@@ -54,6 +54,7 @@ def generate_hypothetical_document(query: str, mode: str | None = None) -> str:
                 json={
                     "model": cfg.DEFAULT_MODEL_ID,
                     "stream": False,
+                    "think": False,
                     "messages": [
                         {"role": "system", "content": _HYDE_SYSTEM_PROMPT},
                         {"role": "user", "content": cleaned_query},

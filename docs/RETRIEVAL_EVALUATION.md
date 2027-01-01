@@ -779,3 +779,23 @@ Controlli: vettori usati in 178 domande su 178, nessuna verifica saltata. Nemotr
 Regola di decisione (passo 0.3), astensione >= 0.9 e dirette >= 0.95: **rispettata, per la prima volta su questa suite**. Il default resta comunque senza modelli: accendere la verifica richiede un modello da scaricare, e questa scelta spetta a Nicolò.
 
 Limiti: una sola corsa per modello; corpus e domande scritti da noi; circa il doppio del tempo e 8,9 GB da scaricare; tempi senza scheda grafica non misurati; peggiore quando il passaggio dichiara che l'informazione manca. Licenza del modello: OpenMDW 1.1.
+
+### La risposta scritta, non solo la citazione (1 gennaio 2027)
+
+Le misure sopra contano se il passaggio giusto viene trovato. Qui si legge la risposta che vede la persona, chiesta all'API con le impostazioni di "Qualita' migliore" (`qwen3.5:9b` scrive e verifica, `embeddinggemma`, Radeon RX 6700 XT da 12 GB).
+
+**Difetto trovato.** Chi scriveva lasciava ragionare il modello: su 30 domande (una ogni sei), 17 risposte su 18 superavano i 60 secondi e la persona vedeva solo gli estratti. Ora il ragionamento e' spento, come gia' nel verificatore.
+
+**Spegnerlo non bastava.** Il modello concludeva anche il contrario del passaggio citato ("Posso collegare una chiavetta USB?" -> "Si'"). Tre modi di scrivere, letti sugli stessi passaggi: quello di prima; regola e poi conclusione (la conclusione aggiungeva errori); solo la regola del documento. Adottato il terzo, solo per i modelli locali: i provider cloud non sono misurati.
+
+Le 178 domande della suite PMI con il modo adottato, giudicate a mano:
+
+| | giuste | sbagliate | "non trovo" |
+|---|---|---|---|
+| dirette (64) | 64 | 0 | 0 |
+| parafrasi (68) | 41 | 5 | 22 |
+| senza risposta (46) | 42 | 4 | - |
+
+Tempo mediano delle risposte 2,5 s, massimo 5,2 s. Sulle 52 domande storiche, non usate per scegliere fra i tre modi, quello di prima sbagliava una risposta ("posso pubblicarla subito?" -> "Si'"), quello adottato nessuna; "Scrivi frasi complete" e' stato aggiunto dopo quella lettura.
+
+Limiti: un solo lettore, non alla cieca; 8 richieste ripetute per connessioni locali cadute su questo PC; documenti e domande scritti da noi. Con `nemotron-3.5-decision:8b` come verificatore i due modelli non stanno insieme in 12 GB e si ricaricano a ogni domanda: circa 33 s, corsa interrotta dopo 56 domande, risposte non giudicate.

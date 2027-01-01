@@ -1,46 +1,38 @@
-# Ermes Knowledge — one-pager
-
-> Versione testuale. La versione visiva, pensata per essere condivisa con un recruiter o un CTO, è pubblicata come artifact: **[Ermes Knowledge — one-pager](https://claude.ai/code/artifact/b04f7270-660a-4501-802e-7d5ab2a691ad)**.
+# Ermes Knowledge in una pagina
 
 ## Il problema
 
-La conoscenza aziendale vive sparsa tra cartelle e versioni. Un chatbot generico risponde con sicurezza — a volte in modo sbagliato, senza modo di verificarlo. Ermes Knowledge scommette sul contrario: una risposta vale quanto la citazione che la sostiene, e senza citazione non c'è risposta.
+Le regole di un'azienda sono sparse fra cartelle, versioni ed email. Un assistente generico risponde con sicurezza anche quando sbaglia, e non c'è modo di controllare.
 
-## Cinque regole, applicate nel codice
+## L'idea
 
-1. **Local first** — una chiave API cloud da sola non attiva mai l'elaborazione cloud.
-2. **Evidenza prima della generazione** — ogni risposta sostanziale cita un documento accessibile, o l'assistente dichiara di non sapere.
-3. **Isolamento tra biblioteche** — la ricerca è vincolata alla biblioteca scelta prima che il contenuto raggiunga l'assistente. Verificato dal vivo, non solo assunto.
-4. **I documenti sono input non fidato** — il testo recuperato non può mai autorizzare un'azione.
-5. **Gli originali restano raggiungibili** — ogni citazione rimanda alla versione esatta del documento, scaricabile con un click dalla chat.
+Una risposta vale quanto il documento che la sostiene. Ermes cerca solo nei documenti che la persona può leggere, mostra la fonte e, con la verifica attiva, dice "non lo so" quando la fonte non c'è. Tutto può restare sul computer dell'azienda.
 
-## Verificato, non dichiarato
+## Misurato, non dichiarato
 
-- **Isolamento tra biblioteche provato dal vivo**: una domanda la cui risposta esiste solo nella biblioteca A, posta con la biblioteca B selezionata, restituisce correttamente "nessuna evidenza" — verificato con uno script automatico contro un server reale a ogni esecuzione, non solo in un documento di design.
-- **Qualità del retrieval misurata e pubblicata**: golden set di 52 query (16 dirette, 20 parafrasate, 16 di astensione, con trappole lessicali), risultati riportati onestamente, incluso dove il solo keyword matching non basta.
-- **Controllo accessi testato a livello API**: un non-membro di una biblioteca privata riceve 404 (non 403, per non confermare l'esistenza della biblioteca) tentando di scaricare un documento — verificato contro la tabella di route reale, con una guardia di regressione che blocca la CI se un futuro endpoint viene spedito senza autenticazione.
-- **Cronologia git scansionata per intero**: un documento riservato di terzi trovato e rimosso completamente dalla history, non solo cancellato in un nuovo commit.
+178 domande su documenti inventati di una piccola azienda manifatturiera:
 
-## Retrieval, onestamente
-
-Baseline solo-keyword (nessuna dipendenza esterna richiesta), misurata su un golden set costruito apposta per includere i casi che il solo keyword matching non può risolvere:
-
-| Tipo di query | Cosa verifica | Risultato |
+| | Appena installato, senza modelli | "Qualità migliore" (`qwen3.5:9b`) |
 |---|---:|---:|
-| Dirette (16) | Le parole della domanda sono vicine al testo sorgente | 100% |
-| Parafrasate (8) | Stessa domanda, zero parole condivise con la fonte | 50% |
-| Astensione (3) | Domanda plausibile, nessuna risposta nel corpus | 67% |
+| Domande dirette, passaggio giusto | 61 su 64 | 64 su 64 |
+| Domande a parole proprie, passaggio giusto | 40 su 68 | 47 su 68 |
+| Domande senza risposta, rifiutate | 8 su 46 | 41 su 46 |
 
-Il divario sulle query parafrasate è esattamente ciò che la ricerca ibrida locale (keyword + embedding on-device, già collegata end-to-end) dovrebbe colmare — quel numero richiede un'esecuzione locale con Ollama per essere verificato, e non è stato dichiarato senza averlo misurato.
+Domande, documenti e comandi per rifare le misure sono nel repository: [RETRIEVAL_EVALUATION.md](RETRIEVAL_EVALUATION.md).
+
+## Che cosa manca
+
+Nessuna azienda lo usa ancora. Nessuna certificazione, nessuna verifica di sicurezza esterna, installatore senza firma digitale. Interfaccia solo in italiano.
 
 ## Costruito con
 
-FastAPI · React + TypeScript · SQLite · Tailwind · Ollama (embedding locali) · Docker · GitHub Actions CI · pytest + vitest
+FastAPI, React e TypeScript, SQLite o PostgreSQL, Ollama per i modelli locali, Docker, GitHub Actions.
 
 ## Link
 
-- Repository: [github.com/Fioru12/Ermes-Librarian](https://github.com/Fioru12/Ermes-Librarian)
-- Cosa e' cambiato e perche', release per release: [CHANGELOG.md](../CHANGELOG.md)
-- Audit completo (architettura, sicurezza, design): [docs/AUDIT_2026-08-19.md](AUDIT_2026-08-19.md)
+- Repository: [github.com/Fioru12/Ermes](https://github.com/Fioru12/Ermes)
+- Novità di ogni versione: [CHANGELOG.md](../CHANGELOG.md)
+- Descrizione completa: [DESCRIZIONE_PROGETTO.md](DESCRIZIONE_PROGETTO.md)
+- Rischi noti: [THREAT_MODEL.md](THREAT_MODEL.md)
 
-Licenza PolyForm Noncommercial 1.0.0: codice visibile, uso commerciale solo con accordo scritto con l'autore.
+Licenza PolyForm Noncommercial 1.0.0: codice visibile, uso commerciale solo con un accordo scritto con l'autore.

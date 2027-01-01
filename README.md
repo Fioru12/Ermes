@@ -39,7 +39,7 @@ passage it relied on. When the documents do not support an answer, Ermes **says 
 | **Evidence first** | Every answer cites an accessible source or abstains. With evidence verification on, correct refusals are **16/16** on the project's own test set, at both corpus sizes — [measured, not claimed](docs/BENCHMARKS.md). |
 | **Private by construction** | Runs on your server. No telemetry, no fonts or scripts from other domains: a browser test finds **zero external requests** on every screen, and a strict Content-Security-Policy enforces it. A cloud model is used only if an administrator turns it on for a library. |
 | **Built for teams** | Per-library isolation and roles, OIDC/SSO, SCIM provisioning, a hash-chained audit log, GDPR export and erasure, an MCP server for AI agents, webhooks for n8n/Zapier/Slack/Teams/Telegram. |
-| **Held to a standard** | 860+ automated tests, 248 API operations with a unique, typed OpenAPI contract, **0 accessibility violations** (axe, WCAG 2.1 AA, every screen, light and dark — checked in CI), gitleaks, mypy, ≥75% coverage. |
+| **Held to a standard** | 1,300+ automated backend tests, 248 API operations with a unique, typed OpenAPI contract, **0 accessibility violations** (axe, WCAG 2.1 AA, every screen, light and dark — checked in CI), gitleaks, mypy, ≥75% coverage. |
 
 > **Where is the vector search?** Off by default, on purpose. On the project's golden set, semantic search doubles
 > paraphrase recall *and* destroys abstention (1.000 → 0.000); the neural reranker made every configuration worse.
@@ -80,7 +80,7 @@ October 2026; check them for the current state. It states where Ermes is differe
 | Source citations in answers | Yes: file, version, section, excerpt | Yes | Yes | Yes | n/a |
 | Per-library access control, SSO, SCIM | Yes | Roles, OIDC | Multi-user (Docker) | Yes, SSO + SCIM | n/a |
 | Tamper-evident audit log | Yes (hash chain + HMAC) | — | — | Enterprise features | — |
-| Data connectors | 3 (network folders, web, Microsoft 365) | Via integrations | Many | **50+** | — |
+| Data connectors | 7 (network folders, web, Microsoft 365, Google Drive, Confluence, S3, WebDAV); cloud ones not yet tried on a real account | Via integrations | Many | **50+** | — |
 | Agents / deep research | **No** | Yes | Yes | **Yes** | **Yes (8 built in)** |
 | Native desktop app | **Partly**: opens in its own window and installs as an app (Edge/Chrome); Windows installer built and tested in CI, not code-signed | No | **Yes** | **Yes** | **Yes** |
 | Interface language | Italian | Many | Many | Many | English |
@@ -249,10 +249,10 @@ With the local application running and an administrator password or API key conf
 
 - ✅ **Core Isolation & Gold Set Evaluation**: Safe two-library demo corpus with live-verified boundary check, measured and published retrieval metrics ([docs/RETRIEVAL_EVALUATION.md](docs/RETRIEVAL_EVALUATION.md)).
 - ✅ **OIDC / Enterprise SSO**: Group-to-library ACL propagation (Microsoft Entra ID, Keycloak, Google Workspace).
-- ✅ **Connectors & Folder Watcher**: Automated sync daemon for local network folders (SMB/NAS), Web Scraper, and Microsoft Graph / SharePoint.
+- ✅ **Connectors & Folder Watcher**: Automated sync of network folders (SMB/NAS), web pages, Microsoft 365, Google Drive, Confluence, S3 and WebDAV.
 - ✅ **Dual Database Architecture**: SQLite default for zero-config deployments, PostgreSQL + pgvector for high-scale multi-user nodes.
 - ✅ **Enterprise Glossary & Acronyms**: Real-time synonym expansion (`/api/synonyms`) with atomic concurrency locks.
-- ✅ **Real-time SSE Streaming**: Direct token-by-token streaming on `/api/libraries/{id}/ask/stream` with live UI feedback.
+- ✅ **Live progress (SSE)**: `/api/libraries/{id}/ask/stream` reports each step, then the sources, then the answer in one piece.
 - ✅ **UI & Governance Polish**: Tamper-evident SHA-256 audit log, Markdown chat export, instant chat reset, and citation modal.
 - ✅ **Native Desktop Launcher**: Single-instance Windows launcher (`Ermes.exe`, built from source with `scripts/build_exe.ps1`; no binary is committed) with silent background service management and system tray integration.
 - 📋 **Next (revised 27 October 2026)**: target is small businesses and professionals installing locally. First measure evidence verification on the realistic PMI suite and decide the default, then one-click updates for the Windows installer, email/PEC ingestion, and turning negative feedback into gold-set candidates. Priorities, what is already done and what is deliberately postponed: [docs/PIANO_EVOLUZIONE_E_BENCHMARK.md](docs/PIANO_EVOLUZIONE_E_BENCHMARK.md).

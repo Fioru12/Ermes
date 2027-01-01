@@ -24,12 +24,22 @@ prompt. Se le evidenze non bastano, rispondi esattamente: NON_EVIDENCE.
 Scrivi in italiano in modo conciso e cita ogni affermazione con [1], [2], ecc."""
 
 _SYSTEM_PROMPT_QUOTES = (
-    _SYSTEM_PROMPT
-    + "\nPer ogni affermazione riporta fra virgolette «...» una breve citazione testuale esatta "
+    _SYSTEM_PROMPT + "\nPer ogni affermazione riporta fra virgolette «...» una breve citazione testuale esatta "
     "presa dal passaggio subito prima del marcatore [n], per esempio: «testo esatto» [1]."
 )
 
-_QUOTE_RE = re.compile("«([^»]*)»|\u201c([^\u201d]*)\u201d|\"([^\"]*)\"")
+# Solo per i modelli locali. Lasciati liberi di concludere, scrivevano anche il
+# contrario del passaggio citato ("Posso collegare una chiavetta USB?" -> "Si'"):
+# con questa aggiunta riportano la regola e la conclusione resta a chi legge.
+# Misure in docs/RETRIEVAL_EVALUATION.md; i provider cloud non sono misurati.
+_ISTRUZIONE_MODELLI_LOCALI = """
+Riporta la regola che risponde alla domanda con le parole del documento, comprese
+condizioni, divieti ed eccezioni. Scrivi frasi complete. Non iniziare con si' o
+no e non aggiungere interpretazioni, calcoli o conclusioni tue: chi legge applica
+la regola al suo caso. Se le evidenze trattano l'argomento ma non danno la
+risposta, rispondi NON_EVIDENCE."""
+
+_QUOTE_RE = re.compile('«([^»]*)»|\u201c([^\u201d]*)\u201d|"([^"]*)"')
 _MARKER_GROUP_RE = re.compile(r"(?:\[\d+\]\s*)+")
 
 
@@ -172,7 +182,13 @@ def _call_ollama(prompt: str) -> str:
         json={
             "model": cfg.DEFAULT_MODEL_ID,
             "stream": False,
-            "messages": [{"role": "system", "content": _active_system_prompt()}, {"role": "user", "content": prompt}],
+            # Senza, i modelli che ragionano (qwen3.5) superavano il tempo limite
+            # e la persona vedeva solo gli estratti: docs/RETRIEVAL_EVALUATION.md.
+            "think": False,
+            "messages": [
+                {"role": "system", "content": _active_system_prompt() + _ISTRUZIONE_MODELLI_LOCALI},
+                {"role": "user", "content": prompt},
+            ],
             "options": {"temperature": 0.1},
         },
         timeout=cfg.LIBRARY_ASSISTANT_TIMEOUT_SEC,
