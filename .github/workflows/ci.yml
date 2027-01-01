@@ -675,7 +675,8 @@ jobs:
             & "$app\python\python.exe" scripts\installer\prova_installazione.py $app @opzioni
             $esito = $LASTEXITCODE
             Stop-Process -Id $e.Id -Force
-            Get-NetTCPConnection -LocalPort 8502 -State Listen -ErrorAction SilentlyContinue | ForEach-Object { Stop-Process -Id $_.OwningProcess -Force }
+            # Serve per la 2.8.0. Dalla 2.11.1 il motore si chiude da solo, anche fra queste due righe.
+            Get-NetTCPConnection -LocalPort 8502 -State Listen -ErrorAction SilentlyContinue | ForEach-Object { Stop-Process -Id $_.OwningProcess -Force -ErrorAction SilentlyContinue }
             Start-Sleep 3
             if ($esito -ne 0) { throw "Prova d'uso non riuscita" }
           }
