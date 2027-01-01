@@ -158,6 +158,21 @@ def degradation_notices(candidates: int, evidence_verified: bool, retrieval_prof
     return notices
 
 
+def unconfirmed_sections_notice(citations: list[dict]) -> dict[str, str]:
+    """Dove guardare quando la verifica ha scartato tutti i passaggi trovati.
+
+    Misurato (docs/RETRIEVAL_EVALUATION.md): fra i passaggi scartati quello
+    giusto c'era in 14 rinunce sbagliate su 17. Si nominano solo i posti, mai
+    il testo: resta un "non lo so", non diventa una risposta. I passaggi
+    vengono dalla ricerca, quindi da documenti che chi chiede puo' leggere.
+    """
+    luoghi = dict.fromkeys(f"{c['citation']['filename']} ({c['citation']['locator']})" for c in citations)
+    return {
+        "code": "unconfirmed_sections",
+        "text": "Non è una risposta, ma queste sezioni potrebbero parlarne. Controllale tu: " + "; ".join(luoghi) + ".",
+    }
+
+
 @dataclass
 class _Scope:
     """Cio' che distingue una domanda a una biblioteca da una federata.
@@ -228,6 +243,7 @@ class _Turn:
     rewrite: Any  # core.question_rewriter.Riscrittura
     started: float = field(default_factory=time.perf_counter)
     notices: list[dict[str, str]] = field(default_factory=list)
+    retrieved: list[dict] = field(default_factory=list)  # passaggi trovati, prima della verifica
 
     @classmethod
     def start(
@@ -290,6 +306,10 @@ class _Turn:
         from core.analytics import record_query_event
         from core.metrics import rag_question_recorded
 
+        reason = _NO_PASSAGE
+        if self.retrieved and evidence_verified:
+            reason = "I passaggi trovati non rispondono con certezza alla domanda."
+            self.notices = [*self.notices, unconfirmed_sections_notice(self.retrieved)]
         latency_ms = self._latency_ms()
         rag_question_recorded(scope.library_id, "abstained", result_count=0)
         answer_id = record_query_event(
@@ -306,7 +326,7 @@ class _Turn:
             scope,
             scope.abstain_answer,
             "abstained",
-            {"coverage": "insufficient_evidence", "reason": _NO_PASSAGE},
+            {"coverage": "insufficient_evidence", "reason": reason},
             [],
             {"retrieval_profile": retrieval_profile, "evidence_verified": evidence_verified},
         )
@@ -499,6 +519,7 @@ def _answer_question(
         except (LibraryNotFoundError, LibraryAccessError) as error:
             raise HTTPException(status_code=404, detail="Biblioteca non trovata") from error
 
+        turn.retrieved = citations
         candidates = len(citations)
         with tracer.span("evidence_verification", citations_in=candidates) as s_ver:
             citations, evidence_verified = verify_citations(
@@ -613,6 +634,7 @@ def _stream_answer(
     citations, retrieval_profile = _retrieve(search, question, hyde_mode)
 
     yield _sse("status", {"step": "verifying"})
+    turn.retrieved = citations
     candidates = len(citations)
     citations, evidence_verified = verify_citations(
         question, citations, scope.assistant_mode, scope.assistant_provider or ""

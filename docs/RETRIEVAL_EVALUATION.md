@@ -825,3 +825,11 @@ AnythingLLM risponde a piu' domande fatte a parole proprie. Ermes rinuncia di pi
 - AnythingLLM e' stato provato come si installa; con un altro prompt, un altro modello o altre soglie puo' andare diversamente. Ermes e' con "Qualita' migliore", che va scelta: appena installato, senza modelli, rifiuta solo 8 domande su 46.
 - 16 risposte di AnythingLLM si interrompevano per il limite di 8192 token messo da noi: rifatte con 16384, una si interrompe ancora.
 - I tempi non sono confrontati: AnythingLLM lascia ragionare il modello, Ermes no.
+
+### Quando Ermes rinuncia e la risposta c'era (1 gennaio 2027)
+
+Delle 22 parafrasi "non trovo" della corsa finale, in 17 il verificatore (`qwen3.5:9b`) scarta tutti i passaggi; nelle altre 5 rinuncia chi scrive. Fra i passaggi scartati quello giusto c'era in 14 casi su 17 (2 su 2 sulle 52 domande storiche).
+
+**Provato e non adottato:** prima di rinunciare, far riscrivere la domanda come regola generale e riverificare. Suite PMI: parafrasi da 47 a 51 su 68, domande senza risposta da 41 a 40 su 46, circa 2 secondi in piu' a ogni rinuncia. Sulle 52 storiche: parafrasi ferme a 18 su 20, rifiuti corretti da 16 a 15 su 16. Guadagno vicino all'oscillazione fra due corse, e una risposta sbagliata in piu' in entrambe le prove.
+
+**Adottato:** la rinuncia resta una rinuncia, ma un avviso nomina le sezioni trovate. Le misure sopra non cambiano, perche' stato, risposta e citazioni sono gli stessi. Limite: l'avviso compare anche quando la risposta non c'e' davvero, e li' le sezioni nominate non servono; per questo dice "potrebbero parlarne".
