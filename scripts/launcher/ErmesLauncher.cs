@@ -3,6 +3,7 @@ using System.Diagnostics;
 using System.Drawing;
 using System.IO;
 using System.Net;
+using System.Runtime.InteropServices;
 using System.Threading;
 using System.Windows.Forms;
 
@@ -22,6 +23,13 @@ namespace Ermes
         // mostrava un errore con Ermes funzionante.
         private const int HealthTimeoutMs = 10000;
 
+        // Tutto cio' che Ermes avvia entra in questo "job" di Windows. Quando il lanciatore
+        // finisce, in qualunque modo (X, "Esci da Ermes", errore, Gestione attivita'), Windows
+        // chiude il job e con lui motore, Ollama e finestra: niente resta acceso di nascosto.
+        // Un Ollama gia' acceso prima di Ermes non entra nel job e non viene toccato.
+        private static IntPtr job = IntPtr.Zero;
+        private static DateTime browserStarted;
+
         [STAThread]
         static void Main()
         {
@@ -37,8 +45,16 @@ namespace Ermes
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
 
+            CreateJob();
+
             // Initialize tray icon
             InitializeTray();
+
+            // Sul thread dell'interfaccia, come ExitApp da "Esci da Ermes".
+            System.Windows.Forms.Timer windowWatcher = new System.Windows.Forms.Timer();
+            windowWatcher.Interval = 1000;
+            windowWatcher.Tick += (s, e) => ExitWhenWindowCloses();
+            windowWatcher.Start();
 
             // Background worker thread for initialization
             Thread initThread = new Thread(InitializeAndLaunch);
@@ -46,6 +62,33 @@ namespace Ermes
             initThread.Start();
 
             Application.Run();
+        }
+
+        private static bool OfficeNetworkActive()
+        {
+            // Scelto dal menu Start ("Ermes sugli altri PC dell'ufficio"): scripts/rete_ufficio.py.
+            return File.Exists(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, @"security\rete\attiva.json"));
+        }
+
+        private static void ExitWhenWindowCloses()
+        {
+            Process window = browserProcess;
+            if (window == null || !window.HasExited) return;
+            browserProcess = null;
+
+            // Una finestra che dura meno di tre secondi non l'ha chiusa una persona: il browser
+            // l'ha passata a un altro suo processo. Nel dubbio Ermes resta acceso e lo dice.
+            if ((window.ExitTime - browserStarted).TotalSeconds < 3)
+            {
+                ShowNotification("Ermes e' ancora acceso", "Per spegnerlo: tasto destro su questa icona, Esci da Ermes.", ToolTipIcon.Info);
+                return;
+            }
+            if (OfficeNetworkActive())
+            {
+                ShowNotification("Ermes resta acceso per i colleghi", "Per spegnerlo: tasto destro su questa icona, Esci da Ermes.", ToolTipIcon.Info);
+                return;
+            }
+            ExitApp();
         }
 
         private static void InitializeTray()
@@ -166,7 +209,7 @@ namespace Ermes
                         psi.CreateNoWindow = true;
                         psi.UseShellExecute = false;
                         psi.WindowStyle = ProcessWindowStyle.Hidden;
-                        Process.Start(psi);
+                        AddToJob(Process.Start(psi));
                         started = true;
                         break;
                     }
@@ -221,9 +264,7 @@ namespace Ermes
 
             ProcessStartInfo psi = new ProcessStartInfo();
             psi.FileName = pythonExe;
-            // Scelto dal menu Start ("Ermes sugli altri PC dell'ufficio"): scripts/rete_ufficio.py.
-            bool reteUfficio = File.Exists(Path.Combine(baseDir, @"security\rete\attiva.json"));
-            psi.Arguments = reteUfficio
+            psi.Arguments = OfficeNetworkActive()
                 ? "scripts\\rete_ufficio.py --avvia"
                 : "-m uvicorn api:app --host 127.0.0.1 --port " + BackendPort;
             psi.WorkingDirectory = baseDir;
@@ -259,6 +300,7 @@ namespace Ermes
                 backendProcess.OutputDataReceived += scrivi;
                 backendProcess.ErrorDataReceived += scrivi;
                 backendProcess.Start();
+                AddToJob(backendProcess);
                 backendProcess.BeginOutputReadLine();
                 backendProcess.BeginErrorReadLine();
             }
@@ -314,8 +356,19 @@ namespace Ermes
                 {
                     ProcessStartInfo psi = new ProcessStartInfo();
                     psi.FileName = browserExe;
-                    psi.Arguments = "--app=" + AppUrl;
-                    browserProcess = Process.Start(psi);
+                    // Con un profilo suo la finestra e' un processo separato dal browser di tutti i
+                    // giorni: cosi' si sa quando viene chiusa, e chiuderla non tocca le altre schede.
+                    string profilo = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), @"ErmesKnowledge\finestra");
+                    psi.Arguments = "--app=" + AppUrl + " --user-data-dir=\"" + profilo + "\" --no-first-run --no-default-browser-check --disable-background-mode --hide-crash-restore-bubble";
+                    psi.UseShellExecute = false;
+                    Process window = Process.Start(psi);
+                    // job == 0: un secondo avvio di Ermes.exe, che apre una finestra del primo.
+                    if (job != IntPtr.Zero && browserProcess == null)
+                    {
+                        AddToJob(window);
+                        browserStarted = DateTime.Now;
+                        browserProcess = window;
+                    }
                     return;
                 }
                 catch { }
@@ -342,6 +395,50 @@ namespace Ermes
 
             ShowNotification("Stato Ermes", msg, backendOk ? ToolTipIcon.Info : ToolTipIcon.Warning);
         }
+
+        private static void CreateJob()
+        {
+            job = CreateJobObject(IntPtr.Zero, null);
+            JobLimits limits = new JobLimits();
+            limits.LimitFlags = 0x2000; // JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE
+            if (job != IntPtr.Zero && !SetInformationJobObject(job, 9, ref limits, Marshal.SizeOf(typeof(JobLimits))))
+            {
+                CloseHandle(job);
+                job = IntPtr.Zero;
+            }
+        }
+
+        private static void AddToJob(Process process)
+        {
+            if (job != IntPtr.Zero && process != null)
+            {
+                try { AssignProcessToJobObject(job, process.Handle); }
+                catch (InvalidOperationException) { } // gia' finito
+            }
+        }
+
+        // JOBOBJECT_EXTENDED_LIMIT_INFORMATION a 64 bit
+        [StructLayout(LayoutKind.Sequential)]
+        private struct JobLimits
+        {
+            public long PerProcessUserTimeLimit, PerJobUserTimeLimit;
+            public uint LimitFlags;
+            public UIntPtr MinimumWorkingSetSize, MaximumWorkingSetSize;
+            public uint ActiveProcessLimit;
+            public UIntPtr Affinity;
+            public uint PriorityClass, SchedulingClass;
+            public ulong ReadOperations, WriteOperations, OtherOperations, ReadBytes, WriteBytes, OtherBytes;
+            public UIntPtr ProcessMemoryLimit, JobMemoryLimit, PeakProcessMemoryUsed, PeakJobMemoryUsed;
+        }
+
+        [DllImport("kernel32.dll", CharSet = CharSet.Unicode)]
+        private static extern IntPtr CreateJobObject(IntPtr attributes, string name);
+        [DllImport("kernel32.dll")]
+        private static extern bool SetInformationJobObject(IntPtr job, int infoClass, ref JobLimits info, int length);
+        [DllImport("kernel32.dll")]
+        private static extern bool AssignProcessToJobObject(IntPtr job, IntPtr process);
+        [DllImport("kernel32.dll")]
+        private static extern bool CloseHandle(IntPtr handle);
 
         private static void ExitApp()
         {

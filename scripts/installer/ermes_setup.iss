@@ -71,6 +71,8 @@ Type: filesandordirs; Name: "{app}\api"
 Type: filesandordirs; Name: "{app}\core"
 Type: filesandordirs; Name: "{app}\scripts"
 Type: filesandordirs; Name: "{app}\config\__pycache__"
+; Il profilo della finestra (solo l'accesso ricordato), creato dal lanciatore.
+Type: filesandordirs; Name: "{localappdata}\ErmesKnowledge"
 
 [Code]
 var
